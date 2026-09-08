@@ -327,7 +327,7 @@ body.inbox-split-mode #modal-purchase .modal{width:46vw;max-width:none;max-heigh
         <div class="fgroup"><label class="flbl">General Contractor</label><input class="finp" id="p-gc" placeholder="e.g. JEMCO Electrical Contractors, Inc."></div>
         <div class="fgroup"><label class="flbl">GC Contact Name</label><input class="finp" id="p-gc-contact" placeholder="(optional)"></div>
         <div class="fgroup"><label class="flbl">GC Contact Email</label><input class="finp" id="p-gc-email" placeholder="(optional)"></div>
-        <div class="fgroup"><label class="flbl">Billing / AP Email <span style="color:var(--gray500);font-weight:400">(for AR / collections)</span></label><input class="finp" id="p-billing-email" placeholder="(optional — defaults to GC email)"></div>
+        <div class="fgroup"><label class="flbl">Billing / AP Email <span style="color:var(--gray500);font-weight:400">(for AR / collections)</span></label><input class="finp" id="p-billing-email" placeholder="(optional — comma-separate for multiple; defaults to GC email)"></div>
         <div class="fgroup"><label class="flbl">GC Contact Phone</label><input class="finp" id="p-gc-phone" placeholder="(optional)"></div>
         <div class="fgroup" style="grid-column:1/-1"><label class="flbl">GC Address <span style="color:var(--gray500);font-weight:400">(for billing documents)</span></label><input class="finp" id="p-gc-address" placeholder="e.g. 266 Bangor Street, Lindenhurst NY 11757"></div>
         <div class="fgroup"><label class="flbl">Contract For <span style="color:var(--gray500);font-weight:400">(scope, e.g. Sprinkler System Installation)</span></label><input class="finp" id="p-contract-for" placeholder="e.g. Sprinkler System Installation"></div>
@@ -5005,7 +5005,7 @@ async function emailARInvoice(invoiceId, projectId) {
     w.document.write(built.html);
     w.document.close();
     setTimeout(() => { try { w.focus(); w.print(); } catch(err){} }, 500);
-    const mailtoUrl = `mailto:${encodeURIComponent(built.to)}?subject=${encodeURIComponent(built.subject)}&body=${encodeURIComponent(built.body)}`;
+    const mailtoUrl = `mailto:${parseRecipients(built.to).map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(built.subject)}&body=${encodeURIComponent(built.body)}`;
     setTimeout(() => {
       const a = document.createElement('a');
       a.href = mailtoUrl; a.style.display = 'none';
@@ -5125,7 +5125,7 @@ async function draftReminderEmail(invoiceId, projectId, stage, daysOverdue) {
     const w = window.open('', '_blank');
     w.document.write(built.html); w.document.close();
     setTimeout(() => { try { w.focus(); w.print(); } catch(err){} }, 500);
-    const mailtoUrl = `mailto:${encodeURIComponent(built.to||'')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const mailtoUrl = `mailto:${parseRecipients(built.to).map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setTimeout(() => {
       const a = document.createElement('a');
       a.href = mailtoUrl; a.style.display = 'none';
@@ -6180,7 +6180,7 @@ async function emailCustomerStatement(idx) {
     w.document.write(built.html);
     w.document.close();
     setTimeout(() => { try { w.focus(); w.print(); } catch(err){} }, 500);
-    const mailtoUrl = `mailto:${encodeURIComponent(built.to||'')}?subject=${encodeURIComponent(built.subject)}&body=${encodeURIComponent(built.body)}`;
+    const mailtoUrl = `mailto:${parseRecipients(built.to).map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(built.subject)}&body=${encodeURIComponent(built.body)}`;
     setTimeout(() => {
       const a = document.createElement('a');
       a.href = mailtoUrl; a.style.display = 'none';
@@ -10613,6 +10613,13 @@ async function poHtmlToPdfBase64(docHTML) {
 }
 
 // Create an Outlook DRAFT with the PO PDF attached. Returns true on success.
+// Split a recipient string into individual email addresses. Accepts comma- or
+// semicolon-separated lists (and stray whitespace), so a job's Billing/AP Email
+// field can hold multiple addresses. Returns [] for blank/undefined input.
+function parseRecipients(s) {
+  return String(s || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean);
+}
+
 async function createPODraft({ to, subject, body, docHTML, fileName, extraAttachments }) {
   const token = await getGraphToken();
   const pdfB64 = await poHtmlToPdfBase64(docHTML);
@@ -10637,7 +10644,7 @@ async function createPODraft({ to, subject, body, docHTML, fileName, extraAttach
   const message = {
     subject,
     body: { contentType: 'Text', content: body },
-    toRecipients: to ? [{ emailAddress: { address: to } }] : [],
+    toRecipients: parseRecipients(to).map(a => ({ emailAddress: { address: a } })),
     attachments,
   };
   const resp = await fetch(base, {
@@ -11422,7 +11429,7 @@ async function createDraftWithPdf({ token, to, subject, body, pdfBase64, fileNam
   const message = {
     subject,
     body: { contentType: 'Text', content: body },
-    toRecipients: to ? [{ emailAddress: { address: to } }] : [],
+    toRecipients: parseRecipients(to).map(a => ({ emailAddress: { address: a } })),
     attachments: [{
       '@odata.type': '#microsoft.graph.fileAttachment',
       name: fileName,

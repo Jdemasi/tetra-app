@@ -327,6 +327,7 @@ body.inbox-split-mode #modal-purchase .modal{width:46vw;max-width:none;max-heigh
         <div class="fgroup"><label class="flbl">General Contractor</label><input class="finp" id="p-gc" placeholder="e.g. JEMCO Electrical Contractors, Inc."></div>
         <div class="fgroup"><label class="flbl">GC Contact Name</label><input class="finp" id="p-gc-contact" placeholder="(optional)"></div>
         <div class="fgroup"><label class="flbl">GC Contact Email</label><input class="finp" id="p-gc-email" placeholder="(optional)"></div>
+        <div class="fgroup"><label class="flbl">Billing / AP Email <span style="color:var(--gray500);font-weight:400">(for AR / collections)</span></label><input class="finp" id="p-billing-email" placeholder="(optional — defaults to GC email)"></div>
         <div class="fgroup"><label class="flbl">GC Contact Phone</label><input class="finp" id="p-gc-phone" placeholder="(optional)"></div>
         <div class="fgroup" style="grid-column:1/-1"><label class="flbl">GC Address <span style="color:var(--gray500);font-weight:400">(for billing documents)</span></label><input class="finp" id="p-gc-address" placeholder="e.g. 266 Bangor Street, Lindenhurst NY 11757"></div>
         <div class="fgroup"><label class="flbl">Contract For <span style="color:var(--gray500);font-weight:400">(scope, e.g. Sprinkler System Installation)</span></label><input class="finp" id="p-contract-for" placeholder="e.g. Sprinkler System Installation"></div>
@@ -1460,7 +1461,7 @@ document.querySelectorAll('.sb-item[data-view]').forEach(btn => {
   btn.addEventListener('click', () => navigate(btn.dataset.view));
 });
 $('btn-new-project').addEventListener('click', () => {
-  clearForm(['p-num','p-name','p-client','p-date','p-contract','p-project-name','p-project-address','p-owner','p-gc','p-gc-contact','p-gc-email','p-gc-phone','p-gc-address','p-contract-for','p-contract-date','p-site-contact','p-coa','p-prime-date']);
+  clearForm(['p-num','p-name','p-client','p-date','p-contract','p-project-name','p-project-address','p-owner','p-gc','p-gc-contact','p-gc-email','p-billing-email','p-gc-phone','p-gc-address','p-contract-for','p-contract-date','p-site-contact','p-coa','p-prime-date']);
   $('p-status').value = 'Active';
   if ($('p-tax-exempt')) $('p-tax-exempt').checked = false;
   toggleST120Fields();
@@ -4954,7 +4955,8 @@ table.items td{padding:8px 10px;border-bottom:1px solid #eee;vertical-align:top}
     subject: `Invoice #${invNumStr} — ${ident.name}`,
     body: `Please find attached Invoice #${invNumStr} for ${projLabel}.\n\nAmount Due: ${fmtD(due)}\nTerms: Net ${inv.terms_days || 30}\n\nPlease reference invoice #${invNumStr} on your remittance.\n\nThank you,\n${ident.name}\n${ident.phone}`,
     fileName: `Invoice ${invNumStr}.pdf`,
-    to: '', // no billing email column on projects yet — user fills in Outlook
+    // AR recipient: the job's Billing/AP email, falling back to the GC contact email.
+    to: (project.billing_email || project.gc_contact_email || ''),
   };
 }
 
@@ -5107,7 +5109,7 @@ async function draftReminderEmail(invoiceId, projectId, stage, daysOverdue) {
 
   toast('Preparing reminder draft… you may be asked to sign in to Microsoft');
   try {
-    await createPODraft({ to: '', subject, body, docHTML: built.html, fileName: `Invoice ${invNum}.pdf`, extraAttachments });
+    await createPODraft({ to: built.to || '', subject, body, docHTML: built.html, fileName: `Invoice ${invNum}.pdf`, extraAttachments });
     // Log the reminder so the list de-prioritizes it.
     try {
       await db.from('invoice_reminders').insert({
@@ -5116,14 +5118,14 @@ async function draftReminderEmail(invoiceId, projectId, stage, daysOverdue) {
         stage, days_overdue: daysOverdue,
       });
     } catch (logErr) { console.error('Reminder log failed (non-fatal):', logErr); }
-    toast('Reminder draft created in Outlook — invoice attached, add the GC contact and send', 'success');
+    toast('Reminder draft created in Outlook — invoice attached, ready to review & send', 'success');
     if (state.view === 'collections') renderCollections();
   } catch (e) {
     console.error('Graph draft failed for reminder, falling back to mailto:', e);
     const w = window.open('', '_blank');
     w.document.write(built.html); w.document.close();
     setTimeout(() => { try { w.focus(); w.print(); } catch(err){} }, 500);
-    const mailtoUrl = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const mailtoUrl = `mailto:${encodeURIComponent(built.to||'')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setTimeout(() => {
       const a = document.createElement('a');
       a.href = mailtoUrl; a.style.display = 'none';
@@ -6140,12 +6142,16 @@ table.items td{padding:8px 10px;border-bottom:1px solid #eee;vertical-align:top}
 </body></html>`;
 
   const safeName = (g.name || 'Customer').replace(/[^a-z0-9]+/gi,'_').replace(/^_+|_+$/g,'') || 'Customer';
+  // AR recipient: first job in this customer group with a Billing/AP email, else first with a GC contact email.
+  const to = (items.map(r => r.project && r.project.billing_email).find(Boolean)
+           || items.map(r => r.project && r.project.gc_contact_email).find(Boolean)
+           || '');
   return {
     html,
     subject: `Statement of Account — ${ident.name}`,
     body: `Attached is your current statement of account with ${ident.name} as of ${asOf}, showing a total balance due of ${fmtD(g.total)} across ${items.length} open item${items.length===1?'':'s'}.\n\nPlease reference the invoice / pay-app numbers on your remittance, and let us know if any item has already been paid.\n\nThank you,\n${ident.name}\n${ident.phone}`,
     fileName: `Statement ${safeName}.pdf`,
-    to: '', // no billing-email column on projects yet — user fills in Outlook
+    to,
   };
 }
 
@@ -6159,8 +6165,8 @@ function printCustomerStatement(idx) {
 }
 
 // Email a customer statement: Outlook draft via the same Graph path as POs/AR
-// invoices. Falls back to print + mailto if Graph fails. Recipient is left blank
-// (no billing-email column yet) for the user to fill in Outlook.
+// invoices. Falls back to print + mailto if Graph fails. Recipient is auto-filled
+// from the customer's Billing/AP email (else GC contact email) via buildCustomerStatement.
 async function emailCustomerStatement(idx) {
   const built = buildCustomerStatement(idx);
   if (!built) { toast('Could not build statement', 'error'); return; }
@@ -6174,7 +6180,7 @@ async function emailCustomerStatement(idx) {
     w.document.write(built.html);
     w.document.close();
     setTimeout(() => { try { w.focus(); w.print(); } catch(err){} }, 500);
-    const mailtoUrl = `mailto:?subject=${encodeURIComponent(built.subject)}&body=${encodeURIComponent(built.body)}`;
+    const mailtoUrl = `mailto:${encodeURIComponent(built.to||'')}?subject=${encodeURIComponent(built.subject)}&body=${encodeURIComponent(built.body)}`;
     setTimeout(() => {
       const a = document.createElement('a');
       a.href = mailtoUrl; a.style.display = 'none';
@@ -6637,6 +6643,7 @@ async function saveProject() {
     general_contractor: $('p-gc').value.trim() || null,
     gc_contact_name: $('p-gc-contact').value.trim() || null,
     gc_contact_email: $('p-gc-email').value.trim() || null,
+    billing_email: $('p-billing-email').value.trim() || null,
     gc_contact_phone: $('p-gc-phone').value.trim() || null,
     gc_address: $('p-gc-address') ? ($('p-gc-address').value.trim() || null) : null,
     contract_for: $('p-contract-for') ? ($('p-contract-for').value.trim() || null) : null,
@@ -6688,6 +6695,7 @@ function editProject(id) {
   $('p-gc').value = p.general_contractor||'';
   $('p-gc-contact').value = p.gc_contact_name||'';
   $('p-gc-email').value = p.gc_contact_email||'';
+  if ($('p-billing-email')) $('p-billing-email').value = p.billing_email||'';
   $('p-gc-phone').value = p.gc_contact_phone||'';
   if ($('p-gc-address')) $('p-gc-address').value = p.gc_address||'';
   if ($('p-contract-for')) $('p-contract-for').value = p.contract_for||'';

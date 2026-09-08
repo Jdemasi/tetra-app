@@ -97,7 +97,7 @@ Table → columns the app actually reads/writes. `*` = soft-deleted via `deleted
 | Table | Columns |
 |---|---|
 | `companies` | `id, name, color, logo_b64, address, city, state, zip, phone, email, active` |
-| `projects` * | `id, company_id, job_number, job_name, client, status, date_started, base_contract, approved_cos, retainage_pct, payment_terms, burden_rate, project_name_full, project_address, owner_name, general_contractor, gc_contact_name, gc_contact_email, gc_contact_phone, gc_address, contract_for, contract_date, site_contact, tax_exempt, coa_number, prime_contract_date, contract_pdf_url, created_at, deleted_at` |
+| `projects` * | `id, company_id, job_number, job_name, client, status, date_started, base_contract, approved_cos, retainage_pct, payment_terms, burden_rate, project_name_full, project_address, owner_name, general_contractor, gc_contact_name, gc_contact_email, gc_contact_phone, billing_email, gc_address, contract_for, contract_date, site_contact, tax_exempt, coa_number, prime_contract_date, contract_pdf_url, created_at, deleted_at` — `billing_email` added 2026-09-08 by `migrations/2026-09-08_add_billing_email_to_projects.sql`; AR draft recipient (see §12) |
 | `phases` | `id, company_id, project_id, phase_name, status, budgeted_hours, phase_budget, sort_order` |
 | `project_budgets` | `project_id, company_id, category, budgeted_amount` — unique `(project_id, category)`, upserted |
 | `cost_line_items` | `id, company_id, project_id, item_name, budgeted_amount, created_at` |
@@ -454,6 +454,30 @@ Parked pending a real first user/hire:
 ## 12. Changelog
 
 <!-- newest first; one block per code-changing session -->
+
+### 2026-09-08 — AR drafts auto-fill the customer email
+The three AR draft builders — `draftReminderEmail` (collections reminder),
+`buildARInvoice` (single invoice), and `buildCustomerStatement` (customer
+statement + `emailCustomerPackage`) — always hardcoded the Outlook draft
+recipient to `to: ''` with a stale "no billing-email column yet" comment, so
+Joe had to look up and type the customer's email on every AR send. They now
+auto-fill it.
+
+Added a nullable `projects.billing_email` column
+(`migrations/2026-09-08_add_billing_email_to_projects.sql`) plus a
+**"Billing / AP Email"** field in Job Setup (`p-billing-email`), wired through
+`saveProject`, `editProject`, and the new-project `clearForm` list next to
+`gc_contact_email`. Recipient logic is `billing_email || gc_contact_email`
+(then `''`): `buildARInvoice` reads its loaded `project`; `buildCustomerStatement`
+takes the first job in the customer group with a billing email, else the first
+with a GC email; `draftReminderEmail` reuses `buildARInvoice`'s `to`. The two
+blank `mailto:` fallbacks now carry the recipient too. Existing jobs are
+unaffected — blank `billing_email` falls back to the GC contact, else stays
+blank as before. Deploy order: run the migration before the code (the save
+writes `billing_email`).
+
+No behavior change beyond the recipient. `node --check` clean. Schema addition
+also mirrored into `schema.sql`'s idempotent ALTER section.
 
 ### 2026-09-01 — Company Dashboard "Actual Profit" was not profit
 `renderDashboard` computed `actProfit = totalContract - totalCost` — the whole

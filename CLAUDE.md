@@ -396,7 +396,12 @@ so numbers are never reused) + 1, else 1001. The manual-check modal's **Payee Ad
 roster instead (fills a blank address silently; confirms before replacing a different one;
 creates the vendor if the payee is unknown). `openManualCheck` wires `chk-payee`'s `onblur` to
 pull a known payee's address back out, so it round-trips. `printVendorCheck` (check written from
-an invoice) never uses that box — it reads `vendors.address` directly. `voidCheck` keeps the number; `deleteCheck` only works
+an invoice) never uses that box — it reads `vendors.address` directly. **Edit** (`openEditCheck`)
+keeps the address box visible, fills it via `addressForCheck(c)`, and `saveCheckEdit` runs the
+same `persistPayeeAddress`. **Reprint** (`reprintCheck`) also uses `addressForCheck` — by
+`c.payee` first, then the linked purchase's vendor — so manual checks reprint with their address.
+`vendorAddressFor(name)` is the shared global-roster lookup (`ilike`, no `withCompany`, never throws).
+`voidCheck` keeps the number; `deleteCheck` only works
 on already-voided checks and frees the number. Alignment nudges persist to **`localStorage`** under
 `checkAlign_{companyId}` — per browser, not in Supabase.
 
@@ -454,6 +459,26 @@ Parked pending a real first user/hire:
 ## 12. Changelog
 
 <!-- newest first; one block per code-changing session -->
+
+### 2026-09-11 — Payee address blank on check Edit and Reprint
+Two causes. (1) `reprintCheck` only looked up an address when `c.purchase_id` was set,
+so every manually written check reprinted with a blank address even after
+`persistPayeeAddress` had saved it to `vendors`. (2) `openEditCheck` blanked
+`chk-payee-addr` and `_setCheckModalMode('edit')` hid `chk-addr-group`, so the address
+couldn't be seen or corrected, and `saveCheckEdit` never saved it. Added two helpers
+next to `saveCheckEdit`: `vendorAddressFor(name)` (global `vendors` lookup, `ilike`, no
+`withCompany`, returns '' and never throws) and `addressForCheck(c)` (by `c.payee` first,
+then the linked purchase's vendor if the name differs). `reprintCheck` now uses
+`addressForCheck` for all checks. Edit mode keeps the address box visible and fills it
+via `addressForCheck`, wires a `chk-payee` onblur that fills a blank box for a changed
+payee, and `saveCheckEdit` calls `persistPayeeAddress` after the update (same confirm
+before replacing a different address; a blank box never erases one). `printVendorCheck`
+and `openManualCheck` unchanged. No SQL. `node --check` clean; 13 mock-DB assertions
+(manual/invoice-linked/unknown payee reprint, edit prefill + visibility, edit→vendor
+update/insert, declined replace, cleared box, payee change onblur). Committed to GitHub
+as "Fix blank payee address on check Edit and Reprint"; Vercel deploy succeeded.
+A check whose payee has no address on the roster still reprints blank until one is
+typed in via Edit.
 
 ### 2026-09-08 — AR drafts auto-fill the customer email
 The three AR draft builders — `draftReminderEmail` (collections reminder),

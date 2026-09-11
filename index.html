@@ -10016,14 +10016,15 @@ async function printVendorCheck(purchaseId) {
 let _editingCheckId = null;
 
 // Flip the shared check modal between "write new" and "edit existing" chrome.
-// Edit mode hides the suggested-# hint, the payee-address block (not persisted on
-// the check row yet), and the lien-waiver toggle (a write-time concern only).
+// Edit mode hides the suggested-# hint and the lien-waiver toggle (a write-time
+// concern only). The payee-address box stays visible in both modes: it's filled
+// from the vendor roster and saved back there, so it can be corrected on an edit.
 function _setCheckModalMode(mode) {
   const editing = mode === 'edit';
   const t = $('chk-modal-title'); if (t) t.textContent = editing ? 'Edit Check' : 'Write a Check';
   const b = $('chk-save-btn'); if (b) b.textContent = editing ? 'Save Changes' : 'Save & Print';
   const hint = $('chk-suggest-hint'); if (hint) hint.style.display = editing ? 'none' : '';
-  const addr = $('chk-addr-group'); if (addr) addr.style.display = editing ? 'none' : '';
+  const addr = $('chk-addr-group'); if (addr) addr.style.display = '';
   const wv = $('chk-waiver-toggle'); if (wv) wv.style.display = editing ? 'none' : '';
   if (editing) { const wj = $('chk-waiver-job-wrap'); if (wj) wj.style.display = 'none'; }
 }
@@ -10045,7 +10046,15 @@ async function openEditCheck(checkId) {
   $('chk-payee').value = c.payee || '';
   $('chk-amount').value = c.amount != null ? c.amount : '';
   $('chk-memo').value = c.memo || '';
-  $('chk-payee-addr').value = '';
+  // Show the address on file instead of a blank box, so it can be checked or fixed.
+  $('chk-payee-addr').value = await addressForCheck(c);
+  // Changing the payee pulls that payee's address in — only into a blank box.
+  $('chk-payee').onblur = async () => {
+    const name = $('chk-payee').value.trim();
+    if (!name || $('chk-payee-addr').value.trim()) return;
+    const a = await vendorAddressFor(name);
+    if (a && !$('chk-payee-addr').value.trim()) $('chk-payee-addr').value = a;
+  };
   if ($('chk-needs-waiver')) $('chk-needs-waiver').checked = false;
   _setCheckModalMode('edit');
   openModal('modal-check');
@@ -10069,9 +10078,44 @@ async function saveCheckEdit() {
   }).eq('id', _editingCheckId);
   if (error) { toast('Could not save changes: ' + error.message, 'error'); return; }
   toast(`Check #${checkNumber} updated`);
+  const payeeAddress = $('chk-payee-addr').value.trim();
   _editingCheckId = null;
   closeModal('modal-check');
+  // Same as a new check: the address lives on the vendor roster, so Reprint finds it.
+  await persistPayeeAddress(payee, payeeAddress);
   renderChecks();
+}
+
+// Address lookup on the vendor roster. vendors is GLOBAL — never wrap in withCompany().
+// ilike so a casing difference between the payee and vendors.name still matches.
+// Returns '' on no match / no address / error; never throws.
+async function vendorAddressFor(name) {
+  const n = (name || '').trim();
+  if (!n) return '';
+  try {
+    const { data: rows } = await db.from('vendors').select('address').ilike('name', n).limit(1);
+    return (rows && rows[0] && rows[0].address) ? rows[0].address : '';
+  } catch (e) {
+    console.error('vendorAddressFor failed (non-fatal):', e);
+    return '';
+  }
+}
+
+// Address for an existing checks row: by its payee first (what actually prints),
+// then by the linked invoice's vendor if the payee name finds nothing.
+async function addressForCheck(c) {
+  if (!c) return '';
+  let addr = await vendorAddressFor(c.payee);
+  if (!addr && c.purchase_id) {
+    try {
+      const { data: pu } = await db.from('purchases').select('vendor').eq('id', c.purchase_id).maybeSingle();
+      const v = pu && pu.vendor ? pu.vendor.trim() : '';
+      if (v && v.toLowerCase() !== (c.payee || '').trim().toLowerCase()) addr = await vendorAddressFor(v);
+    } catch (e) {
+      console.error('addressForCheck purchase lookup failed (non-fatal):', e);
+    }
+  }
+  return addr;
 }
 
 // Persist a manually-typed payee address back to the vendor roster.
@@ -10236,16 +10280,10 @@ async function renderChecks() {
 async function reprintCheck(checkId) {
   const { data: c } = await db.from('checks').select('*').eq('id', checkId).single();
   if (!c) return;
-  // Re-resolve payee address from vendors if this check was tied to a purchase.
-  // Same rule as printVendorCheck: no withCompany() — vendors is a global roster.
-  let payeeAddress = '';
-  if (c.purchase_id) {
-    const { data: pu } = await db.from('purchases').select('vendor').eq('id', c.purchase_id).maybeSingle();
-    if (pu && pu.vendor) {
-      const { data: vrow } = await db.from('vendors').select('address').ilike('name', pu.vendor).limit(1).maybeSingle();
-      payeeAddress = (vrow && vrow.address) ? vrow.address : '';
-    }
-  }
+  // Re-resolve the address from the vendor roster by the check's payee. This used to
+  // run only for invoice-linked checks (purchase_id set), so every manually written
+  // check reprinted with a blank address even though its address was on file.
+  const payeeAddress = await addressForCheck(c);
   printVoucherCheck({ payee: c.payee, amount: c.amount, memo: c.memo, date: c.check_date, checkNumber: c.check_number, payeeAddress });
 }
 

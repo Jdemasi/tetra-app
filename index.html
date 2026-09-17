@@ -160,6 +160,20 @@ body.inbox-split-mode #modal-purchase .modal{width:46vw;max-width:none;max-heigh
 .section-sub{font-size:11px;color:var(--gray600);margin-bottom:12px}
 .quick-add-item{display:block;width:100%;text-align:left;padding:8px 12px;font-size:12px;background:none;border:none;border-radius:5px;cursor:pointer;color:var(--gray800);font-family:inherit}
 .quick-add-item:hover{background:var(--gray50);color:var(--navy)}
+
+/* ── PM role: admin-only controls hidden. The database (RLS) enforces the same
+   limits — this only keeps PMs from clicking buttons that would do nothing. ── */
+body.role-pm .admin-only,
+body.role-pm .sb-mod[data-module="profit"],
+body.role-pm [onclick*="delete" i],
+body.role-pm [onclick*="editProject"],
+body.role-pm [onclick*="openPayPurchase"],
+body.role-pm [onclick*="printVendorCheck"],
+body.role-pm [onclick*="openManualCheck"],
+body.role-pm [onclick*="markPayAppPaid"],
+body.role-pm [onclick*="openARPayment"],
+body.role-pm [onclick*="openSOVImport"],
+body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
 </style>
 </head>
 <body>
@@ -194,28 +208,31 @@ body.inbox-split-mode #modal-purchase .modal{width:46vw;max-width:none;max-heigh
   </div>
   <div class="sb-sec">
     <div class="sb-lbl">Dashboards</div>
-    <button class="sb-item" data-view="portfolio" title="Across all companies — does not change active company">
+    <button class="sb-item pm-only" data-view="my-jobs" style="display:none">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>My Jobs
+    </button>
+    <button class="sb-item admin-only" data-view="portfolio" title="Across all companies — does not change active company">
       <svg viewBox="0 0 24 24"><path d="M2 7h20v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7z"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>Portfolio
     </button>
-    <button class="sb-item active" data-view="dashboard">
+    <button class="sb-item active admin-only" data-view="dashboard">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard
     </button>
-    <button class="sb-item" data-view="collections" title="Overdue invoices — draft reminder emails">
+    <button class="sb-item admin-only" data-view="collections" title="Overdue invoices — draft reminder emails">
       <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Collections
     </button>
     <button class="sb-item" data-view="waivers" title="Lien waivers paid but not received back">
       <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>Waivers
     </button>
-    <button class="sb-item" data-view="wip">
+    <button class="sb-item admin-only" data-view="wip">
       <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>WIP Schedule
     </button>
-    <button class="sb-item" data-view="ar-aging">
+    <button class="sb-item admin-only" data-view="ar-aging">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>AR Aging
     </button>
-    <button class="sb-item" data-view="customer-ar" title="Outstanding AR grouped by customer — print or email a statement">
+    <button class="sb-item admin-only" data-view="customer-ar" title="Outstanding AR grouped by customer — print or email a statement">
       <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Customer AR
     </button>
-    <button class="sb-item" data-view="ap-aging">
+    <button class="sb-item admin-only" data-view="ap-aging">
       <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>AP Aging
     </button>
   </div>
@@ -224,12 +241,12 @@ body.inbox-split-mode #modal-purchase .modal{width:46vw;max-width:none;max-heigh
     <button class="sb-item" data-view="master-pos">
       <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>PO Log
     </button>
-    <button class="sb-item" data-view="master-ap">
+    <button class="sb-item admin-only" data-view="master-ap">
       <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>AP Master (Vendor Invoices)
     </button>
-    <button class="sb-item" data-view="master-inbox">
+    <button class="sb-item admin-only" data-view="master-inbox">
       <svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Invoice Inbox
-    <button class="sb-item" data-view="master-ar">
+    <button class="sb-item admin-only" data-view="master-ar">
       <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>AR Master (Pay Apps)
     </button>
     <button class="sb-item" data-view="master-cos">
@@ -242,22 +259,25 @@ body.inbox-split-mode #modal-purchase .modal{width:46vw;max-width:none;max-heigh
   <div class="sb-sec">
     <div class="sb-lbl">Jobs</div>
     <div id="sb-projects"></div>
-    <button class="sb-item" id="btn-new-project">
+    <button class="sb-item admin-only" id="btn-new-project">
       <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Project
     </button>
   </div>
   <div class="sb-sec" style="margin-top:auto">
     <div class="sb-lbl">Setup</div>
-    <button class="sb-item" data-view="employees">
+    <button class="sb-item admin-only" data-view="employees">
       <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Employees
     </button>
     <button class="sb-item" data-view="vendors">
       <svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5"/><path d="M3 9v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9"/><line x1="9" y1="13" x2="15" y2="13"/></svg>Vendors
     </button>
-    <button class="sb-item" data-view="checks">
+    <button class="sb-item admin-only" data-view="users" title="Who can log in and which jobs PMs see">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users
+    </button>
+    <button class="sb-item admin-only" data-view="checks">
       <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="14" y2="15"/></svg>Checks
     </button>
-    <button class="sb-item" data-view="trash">
+    <button class="sb-item admin-only" data-view="trash">
       <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>Trash
     </button>
     <button class="sb-item" onclick="doLogout()">
@@ -725,7 +745,7 @@ body.inbox-split-mode #modal-purchase .modal{width:46vw;max-width:none;max-heigh
       <div class="fgroup"><label class="flbl">Status</label>
         <select class="finp" id="po-status">
           <option>Open</option><option>Ordered</option><option>Received</option>
-          <option>Invoiced</option><option>Closed</option><option>Cancelled</option><option>Draft</option>
+          <option>Invoiced</option><option>Closed</option><option>Cancelled</option><option>Draft</option><option>Pending Approval</option>
         </select>
       </div>
     </div>
@@ -1470,6 +1490,11 @@ $('btn-new-project').addEventListener('click', () => {
 });
 
 function navigate(view, projectId=null, module=null) {
+  // PMs never land on admin-only screens, even via an old link or button.
+  if (!isAdmin()) {
+    if (ADMIN_VIEWS.has(view)) { view = 'my-jobs'; projectId = null; module = null; }
+    if (view === 'project' && module === 'profit') module = 'setup';
+  }
   const prevProjectId = state.activeProject?.id;
   state.view = view;
   state.activeProject = projectId ? state.projects.find(p=>p.id===projectId) : (view === 'project' ? state.activeProject : null);
@@ -1495,7 +1520,9 @@ async function render() {
   c.innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
   updateBreadcrumb();
   $('topbar-actions').innerHTML = '';
-  if (state.view === 'dashboard') await renderDashboard();
+  if (state.view === 'my-jobs') await renderMyJobs();
+  else if (state.view === 'users') await renderUsers();
+  else if (state.view === 'dashboard') await renderDashboard();
   else if (state.view === 'portfolio') await renderPortfolio();
   else if (state.view === 'collections') await renderCollections();
   else if (state.view === 'waivers') await renderWaiversOutstanding();
@@ -1531,7 +1558,9 @@ async function render() {
 
 function updateBreadcrumb() {
   let html = '';
-  if (state.view === 'dashboard') html = '<span class="cur">Company Dashboard</span>';
+  if (state.view === 'my-jobs') html = '<span class="cur">My Jobs</span>';
+  else if (state.view === 'users') html = '<span>Setup</span><span class="sep">/</span><span class="cur">Users</span>';
+  else if (state.view === 'dashboard') html = '<span class="cur">Company Dashboard</span>';
   else if (state.view === 'portfolio') html = '<span class="cur">Portfolio — All Companies</span>';
   else if (state.view === 'collections') html = '<span class="cur">Collections</span>';
   else if (state.view === 'waivers') html = '<span class="cur">Waivers Outstanding</span>';
@@ -1551,7 +1580,7 @@ function updateBreadcrumb() {
   else if (state.view === 'project' && state.activeProject) {
     const p = state.activeProject;
     const modNames = {setup:'Job Setup',purchases:'Purchases & AP',labor:'Time & Labor',cos:'Change Orders',invoices:'Invoices & AR',payapps:'Pay Applications',phases:'Phase Breakdown',bva:'Budget vs Actual',pos:'Purchase Orders',subs:'Subcontractors',liens:'Lien Waivers',profit:'Profit & Cost Report'};
-    html = `<span onclick="navigate('dashboard')" style="cursor:pointer">Dashboard</span><span class="sep">/</span><span onclick="navigate('project','${p.id}','setup')" style="cursor:pointer">${p.job_number} — ${p.job_name}</span>`;
+    html = `<span onclick="navigate('${isAdmin()?'dashboard':'my-jobs'}')" style="cursor:pointer">${isAdmin()?'Dashboard':'My Jobs'}</span><span class="sep">/</span><span onclick="navigate('project','${p.id}','setup')" style="cursor:pointer">${p.job_number} — ${p.job_name}</span>`;
     if (state.activeModule) html += `<span class="sep">/</span><span class="cur">${modNames[state.activeModule]||''}</span>`;
   }
   $('breadcrumb').innerHTML = html;
@@ -7541,7 +7570,7 @@ async function renderPOs() {
 
   // Status badge helper
   const statusBadge = s => {
-    const map = { Open:'b-pending', Ordered:'b-partial', Received:'b-active', Invoiced:'b-active', Closed:'b-paid', Cancelled:'b-hold', Draft:'b-notstarted' };
+    const map = { Open:'b-pending', Ordered:'b-partial', Received:'b-active', Invoiced:'b-active', Closed:'b-paid', Cancelled:'b-hold', Draft:'b-notstarted', 'Pending Approval':'b-overdue' };
     return `<span class="badge ${map[s]||'b-pending'}">${s||'—'}</span>`;
   };
 
@@ -7559,7 +7588,7 @@ async function renderPOs() {
         <select class="fsel" id="po-filter-status" onchange="filterPOs()" style="font-size:11px;padding:4px 8px">
           <option value="">All Status</option>
           <option>Open</option><option>Ordered</option><option>Received</option>
-          <option>Invoiced</option><option>Closed</option><option>Cancelled</option>
+          <option>Invoiced</option><option>Closed</option><option>Cancelled</option><option>Pending Approval</option>
         </select>
         <button class="btn btn-sm btn-red" onclick="openNewPO('${p.id}')">+ New PO</button>
       </div>
@@ -7597,9 +7626,10 @@ async function renderPOs() {
           <td class="text-right" style="color:var(--green)">${parseFloat(po.paid_amount||0)>0?fmt(po.paid_amount):'—'}</td>
           <td class="text-right font-600" style="color:${balance>0?'var(--amber)':'var(--green)'}">${balance>0?fmt(balance):'—'}</td>
           <td style="font-size:11px">${po.issue_date?po.issue_date.substring(0,10):'—'}</td>
-          <td>${statusBadge(po.status)}</td>
+          <td>${statusBadge(po.status)}${po.created_by && state.userNames?.[po.created_by] ? `<div style="font-size:9px;color:var(--gray600);margin-top:2px">by ${esc(state.userNames[po.created_by])}</div>` : ''}</td>
           <td style="font-size:11px;color:var(--gray600)">${po.invoice_number||'—'}</td>
           <td><div style="display:flex;gap:4px" onclick="event.stopPropagation()">
+            ${po.status==='Pending Approval'?`<button class="btn btn-sm admin-only" style="color:var(--green);border-color:var(--green)" title="Approve — the PM can then create the email" onclick="approvePO('${po.id}')">✓ Approve</button>`:''}
             ${po.pdf_url?`<button class="btn btn-sm" title="View attached PO" onclick="openStoredFile('${po.pdf_url}')">📎</button>`:''}
             <button class="btn btn-sm" onclick="openEditPO('${po.id}')">Edit</button>
           </div></td>
@@ -7685,9 +7715,10 @@ async function openNewPO(projectId) {
     state.costCodes = costCodes || [];
   }
 
-  // Auto-assign next PO number
-  const nextNum = await getNextPONumber();
-  $('po-num').value = nextNum;
+  // PO number is reserved by the database when the PO is saved (tetra_next_po_number),
+  // so two people creating POs at once can never get the same number.
+  $('po-num').value = '';
+  $('po-num').placeholder = 'Assigned on save';
   clearForm(['po-desc','po-committed','po-paid','po-expected','po-invoice-num']);
   $('po-issue').value = today();
   $('po-status').value = 'Open';
@@ -7755,7 +7786,7 @@ async function openNewPO(projectId) {
 
   $('modal-po').dataset.projectId = projectId||'';
   $('modal-po').dataset.editId = '';
-  $('modal-po-title').textContent = 'New Purchase Order — ' + nextNum;
+  $('modal-po-title').textContent = 'New Purchase Order';
   // Attach UI
   $('po-attach-container').innerHTML = renderAttachUI('po-attach', { label: 'Attach PO PDF (optional)' });
   clearPendingAttachFile($('modal-po'));
@@ -7899,6 +7930,13 @@ async function savePO() {
     notes: isShop ? 'Shop/Overhead' : null,
   };
 
+  // New PO: reserve the number now (needed for the file path). Falls back to the old
+  // client-side guess only if the migration hasn't been run yet.
+  if (!editId) {
+    const { data: reserved, error: rpcErr } = await db.rpc('tetra_next_po_number');
+    poData.po_number = (!rpcErr && reserved) ? String(reserved) : await getNextPONumber();
+  }
+
   // Pending file upload (Phase 2 storage)
   const { file: pendingFile, name: pendingName } = getPendingAttachFile($('modal-po'));
   let pdfPath = null;
@@ -7914,7 +7952,7 @@ async function savePO() {
     }
   }
 
-  let error;
+  let error, newPO = null;
   if (editId) {
     // If replacing file, delete the old one
     if (pdfPath) {
@@ -7925,7 +7963,9 @@ async function savePO() {
     }
     ({error} = await db.from('purchase_orders').update(poData).eq('id', editId));
   } else {
-    ({error} = await db.from('purchase_orders').insert({ ...poData, company_id: state.activeCompanyId || null }));
+    let inserted;
+    ({ data: inserted, error } = await db.from('purchase_orders').insert({ ...poData, company_id: state.activeCompanyId || null }).select().single());
+    if (!error && inserted) newPO = inserted;
   }
   if (error) {
     if (pdfPath) await deleteFile(pdfPath);
@@ -7934,7 +7974,16 @@ async function savePO() {
   }
   clearPendingAttachFile($('modal-po'));
   closeModal('modal-po');
-  toast(editId ? 'PO updated' : 'PO '+poData.po_number+' created');
+  if (!editId && newPO?.status === 'Pending Approval') {
+    toast(`PO ${newPO.po_number} saved — over the approval limit, waiting for approval before it can be emailed`);
+  } else {
+    toast(editId ? 'PO updated' : 'PO '+(newPO?.po_number || poData.po_number)+' created');
+  }
+  // New, approved PO → go straight to the PO document / Outlook draft screen.
+  if (!editId && newPO && newPO.status !== 'Pending Approval') {
+    $('modal-po').dataset.editId = newPO.id;
+    setTimeout(() => openGeneratePO(), 350);
+  }
 
   // Subcontract POs: make sure the sub is on the roster (insurance tracker).
   // Additive only; pulls contact info from the matching vendor record if found.
@@ -8976,7 +9025,7 @@ async function renderMasterPOs() {
   const openCount = (pos||[]).filter(po=>po.status==='Open'||po.status==='Ordered').length;
 
   const statusBadge = s => {
-    const map = { Open:'b-pending', Ordered:'b-partial', Received:'b-active', Invoiced:'b-active', Closed:'b-paid', Cancelled:'b-hold', Draft:'b-notstarted' };
+    const map = { Open:'b-pending', Ordered:'b-partial', Received:'b-active', Invoiced:'b-active', Closed:'b-paid', Cancelled:'b-hold', Draft:'b-notstarted', 'Pending Approval':'b-overdue' };
     return `<span class="badge ${map[s]||'b-pending'}">${s||'—'}</span>`;
   };
 
@@ -8999,7 +9048,7 @@ async function renderMasterPOs() {
         <select class="fsel" id="master-po-status" onchange="filterMasterPOs()" style="font-size:11px;padding:4px 8px">
           <option value="">All Status</option>
           <option>Open</option><option>Ordered</option><option>Received</option>
-          <option>Invoiced</option><option>Closed</option><option>Cancelled</option>
+          <option>Invoiced</option><option>Closed</option><option>Cancelled</option><option>Pending Approval</option>
         </select>
         <button class="btn btn-sm" onclick="openImportPOs()" title="Import POs from Excel/CSV">📥 Import</button>
         <button class="btn btn-sm btn-red" onclick="quickAddPO()">+ New PO</button>
@@ -9035,9 +9084,10 @@ async function renderMasterPOs() {
           <td class="text-right" style="color:var(--green)">${parseFloat(po.paid_amount||0)>0?fmt(po.paid_amount):'—'}</td>
           <td class="text-right font-600" style="color:${balance>0?'var(--amber)':'var(--green)'}">${balance>0?fmt(balance):'—'}</td>
           <td style="font-size:11px">${po.issue_date?po.issue_date.substring(0,10):'—'}</td>
-          <td>${statusBadge(po.status)}</td>
+          <td>${statusBadge(po.status)}${po.created_by && state.userNames?.[po.created_by] ? `<div style="font-size:9px;color:var(--gray600);margin-top:2px">by ${esc(state.userNames[po.created_by])}</div>` : ''}</td>
           <td style="font-size:11px;color:var(--gray600)">${po.invoice_number||'—'}</td>
           <td><div style="display:flex;gap:4px" onclick="event.stopPropagation()">
+            ${po.status==='Pending Approval'?`<button class="btn btn-sm admin-only" style="color:var(--green);border-color:var(--green)" title="Approve — the PM can then create the email" onclick="approvePO('${po.id}')">✓ Approve</button>`:''}
             ${po.pdf_url?`<button class="btn btn-sm" title="View attached PO" onclick="openStoredFile('${po.pdf_url}')">📎</button>`:''}
             <button class="btn btn-sm" onclick="openEditPO('${po.id}')">Edit</button>
           </div></td>
@@ -10361,6 +10411,7 @@ async function openGeneratePO() {
   // Load full PO + project + vendor data
   const { data: po } = await db.from('purchase_orders').select('*').eq('id', editId).single();
   if (!po) { toast('Could not load PO','error'); return; }
+  if (po.status === 'Pending Approval') { toast(`PO ${po.po_number} is waiting for approval — it can be emailed once approved`, 'error'); return; }
 
   let project = null;
   if (po.project_id) {
@@ -10668,7 +10719,7 @@ function parseRecipients(s) {
   return String(s || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean);
 }
 
-async function createPODraft({ to, subject, body, docHTML, fileName, extraAttachments }) {
+async function createPODraft({ to, cc, subject, body, docHTML, fileName, extraAttachments }) {
   const token = await getGraphToken();
   const pdfB64 = await poHtmlToPdfBase64(docHTML);
   const base = GRAPH_CONFIG.sendFrom === 'me'
@@ -10693,6 +10744,7 @@ async function createPODraft({ to, subject, body, docHTML, fileName, extraAttach
     subject,
     body: { contentType: 'Text', content: body },
     toRecipients: parseRecipients(to).map(a => ({ emailAddress: { address: a } })),
+    ccRecipients: parseRecipients(cc || '').map(a => ({ emailAddress: { address: a } })),
     attachments,
   };
   const resp = await fetch(base, {
@@ -12213,7 +12265,9 @@ async function generatePODocument(mode) {
     }
 
     try {
-      const result = await createPODraft({ to, subject: emailSubject, body: emailBody, docHTML, fileName, extraAttachments });
+      // Copy the office on every PO email (Setup → Users → PO settings).
+      const cc = (state.settings?.po_cc_email || '').trim();
+      const result = await createPODraft({ to, cc, subject: emailSubject, body: emailBody, docHTML, fileName, extraAttachments });
       // The draft is reliably saved to Outlook Drafts (syncs to desktop + web).
       // Auto-opening the web compose deeplink proved flaky, so we point the user
       // to Drafts — one click, works every time. webLink kept on the result for
@@ -12433,7 +12487,188 @@ async function confirmImportPOs() {
   render();
 }
 
+// ── ROLES (admin / pm) ───────────────────────────────────────────────
+// Views a PM is never routed to. RLS returns nothing for most of them anyway.
+const ADMIN_VIEWS = new Set(['portfolio','dashboard','collections','wip','ar-aging','customer-ar',
+  'ap-aging','master-ap','master-inbox','master-ar','employees','checks','trash','users']);
+
+// No state.me (migration not run / lookup failed) = admin, i.e. today's behavior.
+function isAdmin() { return !state.me || state.me.role === 'admin'; }
+
+// Loads the signed-in user's app_users row into state.me and applies the role to the UI.
+// Returns false (and shows a message) if the login has no active role yet.
+async function loadCurrentUser() {
+  state.me = null;
+  let uid = null, email = '';
+  try {
+    const { data } = await db.auth.getUser();
+    uid = data?.user?.id || null; email = data?.user?.email || '';
+  } catch (e) {}
+  if (!uid) return true;
+  const { data: row, error } = await db.from('app_users').select('*').eq('user_id', uid).maybeSingle();
+  if (error) {
+    // Table missing (migration not run yet) → everyone stays admin, as before.
+    console.warn('app_users lookup failed; treating as admin:', error.message);
+    state.me = null;
+  } else if (!row || !row.active) {
+    $('content').innerHTML = `<div class="card" style="max-width:520px;margin:60px auto;padding:28px;text-align:center">
+      <div style="font-size:18px;font-weight:700;margin-bottom:8px">Your account isn't set up yet</div>
+      <div style="color:var(--gray600);font-size:13px;margin-bottom:18px">Signed in as ${esc(email)}. Ask Joe to activate your login and assign your jobs.</div>
+      <button class="btn" onclick="doLogout()">Sign out</button></div>`;
+    const sb = document.querySelector('.sb'); if (sb) sb.style.visibility = 'hidden';
+    state.me = { ...(row || {}), user_id: uid, email, role: 'none', active: false };  // not admin
+    return false;
+  } else {
+    state.me = row;
+  }
+  applyRoleUI();
+  return true;
+}
+
+function applyRoleUI() {
+  const pm = !isAdmin();
+  document.body.classList.toggle('role-pm', pm);
+  document.querySelectorAll('.pm-only').forEach(el => { el.style.display = pm ? '' : 'none'; });
+}
+
+// PM home: assigned jobs in the active company (RLS already limits the list).
+async function renderMyJobs() {
+  const jobs = state.projects || [];
+  const who = state.me?.full_name || state.me?.email || '';
+  $('content').innerHTML = `
+  <div class="card">
+    <div class="card-hd"><div class="card-title">My Jobs${who ? ' — ' + esc(who) : ''}</div></div>
+    ${jobs.length === 0
+      ? `<div class="tbl-empty">No jobs assigned to you in this company.${(state.companies||[]).length > 1 ? ' Try the company switcher at the top.' : ' Ask Joe to assign your jobs.'}</div>`
+      : `<div class="tbl-wrap"><table>
+          <thead><tr><th>Job #</th><th>Job</th><th>GC</th><th>Status</th><th style="width:320px"></th></tr></thead>
+          <tbody>${jobs.map(p => `<tr>
+            <td class="mono font-600">${esc(p.job_number||'')}</td>
+            <td class="font-600" style="cursor:pointer" onclick="navigate('project','${p.id}','setup')">${esc(p.job_name||'')}</td>
+            <td style="font-size:12px">${esc(p.general_contractor || p.client || '—')}</td>
+            <td><span class="badge b-${(p.status||'active').toLowerCase().replace(' ','')}">${esc(p.status||'')}</span></td>
+            <td><div style="display:flex;gap:4px;flex-wrap:wrap">
+              <button class="btn btn-sm" onclick="navigate('project','${p.id}','pos')">POs</button>
+              <button class="btn btn-sm" onclick="navigate('project','${p.id}','purchases')">AP Bills</button>
+              <button class="btn btn-sm" onclick="navigate('project','${p.id}','labor')">Labor</button>
+              <button class="btn btn-sm" onclick="navigate('project','${p.id}','cos')">COs</button>
+              <button class="btn btn-sm" onclick="navigate('project','${p.id}','payapps')">Pay Apps</button>
+            </div></td>
+          </tr>`).join('')}</tbody></table></div>`}
+  </div>`;
+}
+
+// Admin: Users — role, active flag, and job assignments for every login.
+async function renderUsers() {
+  const [{ data: users, error }, { data: projects }, { data: members }] = await Promise.all([
+    db.from('app_users').select('*').order('role').order('email'),
+    // All companies' jobs on purpose — assignments cross companies. Not withCompany.
+    db.from('projects').select('id,job_number,job_name,company_id,status').is('deleted_at', null).order('job_number'),
+    db.from('project_members').select('project_id,user_id'),
+  ]);
+  if (error) {
+    $('content').innerHTML = `<div class="card" style="padding:20px">Users table not found. Run <span class="mono">migrations/2026-09-17_pm_roles_and_rls.sql</span> in Supabase first.</div>`;
+    return;
+  }
+  const coName = id => { const c = (state.companies||[]).find(c => c.id === id); return c ? (c.short_name || c.name) : ''; };
+  const assigned = new Set((members||[]).map(m => m.user_id + '|' + m.project_id));
+  const jobs = (projects||[]).filter(p => p.status !== 'Complete');
+  $('content').innerHTML = `
+  <div class="card" style="margin-bottom:14px;padding:12px 16px;font-size:12px;color:var(--gray600)">
+    To add someone: Supabase → Authentication → Users → <b>Invite user</b>. They show up here as an inactive PM —
+    tick <b>Active</b> and their jobs. PMs only see assigned jobs; they can't see checks, company dashboards,
+    profit, or delete anything.
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-hd"><div class="card-title">PO settings</div></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;padding:4px 16px 14px">
+      <div class="fgroup" style="margin:0"><label class="flbl">PM approval limit ($) — 0 = off</label>
+        <input class="finp" id="set-po-threshold" type="number" min="0" step="500" style="width:160px" value="${esc(state.settings?.po_approval_threshold || '0')}"></div>
+      <div class="fgroup" style="margin:0"><label class="flbl">CC on every PO email</label>
+        <input class="finp" id="set-po-cc" placeholder="accounting@tetra-mechanical.com" style="width:260px" value="${esc(state.settings?.po_cc_email || '')}"></div>
+      <button class="btn btn-red" onclick="savePOSettings()">Save</button>
+    </div>
+    <div style="padding:0 16px 12px;font-size:11px;color:var(--gray600)">PM POs above the limit save as <b>Pending Approval</b>; approve them from the PO Log. Admin POs are never held.</div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div class="card-title">Users</div></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Active</th><th>Jobs (PMs)</th></tr></thead>
+      <tbody>${(users||[]).map(u => {
+        const self = u.user_id === state.me?.user_id;
+        return `<tr>
+          <td style="font-size:12px">${esc(u.email||'')}${self ? ' <span style="color:var(--gray600)">(you)</span>' : ''}</td>
+          <td><input class="finp" style="font-size:12px;padding:3px 6px;width:140px" value="${esc(u.full_name||'')}" onchange="updateAppUser('${u.user_id}',{full_name:this.value})"></td>
+          <td><select class="finp" style="font-size:12px;padding:3px 6px;width:auto" ${self?'disabled':''} onchange="updateAppUser('${u.user_id}',{role:this.value})">
+            <option value="pm" ${u.role==='pm'?'selected':''}>PM</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select></td>
+          <td><input type="checkbox" ${u.active?'checked':''} ${self?'disabled':''} onchange="updateAppUser('${u.user_id}',{active:this.checked})"></td>
+          <td>${u.role === 'admin' ? '<span style="font-size:12px;color:var(--gray600)">All jobs</span>' :
+            `<div style="display:flex;flex-wrap:wrap;gap:4px 12px">${jobs.map(p => `
+              <label style="font-size:12px;white-space:nowrap;cursor:pointer">
+                <input type="checkbox" ${assigned.has(u.user_id+'|'+p.id)?'checked':''} onchange="toggleProjectMember('${u.user_id}','${p.id}',this.checked)">
+                ${esc(p.job_number)} ${esc(p.job_name)} <span style="color:var(--gray600)">${esc(coName(p.company_id))}</span></label>`).join('') || '<span style="font-size:12px">No open jobs</span>'}</div>`}</td>
+        </tr>`; }).join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+
+
+// Shared settings (PO approval limit, PO email CC) + user display names for "by" labels.
+async function loadAppSettings() {
+  state.settings = {};
+  try {
+    const { data } = await db.from('app_settings').select('key,value').in('key', ['po_approval_threshold', 'po_cc_email']);
+    (data || []).forEach(r => { state.settings[r.key] = typeof r.value === 'string' ? r.value : (r.value == null ? '' : String(r.value)); });
+  } catch (e) {}
+  state.userNames = {};
+  try {
+    const { data } = await db.from('app_users').select('user_id,full_name,email');
+    (data || []).forEach(u => { state.userNames[u.user_id] = u.full_name || (u.email || '').split('@')[0]; });
+  } catch (e) {}
+}
+
+async function savePOSettings() {
+  const thr = String(parseFloat($('set-po-threshold').value) || 0);
+  const cc = $('set-po-cc').value.trim();
+  const { error } = await db.from('app_settings').upsert([
+    { key: 'po_approval_threshold', value: thr },
+    { key: 'po_cc_email', value: cc },
+  ]);
+  if (error) { toast('Error: ' + error.message, 'error'); return; }
+  await loadAppSettings();
+  toast('PO settings saved');
+}
+
+async function approvePO(poId) {
+  const { data, error } = await db.from('purchase_orders').update({ status: 'Open' }).eq('id', poId).select('po_number').single();
+  if (error) { toast('Error: ' + error.message, 'error'); return; }
+  toast(`PO ${data?.po_number || ''} approved — the PM can now create the email`);
+  render();
+}
+
+async function updateAppUser(userId, patch) {
+  if (userId === state.me?.user_id && ('role' in patch || 'active' in patch)) {
+    toast("You can't change your own role or deactivate yourself", 'error'); render(); return;
+  }
+  const { error } = await db.from('app_users').update(patch).eq('user_id', userId);
+  if (error) { toast('Error: ' + error.message, 'error'); return; }
+  toast('User updated');
+  if ('role' in patch) render();
+}
+
+async function toggleProjectMember(userId, projectId, on) {
+  const { error } = on
+    ? await db.from('project_members').upsert({ user_id: userId, project_id: projectId })
+    : await db.from('project_members').delete().eq('user_id', userId).eq('project_id', projectId);
+  if (error) { toast('Error: ' + error.message, 'error'); render(); return; }
+  toast(on ? 'Job assigned' : 'Job removed');
+}
+
 async function init() {
+  // Who is this? Role decides what the sidebar shows and where they land.
+  // The database enforces the same rules (migrations/2026-09-17_pm_roles_and_rls.sql).
+  if (!(await loadCurrentUser())) return;
+  await loadAppSettings();
   // Multi-company: load companies and restore the last-active one BEFORE any
   // data loads, so company-filtered reads have a company to filter by.
   await loadCompanies();
@@ -12443,7 +12678,8 @@ async function init() {
   state.employees = employees || [];
   renderSidebarProjects();
   renderCompanySwitcher();
-  await renderDashboard();
+  if (isAdmin()) await renderDashboard();
+  else navigate('my-jobs');
 }
 
 // Load the companies list and set the active company (restored from app_settings,
@@ -12505,12 +12741,16 @@ function renderCompanySwitcher() {
 async function switchCompany(companyId) {
   if (!companyId || companyId === state.activeCompanyId) return;
   state.activeCompanyId = companyId;
-  try { await db.from('app_settings').upsert({ key: 'active_company_id', value: companyId }); }
-  catch (e) { console.error('Failed to persist active company:', e); }
+  // app_settings is one shared row — only admins persist it, or a PM switching
+  // company would switch it for everyone.
+  if (isAdmin()) {
+    try { await db.from('app_settings').upsert({ key: 'active_company_id', value: companyId }); }
+    catch (e) { console.error('Failed to persist active company:', e); }
+  }
   // Leaving any open project (it belongs to the prior company) and go to dashboard.
   state.activeProject = null;
   state.activeModule = null;
-  state.view = 'dashboard';
+  state.view = isAdmin() ? 'dashboard' : 'my-jobs';
   // Reload the project list for the new company.
   const { data: projects } = await withCompany(db.from('projects').select('*').is('deleted_at',null)).order('created_at');
   state.projects = projects || [];

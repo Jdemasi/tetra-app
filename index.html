@@ -3659,12 +3659,13 @@ async function savePurchase() {
     }
   }
 
-  let error;
+  let error, oldPdfToDelete = null;
   if (editId) {
-    // For edits: if a NEW file was uploaded, delete the old one first to avoid orphans
+    // Replacing the file: remember the old path, but only delete it AFTER the row
+    // saves. Deleting first loses the original whenever the update fails.
     if (pdfPath) {
       const { data: oldRow } = await db.from('purchases').select('pdf_url').eq('id', editId).single();
-      if (oldRow?.pdf_url) await deleteFile(oldRow.pdf_url);
+      oldPdfToDelete = oldRow?.pdf_url || null;
     } else {
       // No new file — preserve the existing pdf_url, don't overwrite with null
       delete puData.pdf_url;
@@ -4749,8 +4750,19 @@ h1{font-size:16px;font-weight:bold;margin-bottom:4px}
 
 async function deletePayApp(payAppId, appNum, projectId) {
   if (!confirm(`Delete Pay Application #${appNum}?\n\nThis will permanently delete this pay app and all its line items. This cannot be undone.`)) return;
-  await db.from('pay_app_line_items').delete().eq('pay_app_id', payAppId);
-  await db.from('pay_applications').delete().eq('id', payAppId);
+  // One transaction in the database (migrations/2026-09-17c_fixes.sql): the line
+  // items and the pay app go together, or neither goes. Falls back to two calls
+  // only if that function isn't there yet — and then it checks both results.
+  const { error: rpcErr } = await db.rpc('tetra_delete_pay_app', { p_id: payAppId });
+  if (rpcErr && isMissingTableError(rpcErr)) {
+    const { error: liErr } = await db.from('pay_app_line_items').delete().eq('pay_app_id', payAppId);
+    if (liErr) { toast('Error deleting line items: '+liErr.message, 'error'); return; }
+    const { error: paErr } = await db.from('pay_applications').delete().eq('id', payAppId);
+    if (paErr) { toast('Line items deleted but the pay app did not: '+paErr.message, 'error'); return; }
+  } else if (rpcErr) {
+    toast('Error: '+rpcErr.message, 'error');
+    return;
+  }
   toast('Pay App #'+appNum+' deleted');
   navigate('project', projectId, 'payapps');
 }
@@ -5319,11 +5331,12 @@ async function saveInvoice() {
     }
   }
 
-  let error;
+  let error, oldPdfToDelete = null;
   if (editId) {
+    // Old file is deleted only after the update succeeds (see savePurchase).
     if (pdfPath) {
       const { data: oldRow } = await db.from('invoices').select('pdf_url').eq('id', editId).single();
-      if (oldRow?.pdf_url) await deleteFile(oldRow.pdf_url);
+      oldPdfToDelete = oldRow?.pdf_url || null;
     } else {
       delete invData.pdf_url;
     }
@@ -5332,10 +5345,11 @@ async function saveInvoice() {
     ({error} = await db.from('invoices').insert({ ...invData, company_id: state.activeCompanyId || null }));
   }
   if (error) {
-    if (pdfPath) await deleteFile(pdfPath);
+    if (pdfPath) await deleteFile(pdfPath);   // only the new upload; the original is untouched
     toast('Error: '+error.message,'error');
     return;
   }
+  if (oldPdfToDelete) await deleteFile(oldPdfToDelete);
   clearPendingAttachFile($('modal-invoice'));
   closeModal('modal-invoice');
   toast(editId ? 'Invoice updated' : 'Invoice saved');
@@ -7952,12 +7966,12 @@ async function savePO() {
     }
   }
 
-  let error, newPO = null;
+  let error, newPO = null, oldPdfToDelete = null;
   if (editId) {
-    // If replacing file, delete the old one
+    // Replacing the file: delete the old one only after the row saves (see savePurchase).
     if (pdfPath) {
       const { data: oldRow } = await db.from('purchase_orders').select('pdf_url').eq('id', editId).single();
-      if (oldRow?.pdf_url) await deleteFile(oldRow.pdf_url);
+      oldPdfToDelete = oldRow?.pdf_url || null;
     } else {
       delete poData.pdf_url;  // preserve existing pdf_url if no new file
     }
@@ -7968,10 +7982,11 @@ async function savePO() {
     if (!error && inserted) newPO = inserted;
   }
   if (error) {
-    if (pdfPath) await deleteFile(pdfPath);
+    if (pdfPath) await deleteFile(pdfPath);   // only the new upload
     toast('Error: '+error.message, 'error');
     return;
   }
+  if (oldPdfToDelete) await deleteFile(oldPdfToDelete);
   clearPendingAttachFile($('modal-po'));
   closeModal('modal-po');
   if (!editId && newPO?.status === 'Pending Approval') {
@@ -12492,8 +12507,25 @@ async function confirmImportPOs() {
 const ADMIN_VIEWS = new Set(['portfolio','dashboard','collections','wip','ar-aging','customer-ar',
   'ap-aging','master-ap','master-inbox','master-ar','employees','checks','trash','users']);
 
-// No state.me (migration not run / lookup failed) = admin, i.e. today's behavior.
+// No state.me means the app_users table doesn't exist yet (pre-migration) = admin.
+// Any OTHER lookup failure stops the app instead (loadCurrentUser), so a transient
+// error can never hand out admin.
 function isAdmin() { return !state.me || state.me.role === 'admin'; }
+
+// Postgres "relation does not exist" / PostgREST "table not found in schema cache".
+function isMissingTableError(e) {
+  return ['42P01', 'PGRST205', 'PGRST202'].includes(e?.code || '')
+    || /does not exist|not find the table|schema cache/i.test(e?.message || '');
+}
+
+function showAccessError(msg, detail) {
+  $('content').innerHTML = `<div class="card" style="max-width:520px;margin:60px auto;padding:28px;text-align:center">
+    <div style="font-size:18px;font-weight:700;margin-bottom:8px">${esc(msg)}</div>
+    <div style="color:var(--gray600);font-size:13px;margin-bottom:18px">${esc(detail || '')}</div>
+    <button class="btn btn-red" onclick="location.reload()">Retry</button>
+    <button class="btn" style="margin-left:8px" onclick="doLogout()">Sign out</button></div>`;
+  const sb = document.querySelector('.sb'); if (sb) sb.style.visibility = 'hidden';
+}
 
 // Loads the signed-in user's app_users row into state.me and applies the role to the UI.
 // Returns false (and shows a message) if the login has no active role yet.
@@ -12506,10 +12538,17 @@ async function loadCurrentUser() {
   } catch (e) {}
   if (!uid) return true;
   const { data: row, error } = await db.from('app_users').select('*').eq('user_id', uid).maybeSingle();
-  if (error) {
-    // Table missing (migration not run yet) → everyone stays admin, as before.
-    console.warn('app_users lookup failed; treating as admin:', error.message);
+  if (error && isMissingTableError(error)) {
+    // Migration not run yet → single-user app, as before.
+    console.warn('app_users table not found; running without roles:', error.message);
     state.me = null;
+  } else if (error) {
+    // Anything else (network, timeout, permission) — do NOT guess. Guessing here
+    // would mean handing a PM the admin screens on a flaky connection.
+    console.error('app_users lookup failed:', error);
+    state.me = { user_id: uid, email, role: 'none', active: false };
+    showAccessError("Couldn't load your access", 'The app could not check your permissions. Check your connection and retry.');
+    return false;
   } else if (!row || !row.active) {
     $('content').innerHTML = `<div class="card" style="max-width:520px;margin:60px auto;padding:28px;text-align:center">
       <div style="font-size:18px;font-weight:700;margin-bottom:8px">Your account isn't set up yet</div>
@@ -12582,18 +12621,18 @@ async function renderUsers() {
   <div class="card" style="margin-bottom:14px">
     <div class="card-hd"><div class="card-title">PO settings</div></div>
     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;padding:4px 16px 14px">
-      <div class="fgroup" style="margin:0"><label class="flbl">Default PM approval limit ($) — 0 = off</label>
+      <div class="fgroup" style="margin:0"><label class="flbl">PM approval limit ($) — 0 = off</label>
         <input class="finp" id="set-po-threshold" type="number" min="0" step="500" style="width:160px" value="${esc(state.settings?.po_approval_threshold || '0')}"></div>
       <div class="fgroup" style="margin:0"><label class="flbl">CC on every PO email</label>
         <input class="finp" id="set-po-cc" placeholder="accounting@tetra-mechanical.com" style="width:260px" value="${esc(state.settings?.po_cc_email || '')}"></div>
       <button class="btn btn-red" onclick="savePOSettings()">Save</button>
     </div>
-    <div style="padding:0 16px 12px;font-size:11px;color:var(--gray600)">PM POs above the limit save as <b>Pending Approval</b>; approve them from the PO Log. A PM's own <b>PO limit</b> in the table below overrides this default; blank uses it. Admin POs are never held.</div>
+    <div style="padding:0 16px 12px;font-size:11px;color:var(--gray600)">PM POs above the limit save as <b>Pending Approval</b>; approve them from the PO Log. Admin POs are never held.</div>
   </div>
   <div class="card">
     <div class="card-hd"><div class="card-title">Users</div></div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Active</th><th style="width:110px">PO limit ($)</th><th>Jobs (PMs)</th></tr></thead>
+      <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Active</th><th>Jobs (PMs)</th></tr></thead>
       <tbody>${(users||[]).map(u => {
         const self = u.user_id === state.me?.user_id;
         return `<tr>
@@ -12602,10 +12641,6 @@ async function renderUsers() {
           <td><select class="finp" style="font-size:12px;padding:3px 6px;width:auto" ${self?'disabled':''} onchange="updateAppUser('${u.user_id}',{role:this.value})">
             <option value="pm" ${u.role==='pm'?'selected':''}>PM</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select></td>
           <td><input type="checkbox" ${u.active?'checked':''} ${self?'disabled':''} onchange="updateAppUser('${u.user_id}',{active:this.checked})"></td>
-          <td>${u.role === 'admin' ? '<span style="font-size:11px;color:var(--gray600)">no limit</span>' :
-            `<input class="finp" type="number" min="0" step="500" style="font-size:12px;padding:3px 6px;width:95px" placeholder="default"
-               value="${u.po_limit == null ? '' : u.po_limit}" title="Blank = use the company default above"
-               onchange="updateAppUser('${u.user_id}',{po_limit: this.value === '' ? null : parseFloat(this.value)})">`}</td>
           <td>${u.role === 'admin' ? '<span style="font-size:12px;color:var(--gray600)">All jobs</span>' :
             `<div style="display:flex;flex-wrap:wrap;gap:4px 12px">${jobs.map(p => `
               <label style="font-size:12px;white-space:nowrap;cursor:pointer">

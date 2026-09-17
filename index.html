@@ -1854,7 +1854,16 @@ async function renderDashboard() {
   const isManualInv = i => !((i.invoice_number||'').startsWith('PAY-APP-'));
   const totalBilled = (invoices||[]).filter(isManualInv).reduce((s,i) => s + parseFloat(i.billed_amount||0), 0)
     + (payApps||[]).reduce((s,a) => s + parseFloat(a.current_billed||0), 0);
-  const totalPaid = (invoices||[]).reduce((s,i) => s + parseFloat(i.paid_amount||0), 0);
+  // Collected must use the same sources as Billed, or a pay-app job reads as fully
+  // outstanding: manual invoices (excluding PAY-APP- mirrors) + pay-app receipts.
+  // A Paid pay app with no paid_amount (older markPayAppPaid rows) counts its net due.
+  const payAppPaid = a => {
+    const paid = parseFloat(a.paid_amount||0);
+    if (paid > 0) return paid;
+    return a.status === 'Paid' ? parseFloat(a.net_payment_due||0) : 0;
+  };
+  const totalPaid = (invoices||[]).filter(isManualInv).reduce((s,i) => s + parseFloat(i.paid_amount||0), 0)
+    + (payApps||[]).reduce((s,a) => s + payAppPaid(a), 0);
   const lc = l => (parseFloat(l.st_hours||0)*parseFloat(l.st_rate||0))+(parseFloat(l.ot15_hours||0)*parseFloat(l.st_rate||0)*1.5)+(parseFloat(l.ot2_hours||0)*parseFloat(l.st_rate||0)*2);
   const totalCost = (purchases||[]).reduce((s,p)=>s+parseFloat(p.po_amount||0),0) + (labor||[]).reduce((s,l)=>s+lc(l),0);
   const activeJobs = state.projects.filter(p=>p.status==='Active').length;
@@ -4733,6 +4742,7 @@ async function markPayAppPaid(payAppId, projectId, netDue) {
     row => db.from('pay_applications').update(row).eq('id', payAppId),
     {
       status: 'Paid',
+      paid_amount: amount,
       payment_date: payDate,
       notes: 'Paid: $'+amount.toFixed(2)+' on '+payDate,
     }, 'payment_date');

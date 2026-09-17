@@ -12582,18 +12582,18 @@ async function renderUsers() {
   <div class="card" style="margin-bottom:14px">
     <div class="card-hd"><div class="card-title">PO settings</div></div>
     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;padding:4px 16px 14px">
-      <div class="fgroup" style="margin:0"><label class="flbl">PM approval limit ($) — 0 = off</label>
+      <div class="fgroup" style="margin:0"><label class="flbl">Default PM approval limit ($) — 0 = off</label>
         <input class="finp" id="set-po-threshold" type="number" min="0" step="500" style="width:160px" value="${esc(state.settings?.po_approval_threshold || '0')}"></div>
       <div class="fgroup" style="margin:0"><label class="flbl">CC on every PO email</label>
         <input class="finp" id="set-po-cc" placeholder="accounting@tetra-mechanical.com" style="width:260px" value="${esc(state.settings?.po_cc_email || '')}"></div>
       <button class="btn btn-red" onclick="savePOSettings()">Save</button>
     </div>
-    <div style="padding:0 16px 12px;font-size:11px;color:var(--gray600)">PM POs above the limit save as <b>Pending Approval</b>; approve them from the PO Log. Admin POs are never held.</div>
+    <div style="padding:0 16px 12px;font-size:11px;color:var(--gray600)">PM POs above the limit save as <b>Pending Approval</b>; approve them from the PO Log. A PM's own <b>PO limit</b> in the table below overrides this default; blank uses it. Admin POs are never held.</div>
   </div>
   <div class="card">
     <div class="card-hd"><div class="card-title">Users</div></div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Active</th><th>Jobs (PMs)</th></tr></thead>
+      <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Active</th><th style="width:110px">PO limit ($)</th><th>Jobs (PMs)</th></tr></thead>
       <tbody>${(users||[]).map(u => {
         const self = u.user_id === state.me?.user_id;
         return `<tr>
@@ -12602,6 +12602,10 @@ async function renderUsers() {
           <td><select class="finp" style="font-size:12px;padding:3px 6px;width:auto" ${self?'disabled':''} onchange="updateAppUser('${u.user_id}',{role:this.value})">
             <option value="pm" ${u.role==='pm'?'selected':''}>PM</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select></td>
           <td><input type="checkbox" ${u.active?'checked':''} ${self?'disabled':''} onchange="updateAppUser('${u.user_id}',{active:this.checked})"></td>
+          <td>${u.role === 'admin' ? '<span style="font-size:11px;color:var(--gray600)">no limit</span>' :
+            `<input class="finp" type="number" min="0" step="500" style="font-size:12px;padding:3px 6px;width:95px" placeholder="default"
+               value="${u.po_limit == null ? '' : u.po_limit}" title="Blank = use the company default above"
+               onchange="updateAppUser('${u.user_id}',{po_limit: this.value === '' ? null : parseFloat(this.value)})">`}</td>
           <td>${u.role === 'admin' ? '<span style="font-size:12px;color:var(--gray600)">All jobs</span>' :
             `<div style="display:flex;flex-wrap:wrap;gap:4px 12px">${jobs.map(p => `
               <label style="font-size:12px;white-space:nowrap;cursor:pointer">

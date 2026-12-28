@@ -460,6 +460,29 @@ Parked pending a real first user/hire:
 
 <!-- newest first; one block per code-changing session -->
 
+### 2026-12-28 — PO totals, G702 to-date math, WIP billings, pay app collections, COs to SOV
+- **PO totals**: `poTotals()`/`poIsCommitted()` leave Cancelled POs out of committed and
+  balance, and total Draft + Pending Approval in a "Draft / Not Issued" card
+  (`renderPOs`, `renderMasterPOs`). Draft added to both status filters.
+- **G702/G703**: `g702Totals()` adds up retainage across every app through the one printed.
+  Lines 5, 6, 7 and 9 and the G703 retainage column are now to-date. They used this
+  period's retainage and gross prior billings, so they were wrong from app #2 on. Line 8
+  (amount due) is unchanged.
+- **WIP + bonding export**: `billedToDate()` counts Submitted/Approved/Paid pay apps plus
+  manual invoices, skipping `PAY-APP-` mirrors, the same rule as `renderDashboard`.
+- **Collections + dashboard panel**: `computeOverdueInvoices()` includes unpaid pay apps
+  (`payAppAsInvoice`). Pay app reminders are logged in `pay_applications.notes` as
+  `[Reminder drafted YYYY-MM-DD]`.
+- **Change orders**: `offerCOtoSOV()` now also runs when a CO is edited to Approved. The CO
+  log shows "+ SOV" on approved COs that aren't on the Schedule of Values.
+- **Final waiver**: `finalWaiverAmount()` = billed to date less payments recorded, so it covers
+  all retainage and unpaid apps. It printed only that period's net. A confirm shows the amount
+  and warns if part of the contract is unbilled.
+- **Waiver title**: Joe prints as President for Tetra Mechanical (was Vice President).
+- **WIP estimated cost**: `estimatedCost()` adds `cost_line_items` (tooling, bond, contingency,
+  design), matching the dashboard. The bonding export now caps % complete at 100% like the page.
+No SQL.
+
 ### 2026-09-11 — Payee address blank on check Edit and Reprint
 Two causes. (1) `reprintCheck` only looked up an address when `c.purchase_id` was set,
 so every manually written check reprinted with a blank address even after

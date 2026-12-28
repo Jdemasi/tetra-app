@@ -1972,23 +1972,8 @@ async function renderDashboard() {
   // Most urgent first (expired before expiring; soonest first)
   insAlerts.sort((a,b) => a.days - b.days);
 
-  // Collections panel data — overdue invoices for this company (compact).
-  const _now = new Date();
-  const overdue = (invoices || []).map(i => {
-    const billed = parseFloat(i.billed_amount || 0);
-    const retPct = parseFloat(i.retainage_pct || 0);
-    const net = billed - (billed * retPct / 100);
-    const paid = parseFloat(i.paid_amount || 0);
-    const due = net - paid;
-    if (due <= 0.005 || !i.invoice_date) return null;
-    const terms = parseInt(i.terms_days || 30);
-    const dueDate = new Date(new Date(i.invoice_date + 'T00:00:00').getTime() + terms * 86400000);
-    const daysOverdue = Math.floor((_now - dueDate) / 86400000);
-    if (daysOverdue < 1) return null;
-    const proj = state.projects.find(p => p.id === i.project_id) || {};
-    const stage = daysOverdue >= 45 ? 'urgent' : daysOverdue >= 15 ? 'firm' : 'gentle';
-    return { invoice: i, project: proj, due, daysOverdue, stage, gc: proj.general_contractor || proj.owner_name || '—' };
-  }).filter(Boolean).sort((a,b) => b.daysOverdue - a.daysOverdue);
+  // Collections panel data — same list as the Collections page (invoices + unpaid pay apps).
+  const overdue = await computeOverdueInvoices();
   const overdueTotal = overdue.reduce((s,o) => s + o.due, 0);
 
   $('content').innerHTML = `
@@ -2001,7 +1986,7 @@ async function renderDashboard() {
   ${overdue.length === 0 ? '' : `
   <div class="card" style="margin-bottom:14px;border-left:4px solid ${overdue.some(o=>o.stage==='urgent')?'var(--danger)':'var(--amber,#d68a1a)'}">
     <div class="card-hd">
-      <div class="card-title">💰 Needs Follow-Up — ${overdue.length} overdue ${overdue.length===1?'invoice':'invoices'} · ${fmt(overdueTotal)}</div>
+      <div class="card-title">💰 Needs Follow-Up — ${overdue.length} overdue ${overdue.length===1?'item':'items'} · ${fmt(overdueTotal)}</div>
       <button class="btn btn-sm" onclick="navigate('collections')">View all</button>
     </div>
     <div>
@@ -2011,11 +1996,11 @@ async function renderDashboard() {
         return `<div class="row-item">
           <div style="width:28px;height:28px;border-radius:6px;background:${tone};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px">📨</div>
           <div class="ri-info">
-            <div class="ri-name">${esc(o.gc)} — Invoice #${esc(i.invoice_number||'—')}</div>
+            <div class="ri-name">${esc(o.gc)} — ${i._type==='payapp'?esc(i.invoice_number):'Invoice #'+esc(i.invoice_number||'—')}</div>
             <div class="ri-sub">${fmt(o.due)} due · ${o.daysOverdue} days overdue</div>
           </div>
           <div class="ri-right">
-            <button class="btn btn-sm btn-red" onclick="draftReminderEmail('${i.id}','${o.project.id}','${o.stage}',${o.daysOverdue})">📧 Draft reminder</button>
+            <button class="btn btn-sm btn-red" onclick="draftReminderEmail('${i.id}','${i.project_id||''}','${o.stage}',${o.daysOverdue},'${i._type||'invoice'}')">📧 Draft reminder</button>
           </div>
         </div>`;
       }).join('')}
@@ -4206,11 +4191,11 @@ async function renderPayApps() {
 async function openNewPayApp(projectId) {
   const p = state.activeProject;
   // Get last pay app to carry forward previous billings
-  const { data: lastApps } = await db.from('pay_applications').select('*').eq('project_id', projectId).order('app_number', {ascending:false}).limit(1);
+  const { data: lastApps } = await db.from('pay_applications').select('*').eq('project_id', projectId).order('app_number', {ascending:false});
   const lastApp = lastApps?.[0];
   const appNum = lastApp ? lastApp.app_number + 1 : 1;
   const prevBilled = lastApp ? parseFloat(lastApp.total_completed||0) : 0;
-  const prevRetainage = lastApp ? parseFloat(lastApp.retainage_amount||0) : 0;
+  const prevRetainage = (lastApps||[]).reduce((s,a) => s + parseFloat(a.retainage_amount||0), 0);  // held on all prior apps
   const retPct = parseFloat(p.retainage_pct ?? 5);
   const contract = parseFloat(p.base_contract||0) + parseFloat(p.approved_cos||0);
 
@@ -4466,17 +4451,62 @@ async function saveAndGeneratePayApp(projectId, appNum, prevBilled, prevRetainag
   }
 }
 
+// Cumulative AIA figures for one pay app. pay_applications stores retainage for that
+// period only, but G702 lines 5-7 and 9 are to-date, so add up every app through this one.
+function g702Totals(pa, apps, revisedContract) {
+  const n = v => parseFloat(v||0);
+  const retainageToDate = (apps||[]).filter(a => a.id !== pa.id && n(a.app_number) < n(pa.app_number))
+    .reduce((s,a) => s + n(a.retainage_amount), 0) + n(pa.retainage_amount);
+  const earnedLessRet = n(pa.total_completed) - retainageToDate;          // line 6
+  return {
+    retainageToDate,                                                      // line 5
+    earnedLessRet,
+    prevCertificates: earnedLessRet - n(pa.net_payment_due),              // line 7
+    balanceInclRet: revisedContract - earnedLessRet,                      // line 9
+  };
+}
+
+// What a final waiver has to be conditioned on: everything billed through this app that
+// hasn't been received, including all retainage. It says "paid in full", so using only this
+// period's net would sign away the retainage and any earlier unpaid apps.
+function finalWaiverAmount(pa, apps) {
+  const n = v => parseFloat(v||0);
+  const received = (apps||[]).filter(a => n(a.app_number) <= n(pa.app_number))
+    .reduce((s,a) => s + (n(a.paid_amount) || (a.status === 'Paid' ? n(a.net_payment_due) : 0)), 0);
+  return n(pa.total_completed) - received;
+}
+
 async function generatePayAppPDF(payAppId, finalWaiver) {
   const { data: pa } = await db.from('pay_applications').select('*').eq('id', payAppId).single();
   const { data: lineItems } = await db.from('pay_app_line_items').select('*').eq('pay_app_id', payAppId).order('sort_order');
   const { data: sovItems } = await db.from('sov_line_items').select('*').eq('project_id', state.activeProject?.id).order('sort_order');
   const p = state.activeProject;
   if (!pa || !p) return;
+  // Earlier apps are needed for the to-date retainage. Without them the G702 would be wrong, so stop.
+  const { data: jobApps, error: appsErr } = await db.from('pay_applications').select('id, app_number, status, retainage_amount, net_payment_due, paid_amount').eq('project_id', pa.project_id);
+  const priorIds = (jobApps||[]).filter(a => a.app_number < pa.app_number).map(a => a.id);
+  const { data: priorLines, error: linesErr } = priorIds.length
+    ? await db.from('pay_app_line_items').select('description, retainage').in('pay_app_id', priorIds) : { data: [] };
+  if (appsErr || linesErr) { toast('Could not load earlier pay apps — try again', 'error'); return; }
+  const priorRet = {};
+  (priorLines||[]).forEach(li => { priorRet[li.description] = (priorRet[li.description]||0) + parseFloat(li.retainage||0); });
 
   const baseContract = parseFloat(p.base_contract||0);
   const approvedCOs = parseFloat(p.approved_cos||0);
   const contract = baseContract;
   const revisedContract = baseContract + approvedCOs;
+  const g702 = g702Totals(pa, jobApps, revisedContract);
+  const finalAmt = finalWaiver ? finalWaiverAmount(pa, jobApps) : 0;
+  if (finalWaiver) {
+    const unbilled = revisedContract - parseFloat(pa.total_completed||0);
+    if (finalAmt <= 0.005) { toast('Nothing is left unpaid on this pay app, so there is no final payment to put on the waiver', 'error'); return; }
+    if (!confirm(
+      'FINAL waiver — releases all claims and retainage on this job once paid.\n\n' +
+      'Final payment amount: ' + fmtD(finalAmt) + '\n' +
+      '(billed to date less payments recorded; includes ' + fmtD(g702.retainageToDate) + ' retainage)\n' +
+      (unbilled > 0.5 ? '\n⚠ ' + fmtD(unbilled) + ' of the contract has NOT been billed and would be waived too.\n' : '') +
+      '\nCreate it?')) return;
+  }
   const retPct = parseFloat(pa.retainage_pct ?? 5);
   const totalScheduled = (sovItems||[]).reduce((s,li)=>s+parseFloat(li.scheduled_value||0),0) || contract;
   const periodStr = pa.period_ending ? new Date(pa.period_ending+'T00:00:00').toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'}) : '';
@@ -4497,7 +4527,7 @@ async function generatePayAppPDF(payAppId, finalWaiver) {
     const totalAmt = parseFloat(saved.total_completed||0);
     const totalPct = parseFloat(sov.scheduled_value||0) > 0 ? (totalAmt / parseFloat(sov.scheduled_value)) * 100 : 0;
     const balance = parseFloat(sov.scheduled_value||0) - totalAmt;
-    const ret = thisAmt * retPct / 100;
+    const ret = (priorRet[sov.description]||0) + thisAmt * retPct / 100;  // to date
     return { ...sov, thisPct, thisAmt, prevPct, prevAmt, totalAmt, totalPct, balance, ret };
   });
 
@@ -4556,7 +4586,7 @@ h1{font-size:16px;font-weight:bold;margin-bottom:4px}
   <tr><td class="label">Previous Billings:</td><td>${fmt(pa.previous_billed)}</td></tr>
   <tr><td class="label">Current Billing:</td><td>${fmt(pa.current_billed)}</td></tr>
   <tr><td class="label">Retainage %:</td><td>${retPct.toFixed(2)}%</td></tr>
-  <tr><td class="label">Retainage Amount:</td><td>${fmt(pa.retainage_amount)}</td></tr>
+  <tr><td class="label">Retainage This Period:</td><td>${fmt(pa.retainage_amount)}</td></tr>
   <tr><td class="label">Net Payment Due:</td><td>${fmt(pa.net_payment_due)}</td></tr>
   <tr><td class="label">Balance to Finish:</td><td>${fmt(pa.balance_to_finish)}</td></tr>
 </table>
@@ -4600,13 +4630,13 @@ h1{font-size:16px;font-weight:bold;margin-bottom:4px}
       <div class="g702-field">3. SUBCONTRACT SUM TO DATE &nbsp;&nbsp; $ <span>${fmt(revisedContract)}</span></div>
       <div class="g702-field">4. TOTAL COMPLETED & STORED TO DATE &nbsp;&nbsp; $ <span>${fmt(pa.total_completed)}</span></div>
       <div style="margin-top:6px">5. RETAINAGE:</div>
-      <div class="g702-field" style="padding-left:16px">a. ${retPct}% of Completed Work &nbsp; $ <span>${fmt(pa.retainage_amount)}</span></div>
+      <div class="g702-field" style="padding-left:16px">a. ${retPct}% of Completed Work &nbsp; $ <span>${fmt(g702.retainageToDate)}</span></div>
       <div class="g702-field" style="padding-left:16px">b. % of Stored Material &nbsp; $ <span>0.00</span></div>
-      <div class="g702-field" style="padding-left:16px">Total Retainage &nbsp; $ <span>${fmt(pa.retainage_amount)}</span></div>
-      <div class="g702-field">6. TOTAL EARNED LESS RETAINAGE &nbsp;&nbsp; $ <span>${fmt(pa.net_payment_due + parseFloat(pa.previous_billed||0))}</span></div>
-      <div class="g702-field">7. LESS PREVIOUS CERTIFICATES FOR PAYMENT &nbsp;&nbsp; $ <span>${fmt(pa.previous_billed)}</span></div>
+      <div class="g702-field" style="padding-left:16px">Total Retainage &nbsp; $ <span>${fmt(g702.retainageToDate)}</span></div>
+      <div class="g702-field">6. TOTAL EARNED LESS RETAINAGE &nbsp;&nbsp; $ <span>${fmt(g702.earnedLessRet)}</span></div>
+      <div class="g702-field">7. LESS PREVIOUS CERTIFICATES FOR PAYMENT &nbsp;&nbsp; $ <span>${fmt(g702.prevCertificates)}</span></div>
       <div class="g702-field" style="font-weight:bold">8. CURRENT PAYMENT DUE &nbsp;&nbsp; $ <span>${fmt(pa.net_payment_due)}</span></div>
-      <div class="g702-field">9. BALANCE TO FINISH, INC. RETAINAGE &nbsp;&nbsp; $ <span>${fmt(pa.balance_to_finish)}</span></div>
+      <div class="g702-field">9. BALANCE TO FINISH, INC. RETAINAGE &nbsp;&nbsp; $ <span>${fmt(g702.balanceInclRet)}</span></div>
     </div>
     <div>
       <div style="border:1px solid #999;padding:10px;margin-bottom:10px">
@@ -4690,7 +4720,7 @@ h1{font-size:16px;font-weight:bold;margin-bottom:4px}
       <td class="money" style="font-weight:bold">${fmt(pa.total_completed)}</td>
       <td class="center">${(pa.total_completed/totalScheduled*100).toFixed(2)}%</td>
       <td class="money" style="font-weight:bold">${fmt(pa.balance_to_finish)}</td>
-      <td class="money" style="font-weight:bold">${fmt(pa.retainage_amount)}</td>
+      <td class="money" style="font-weight:bold">${fmt(g702.retainageToDate)}</td>
     </tr>
   </tfoot>
 </table>
@@ -4712,7 +4742,8 @@ h1{font-size:16px;font-weight:bold;margin-bottom:4px}
   <div style="margin:20px 0;font-size:11px;line-height:1.8">
     ${finalWaiver ? `
     This document waives and releases all lien, stop payment notice, and bond rights the undersigned has for labor, services, equipment, or materials furnished to the above project. This waiver and release is <strong>conditional upon actual receipt of final payment</strong> in the amount of:<br><br>
-    <div style="text-align:center;font-size:16px;font-weight:bold;margin:16px 0">${fmt(pa.net_payment_due)}</div>
+    <div style="text-align:center;font-size:16px;font-weight:bold;margin:16px 0">${fmtD(finalAmt)}</div>
+    This amount is the unpaid balance of all applications for payment through No. ${pa.app_number}, including all retainage held.<br><br>
     Upon receipt of this payment, the undersigned acknowledges that the contract has been <strong>paid in full</strong>, and all claims, extras, and retainage are satisfied.
     ` : `
     This document waives and releases lien, stop payment notice, and bond rights the undersigned has for labor, services, equipment, or materials furnished to the above project <strong>through the Through Date listed above</strong>, but <strong>only to the extent of payment received</strong> in the amount of:<br><br>
@@ -4731,7 +4762,7 @@ h1{font-size:16px;font-weight:bold;margin-bottom:4px}
       &nbsp;&nbsp;&nbsp;&nbsp; Date: _____________
     </div>
     <div style="margin-bottom:6px">By: <u>Joseph DeMasi</u></div>
-    <div style="margin-bottom:6px">Title: <u>Vice President</u></div>
+    <div style="margin-bottom:6px">Title: <u>${/tetra mechanical/i.test(ident.name)?'President':'Vice President'}</u></div>
     <div>Date: _______________</div>
   </div>
 </div>
@@ -4884,8 +4915,8 @@ async function renderInvoices() {
 // Build the AR invoice HTML and email-ready metadata from an invoice row +
 // project. Returns {html, subject, body, fileName, to} — used by both
 // printARInvoice (opens print window) and emailARInvoice (creates Outlook draft).
-async function buildARInvoice(invoiceId, projectId) {
-  const { data: inv } = await db.from('invoices').select('*').eq('id', invoiceId).single();
+async function buildARInvoice(invoiceId, projectId, preloaded) {
+  const inv = preloaded || (await db.from('invoices').select('*').eq('id', invoiceId).single()).data;
   if (!inv) return null;
   let project = state.activeProject && state.activeProject.id === projectId ? state.activeProject : null;
   if (!project) { const { data: p } = await db.from('projects').select('*').eq('id', projectId).single(); project = p; }
@@ -4895,7 +4926,7 @@ async function buildARInvoice(invoiceId, projectId) {
   const billed = parseFloat(inv.billed_amount || 0);
   const retPct = parseFloat(inv.retainage_pct || 0);
   const ret = billed * (retPct / 100);
-  const net = billed - ret;
+  const net = inv._net != null ? inv._net : billed - ret;
   const paid = parseFloat(inv.paid_amount || 0);
   const due = net - paid;
   const invDateStr = inv.invoice_date ? new Date(inv.invoice_date + 'T00:00:00').toLocaleDateString('en-US') : '';
@@ -4956,9 +4987,9 @@ table.items td{padding:8px 10px;border-bottom:1px solid #eee;vertical-align:top}
       ${esc(ident.email)}
     </div>
     <div class="title">
-      <h1>INVOICE</h1>
+      <h1>${inv._type==='payapp'?'PAY APPLICATION':'INVOICE'}</h1>
       <div class="meta">
-        <div><span class="lbl">Invoice #</span><strong>${esc(inv.invoice_number || '—')}</strong></div>
+        <div><span class="lbl">${inv._type==='payapp'?'Number':'Invoice #'}</span><strong>${esc(inv.invoice_number || '—')}</strong></div>
         <div><span class="lbl">Date</span>${invDateStr}</div>
         <div><span class="lbl">Terms</span>Net ${inv.terms_days || 30}</div>
         <div><span class="lbl">Due</span>${dueDateStr}</div>
@@ -4991,7 +5022,7 @@ table.items td{padding:8px 10px;border-bottom:1px solid #eee;vertical-align:top}
     <div class="row due"><span>Amount Due</span><span>${fmtD(due)}</span></div>
   </div>
   <div class="terms">
-    Please make checks payable to ${esc(ident.name)}. Payment is due within ${inv.terms_days || 30} days of the invoice date${inv.invoice_number ? `. Please reference invoice #${esc(inv.invoice_number)} on your remittance.` : '.'}
+    Please make checks payable to ${esc(ident.name)}. Payment is due within ${inv.terms_days || 30} days of the invoice date${inv.invoice_number ? `. Please reference ${inv._type==='payapp'?esc(inv._label):'invoice #'+esc(inv.invoice_number)} on your remittance.` : '.'}
   </div>
 </div>
 <div class="no-print" style="text-align:center;margin:20px;display:flex;gap:12px;justify-content:center">
@@ -5071,12 +5102,31 @@ async function emailARInvoice(invoiceId, projectId) {
 // days-overdue, severity stage, amount due, GC name, and last-reminded info.
 // Severity: gentle (1–14d), firm (15–44d), urgent (45d+). Paid invoices and
 // anything not yet past due are excluded.
+// A pay app in the shape the invoice code expects, so Collections can treat both alike.
+function payAppAsInvoice(pa) {
+  return {
+    _type: 'payapp', _net: parseFloat(pa.net_payment_due||0), _label: 'Pay Application #' + pa.app_number,
+    id: pa.id, project_id: pa.project_id, invoice_number: 'Pay App #' + pa.app_number,
+    invoice_date: pa.submitted_date || pa.period_ending || null, terms_days: pa.payment_terms || 30,
+    billed_amount: pa.current_billed, retainage_pct: pa.retainage_pct || 0, paid_amount: pa.paid_amount,
+    description: 'Pay Application #' + pa.app_number + (pa.period_ending ? ' — period ending ' + pa.period_ending : ''),
+    notes: pa.notes,
+  };
+}
+// Pay app reminders are logged in the pay app's notes: invoice_reminders only links to invoices.
+function payAppLastReminder(i) {
+  const m = [...(i.notes||'').matchAll(/\[Reminder drafted (\d{4}-\d{2}-\d{2})\]/g)].pop();
+  return m ? { drafted_at: m[1] + 'T00:00:00' } : null;
+}
+
 async function computeOverdueInvoices() {
-  const [{ data: invoices }, { data: projects }, { data: reminders }] = await Promise.all([
+  const [{ data: invoices }, { data: projects }, { data: reminders }, { data: payApps, error: paErr }] = await Promise.all([
     withCompany(db.from('invoices').select('*').is('deleted_at', null)),
     withCompany(db.from('projects').select('*').is('deleted_at', null)),
     withCompany(db.from('invoice_reminders').select('*')),
+    withCompany(db.from('pay_applications').select('*').in('status', ['Submitted','Approved'])),
   ]);
+  if (paErr) toast('Could not load pay apps — overdue list may be incomplete', 'error');
   const projById = {};
   (projects || []).forEach(p => { projById[p.id] = p; });
   // Latest reminder per invoice.
@@ -5087,10 +5137,13 @@ async function computeOverdueInvoices() {
   });
   const now = new Date();
   const out = [];
-  (invoices || []).forEach(i => {
+  // Unpaid pay apps are chased like invoices. 'PAY-APP-' invoices only mirror paid pay apps.
+  const receivables = (invoices || []).filter(i => !(i.invoice_number||'').startsWith('PAY-APP-'))
+    .concat((payApps || []).map(payAppAsInvoice));
+  receivables.forEach(i => {
     const billed = parseFloat(i.billed_amount || 0);
     const retPct = parseFloat(i.retainage_pct || 0);
-    const net = billed - (billed * retPct / 100);
+    const net = i._net != null ? i._net : billed - (billed * retPct / 100);
     const paid = parseFloat(i.paid_amount || 0);
     const due = net - paid;
     if (due <= 0.005) return; // fully paid (or nothing owed)
@@ -5101,7 +5154,7 @@ async function computeOverdueInvoices() {
     if (daysOverdue < 1) return; // not past due yet
     const stage = daysOverdue >= 45 ? 'urgent' : daysOverdue >= 15 ? 'firm' : 'gentle';
     const proj = projById[i.project_id] || {};
-    const lr = lastReminder[i.id] || null;
+    const lr = i._type === 'payapp' ? payAppLastReminder(i) : (lastReminder[i.id] || null);
     const daysSinceReminded = lr ? Math.floor((now - new Date(lr.drafted_at)) / 86400000) : null;
     out.push({
       invoice: i, project: proj, due, daysOverdue, stage,
@@ -5126,30 +5179,39 @@ async function computeOverdueInvoices() {
 // invoice builder for the attachment + the same Graph draft path as POs.
 // Tone escalates by stage. Logs to invoice_reminders so the list shows
 // "reminded N days ago".
-async function draftReminderEmail(invoiceId, projectId, stage, daysOverdue) {
-  const built = await buildARInvoice(invoiceId, projectId);
+async function draftReminderEmail(invoiceId, projectId, stage, daysOverdue, type) {
+  const isPayApp = type === 'payapp';
+  let payApp = null;
+  if (isPayApp) {
+    const { data } = await db.from('pay_applications').select('*').eq('id', invoiceId).single();
+    if (!data) { toast('Could not load pay application', 'error'); return; }
+    payApp = payAppAsInvoice(data);
+  }
+  const built = await buildARInvoice(invoiceId, projectId, payApp);
   if (!built) { toast('Could not load invoice', 'error'); return; }
   const ident = companyDocIdentity();
-  const { data: inv } = await db.from('invoices').select('invoice_number, terms_days, pdf_url').eq('id', invoiceId).single();
+  const inv = payApp || (await db.from('invoices').select('invoice_number, terms_days, pdf_url').eq('id', invoiceId).single()).data;
   const invNum = (inv && inv.invoice_number) ? inv.invoice_number : invoiceId.slice(0, 8);
+  const label = isPayApp ? payApp._label : `Invoice #${invNum}`;
+  const noun = isPayApp ? 'pay application' : 'invoice';
   const terms = (inv && inv.terms_days) ? inv.terms_days : 30;
 
   // Tone by stage.
   let subject, opening, closing;
   if (stage === 'urgent') {
-    subject = `Past Due (${daysOverdue} days) — Invoice #${invNum} — ${ident.name}`;
-    opening = `Our records show Invoice #${invNum} is now ${daysOverdue} days past due. We'd appreciate your prompt attention to this balance, or a call to discuss payment timing.`;
+    subject = `Past Due (${daysOverdue} days) — ${label} — ${ident.name}`;
+    opening = `Our records show ${label} is now ${daysOverdue} days past due. We'd appreciate your prompt attention to this balance, or a call to discuss payment timing.`;
     closing = `If payment has already been sent, please disregard this notice and let us know. Otherwise, please contact us at your earliest convenience.`;
   } else if (stage === 'firm') {
-    subject = `Reminder: Invoice #${invNum} is past due — ${ident.name}`;
-    opening = `This is a friendly reminder that Invoice #${invNum} is ${daysOverdue} days past due.`;
-    closing = `Please let us know if you have any questions or need another copy of the invoice. We appreciate your business.`;
+    subject = `Reminder: ${label} is past due — ${ident.name}`;
+    opening = `This is a friendly reminder that ${label} is ${daysOverdue} days past due.`;
+    closing = `Please let us know if you have any questions or need another copy of the ${noun}. We appreciate your business.`;
   } else {
-    subject = `Invoice #${invNum} — payment reminder — ${ident.name}`;
-    opening = `A quick reminder that Invoice #${invNum} recently passed its due date (Net ${terms}).`;
+    subject = `${label} — payment reminder — ${ident.name}`;
+    opening = `A quick reminder that ${label} recently passed its due date (Net ${terms}).`;
     closing = `If it's already in process, thank you — no need to reply. We appreciate your business.`;
   }
-  const body = `Hello,\n\n${opening}\n\nAmount Due: ${fmtD(built._due != null ? built._due : 0)}\n\nA copy of the invoice is attached for your reference.\n\n${closing}\n\nThank you,\n${ident.name}\n${ident.phone}\n${ident.email}`;
+  const body = `Hello,\n\n${opening}\n\nAmount Due: ${fmtD(built._due != null ? built._due : 0)}\n\n${isPayApp ? 'A summary of the pay application' : 'A copy of the invoice'} is attached for your reference.\n\n${closing}\n\nThank you,\n${ident.name}\n${ident.phone}\n${ident.email}`;
 
   // Attach the invoice PDF (+ pay app if one is stored).
   let extraAttachments = [];
@@ -5160,16 +5222,19 @@ async function draftReminderEmail(invoiceId, projectId, stage, daysOverdue) {
 
   toast('Preparing reminder draft… you may be asked to sign in to Microsoft');
   try {
-    await createPODraft({ to: built.to || '', subject, body, docHTML: built.html, fileName: `Invoice ${invNum}.pdf`, extraAttachments });
+    await createPODraft({ to: built.to || '', subject, body, docHTML: built.html, fileName: `${isPayApp ? label.replace('#','') : 'Invoice ' + invNum}.pdf`, extraAttachments });
     // Log the reminder so the list de-prioritizes it.
     try {
-      await db.from('invoice_reminders').insert({
-        invoice_id: invoiceId,
-        company_id: state.activeCompanyId || null,
-        stage, days_overdue: daysOverdue,
-      });
+      const { error: logError } = isPayApp
+        ? await db.from('pay_applications').update({ notes: [payApp.notes, `[Reminder drafted ${today()}]`].filter(Boolean).join(' ') }).eq('id', invoiceId)
+        : await db.from('invoice_reminders').insert({
+            invoice_id: invoiceId,
+            company_id: state.activeCompanyId || null,
+            stage, days_overdue: daysOverdue,
+          });
+      if (logError) throw logError;
     } catch (logErr) { console.error('Reminder log failed (non-fatal):', logErr); }
-    toast('Reminder draft created in Outlook — invoice attached, ready to review & send', 'success');
+    toast('Reminder draft created in Outlook — PDF attached, ready to review & send', 'success');
     if (state.view === 'collections') renderCollections();
   } catch (e) {
     console.error('Graph draft failed for reminder, falling back to mailto:', e);
@@ -5197,7 +5262,7 @@ async function renderCollections() {
     : s === 'firm' ? '<span class="badge" style="background:#FAEEDA;color:#8a5a0a">Overdue</span>'
     : '<span class="badge" style="background:#EEF1F8;color:#445">Just past due</span>';
   const body = rows.length === 0
-    ? '<tr><td colspan="7" style="text-align:center;color:var(--gray500);padding:24px">No overdue invoices. Nicely collected. 🎉</td></tr>'
+    ? '<tr><td colspan="7" style="text-align:center;color:var(--gray500);padding:24px">No overdue invoices or pay apps. Nicely collected. 🎉</td></tr>'
     : rows.map(r => {
         const i = r.invoice;
         const remindedNote = r.daysSinceReminded === null ? '<span style="color:var(--gray500)">—</span>'
@@ -5211,19 +5276,19 @@ async function renderCollections() {
           <td class="text-right font-600">${fmtD(r.due)}</td>
           <td class="text-center">${r.daysOverdue}d</td>
           <td><div style="display:flex;gap:4px;align-items:center">
-            <button class="btn btn-sm btn-red" title="Draft reminder email to Outlook" onclick="draftReminderEmail('${i.id}','${r.project.id}','${r.stage}',${r.daysOverdue})">📧 Draft reminder</button>
+            <button class="btn btn-sm btn-red" title="Draft reminder email to Outlook" onclick="draftReminderEmail('${i.id}','${i.project_id||''}','${r.stage}',${r.daysOverdue},'${i._type||'invoice'}')">📧 Draft reminder</button>
             <span style="font-size:11px">${remindedNote}</span>
           </div></td>
         </tr>`;
       }).join('');
   $('content').innerHTML = `
   <div class="kgrid" style="grid-template-columns:repeat(3,1fr)">
-    <div class="kcard amb"><div class="klbl">Overdue Invoices</div><div class="kval">${rows.length}</div><div class="ksub a">${ident.name}</div></div>
+    <div class="kcard amb"><div class="klbl">Overdue Invoices &amp; Pay Apps</div><div class="kval">${rows.length}</div><div class="ksub a">${ident.name}</div></div>
     <div class="kcard red"><div class="klbl">Total Past Due</div><div class="kval">${fmtD(totalDue)}</div><div class="ksub m">net of retainage</div></div>
     <div class="kcard ${urgent.length ? 'red' : 'grn'}"><div class="klbl">Seriously Overdue (45d+)</div><div class="kval">${urgent.length}</div><div class="ksub ${urgent.length ? 'r' : 'g'}">${fmtD(urgent.reduce((s,r)=>s+r.due,0))}</div></div>
   </div>
   <div class="card">
-    <div class="card-hd"><div class="card-title">Collections — Overdue Invoices</div></div>
+    <div class="card-hd"><div class="card-title">Collections — Overdue Invoices &amp; Pay Apps</div></div>
     <div class="tbl-wrap">
       <table>
         <thead><tr><th>Status</th><th>Invoice #</th><th>Bill To</th><th>Project</th><th class="text-right">Amount Due</th><th class="text-center">Overdue</th><th style="width:230px">Action</th></tr></thead>
@@ -5524,7 +5589,12 @@ async function renderBVA() {
 // ── CHANGE ORDERS ────────────────────────────────────────────────────
 async function renderChangeOrders() {
   const p = state.activeProject;
-  const { data: cos } = await db.from('change_orders').select('*').eq('project_id', p.id).order('created_at', {ascending:false});
+  const [{ data: cos }, { data: sov }] = await Promise.all([
+    db.from('change_orders').select('*').eq('project_id', p.id).order('created_at', {ascending:false}),
+    db.from('sov_line_items').select('item_number').eq('project_id', p.id),
+  ]);
+  // Only jobs billed from an SOV can be missing a CO on it.
+  const notOnSOV = c => c.status==='Approved' && parseFloat(c.amount||0)!==0 && (sov||[]).length>0 && !sov.some(li=>li.item_number==='CO-'+c.co_number);
   const approved = (cos||[]).filter(c=>c.status==='Approved').reduce((s,c)=>s+parseFloat(c.amount||0),0);
   const pending  = (cos||[]).filter(c=>c.status==='Pending'||c.status==='Submitted').reduce((s,c)=>s+parseFloat(c.amount||0),0);
   const rejected = (cos||[]).filter(c=>c.status==='Rejected').reduce((s,c)=>s+parseFloat(c.amount||0),0);
@@ -5558,6 +5628,7 @@ async function renderChangeOrders() {
       <td><div style="display:flex;gap:4px">
         ${c.pdf_url?`<button class="btn btn-sm" title="View CO doc" onclick="openStoredFile('${c.pdf_url}')">📎</button>`:''}
         <button class="btn btn-sm" onclick="openEditCO('${c.id}','${p.id}')">Edit</button>
+        ${notOnSOV(c)?`<button class="btn btn-sm btn-red" title="Approved but not on the Schedule of Values, so it won't be on the next pay app" onclick="addApprovedCOtoSOV('${c.id}','${p.id}')">+ SOV</button>`:''}
       </div></td>
     </tr>`).join('')}
     </tbody></table>`}
@@ -5621,6 +5692,34 @@ async function deleteCO(coId, projectId) {
   const { error } = await db.from('change_orders').delete().eq('id', coId);
   if (error) { toast('Error: '+error.message,'error'); return; }
   toast('Change order deleted');
+  render();
+}
+
+// Offer to put an approved CO on the Schedule of Values so it gets billed. Runs however the
+// CO was approved, and from the "+ SOV" button for approved COs that aren't on it yet.
+async function offerCOtoSOV(projectId, coNum, desc, amount) {
+  const { data: sov, error: sovErr } = await db.from('sov_line_items').select('item_number, sort_order').eq('project_id', projectId);
+  if (sovErr) { toast('Could not check the Schedule of Values: '+sovErr.message, 'error'); return false; }
+  if ((sov||[]).some(li => li.item_number === 'CO-' + coNum)) return false;   // already there
+  if (!confirm(
+    'CO #'+coNum+' approved for '+fmt(amount)+'.\n\n' +
+    'Add this to the Schedule of Values so it appears on the next Pay Application?\n\n' +
+    'Click OK to add to SOV, Cancel to skip.')) return false;
+  const { error } = await db.from('sov_line_items').insert({
+    project_id: projectId,
+    item_number: 'CO-' + coNum,
+    description: 'CO #' + coNum + ' — ' + desc,
+    scheduled_value: amount,
+    sort_order: (sov||[]).reduce((m,li) => Math.max(m, (li.sort_order||0) + 1), 0),
+  });
+  if (error) { toast('CO was NOT added to the SOV: '+error.message, 'error'); return false; }
+  return true;
+}
+
+async function addApprovedCOtoSOV(coId, projectId) {
+  const { data: c } = await db.from('change_orders').select('*').eq('id', coId).single();
+  if (!c) { toast('Could not load change order', 'error'); return; }
+  if (await offerCOtoSOV(projectId, c.co_number, c.description, parseFloat(c.amount||0))) toast('CO #'+c.co_number+' added to the Schedule of Values');
   render();
 }
 
@@ -5689,6 +5788,7 @@ async function saveCO() {
           if (state.activeProject?.id === projectId) state.activeProject.approved_cos = newTotal;
         }
       }
+      if (oldStatus !== 'Approved' && status === 'Approved' && amount !== 0) await offerCOtoSOV(projectId, coNum, desc, amount);
     }
   } else {
     ({data: savedCO, error} = await db.from('change_orders').insert({ ...coData, company_id: state.activeCompanyId || null }).select().single());
@@ -5702,22 +5802,7 @@ async function saveCO() {
         proj.approved_cos = newTotal;
         if (state.activeProject?.id === projectId) state.activeProject.approved_cos = newTotal;
       }
-      const addToSOV = confirm(
-        'CO #'+coNum+' approved for '+fmt(amount)+'.\n\n' +
-        'Add this to the Schedule of Values so it appears on the next Pay Application?\n\n' +
-        'Click OK to add to SOV, Cancel to skip.'
-      );
-      if (addToSOV) {
-        const { data: lastSOV } = await db.from('sov_line_items').select('sort_order').eq('project_id', projectId).order('sort_order', {ascending:false}).limit(1);
-        const nextSort = lastSOV?.length ? lastSOV[0].sort_order + 1 : 0;
-        await db.from('sov_line_items').insert({
-          project_id: projectId,
-          item_number: 'CO-' + coNum,
-          description: 'CO #' + coNum + ' — ' + desc,
-          scheduled_value: amount,
-          sort_order: nextSort,
-        });
-      }
+      await offerCOtoSOV(projectId, coNum, desc, amount);
     }
   }
 
@@ -5734,14 +5819,30 @@ async function saveCO() {
 }
 
 // ── WIP SCHEDULE ─────────────────────────────────────────────────────
+// Billed to date for one job: manual invoices + Submitted/Approved/Paid pay apps. A paid pay
+// app also writes a 'PAY-APP-' invoice, so skip those. Same rule as renderDashboard.
+function billedToDate(projectId, invoices, payApps) {
+  return (invoices||[]).filter(i=>i.project_id===projectId && !(i.invoice_number||'').startsWith('PAY-APP-')).reduce((s,i)=>s+parseFloat(i.billed_amount||0),0)
+    + (payApps||[]).filter(a=>a.project_id===projectId).reduce((s,a)=>s+parseFloat(a.current_billed||0),0);
+}
+
+// Estimated total cost for one job: category budgets + tooling/bond/contingency/design.
+// Same basis as renderDashboard's totalEstCost.
+function estimatedCost(projectId, budgets, lineItems) {
+  return [...(budgets||[]), ...(lineItems||[])].filter(b=>b.project_id===projectId).reduce((s,b)=>s+parseFloat(b.budgeted_amount||0),0);
+}
+
 async function renderWIP() {
-  const [{ data: projects }, { data: purchases }, { data: labor }, { data: invoices }, { data: budgets }] = await Promise.all([
+  const [{ data: projects }, { data: purchases }, { data: labor }, { data: invoices }, { data: budgets }, { data: payApps, error: paErr }, { data: lineItems, error: liErr }] = await Promise.all([
     withCompany(db.from('projects').select('*').is('deleted_at',null).eq('status','Active')),
     withCompany(db.from('purchases').select('*').is('deleted_at',null)),
     withCompany(db.from('labor_entries').select('*').is('deleted_at',null)),
     withCompany(db.from('invoices').select('*').is('deleted_at',null)),
     withCompany(db.from('project_budgets').select('*')),
+    withCompany(db.from('pay_applications').select('project_id, current_billed').in('status',['Submitted','Approved','Paid'])),
+    withCompany(db.from('cost_line_items').select('project_id, budgeted_amount')),
   ]);
+  if (paErr || liErr) { toast('Could not load all the WIP data — totals would be wrong. Try again.', 'error'); return; }
   const laborCost = l => (parseFloat(l.st_hours||0)*parseFloat(l.st_rate||0))+(parseFloat(l.ot15_hours||0)*parseFloat(l.st_rate||0)*1.5)+(parseFloat(l.ot2_hours||0)*parseFloat(l.st_rate||0)*2);
   $('content').innerHTML = `
   <div class="card">
@@ -5751,9 +5852,9 @@ async function renderWIP() {
     <p class="section-sub">Work in Progress report showing over/under billing position for each active job.</p>
     <div class="tbl-wrap"><table><thead><tr><th>Job</th><th class="text-right">Contract Value</th><th class="text-right">Total Budget</th><th class="text-right">Cost to Date</th><th class="text-right">% Complete</th><th class="text-right">Earned Revenue</th><th class="text-right">Billed to Date</th><th class="text-right">Over / (Under)</th></tr></thead><tbody>
     ${(projects||[]).map(p => {
-      const pBud = (budgets||[]).filter(b=>b.project_id===p.id).reduce((s,b)=>s+parseFloat(b.budgeted_amount||0),0);
+      const pBud = estimatedCost(p.id, budgets, lineItems);
       const pCost = (purchases||[]).filter(pu=>pu.project_id===p.id).reduce((s,pu)=>s+parseFloat(pu.po_amount||0),0) + (labor||[]).filter(l=>l.project_id===p.id).reduce((s,l)=>s+laborCost(l),0);
-      const pBilled = (invoices||[]).filter(i=>i.project_id===p.id).reduce((s,i)=>s+parseFloat(i.billed_amount||0),0);
+      const pBilled = billedToDate(p.id, invoices, payApps);
       const contract = parseFloat(p.base_contract||0)+parseFloat(p.approved_cos||0);
       // Cap at 100% — mirrors renderDashboard, so an over-budget job cannot
       // earn more than its contract on one screen and not the other.
@@ -5782,13 +5883,16 @@ async function renderWIP() {
 // % complete, earned revenue, billed to date, and over/(under) billings.
 async function exportBondingWIP() {
   const ident = companyDocIdentity();
-  const [{ data: projects }, { data: purchases }, { data: labor }, { data: invoices }, { data: budgets }] = await Promise.all([
+  const [{ data: projects }, { data: purchases }, { data: labor }, { data: invoices }, { data: budgets }, { data: payApps, error: paErr }, { data: lineItems, error: liErr }] = await Promise.all([
     withCompany(db.from('projects').select('*').is('deleted_at',null).eq('status','Active')),
     withCompany(db.from('purchases').select('*').is('deleted_at',null)),
     withCompany(db.from('labor_entries').select('*').is('deleted_at',null)),
     withCompany(db.from('invoices').select('*').is('deleted_at',null)),
     withCompany(db.from('project_budgets').select('*')),
+    withCompany(db.from('pay_applications').select('project_id, current_billed').in('status',['Submitted','Approved','Paid'])),
+    withCompany(db.from('cost_line_items').select('project_id, budgeted_amount')),
   ]);
+  if (paErr || liErr) { toast('Could not load all the WIP data — totals would be wrong. Try again.', 'error'); return; }
   const laborCost = l => (parseFloat(l.st_hours||0)*parseFloat(l.st_rate||0))+(parseFloat(l.ot15_hours||0)*parseFloat(l.st_rate||0)*1.5)+(parseFloat(l.ot2_hours||0)*parseFloat(l.st_rate||0)*2);
   if (!projects || projects.length === 0) { toast('No active jobs to export', 'error'); return; }
 
@@ -5809,13 +5913,13 @@ async function exportBondingWIP() {
     const orig = parseFloat(p.base_contract||0);
     const co = parseFloat(p.approved_cos||0);
     const revised = orig + co;
-    const estCost = (budgets||[]).filter(b=>b.project_id===p.id).reduce((s,b)=>s+parseFloat(b.budgeted_amount||0),0);
+    const estCost = estimatedCost(p.id, budgets, lineItems);
     const costDate = (purchases||[]).filter(pu=>pu.project_id===p.id).reduce((s,pu)=>s+parseFloat(pu.po_amount||0),0)
       + (labor||[]).filter(l=>l.project_id===p.id).reduce((s,l)=>s+laborCost(l),0);
     const etc = Math.max(0, estCost - costDate);
-    const pct = estCost>0 ? costDate/estCost : 0;
+    const pct = estCost>0 ? Math.min(costDate/estCost, 1) : 0;  // capped, same as renderWIP
     const earned = revised * pct;
-    const billed = (invoices||[]).filter(i=>i.project_id===p.id).reduce((s,i)=>s+parseFloat(i.billed_amount||0),0);
+    const billed = billedToDate(p.id, invoices, payApps);
     const overUnder = billed - earned;
 
     tOrig+=orig; tCO+=co; tRev+=revised; tEstCost+=estCost; tCostDate+=costDate;
@@ -7565,6 +7669,24 @@ async function renderProfit() {
 }
 
 // ── PURCHASE ORDERS ──────────────────────────────────────────────────
+// Totals for the PO logs. Cancelled POs are never money owed; Draft and Pending
+// Approval POs haven't been issued, so they're totaled separately as notIssued.
+const PO_NOT_ISSUED = ['Draft','Pending Approval'];
+function poIsCommitted(po) { return po.status !== 'Cancelled' && !PO_NOT_ISSUED.includes(po.status); }
+function poTotals(pos) {
+  const all = pos || [];
+  const sum = (rows, col) => rows.reduce((s,po)=>s+parseFloat(po[col]||0),0);
+  const live = all.filter(poIsCommitted);
+  const notIssued = all.filter(po=>PO_NOT_ISSUED.includes(po.status));
+  const cancelled = all.filter(po=>po.status==='Cancelled');
+  return {
+    committed: sum(live,'committed_amount'), committedCount: live.length,
+    balance: sum(live,'committed_amount') - sum(live,'paid_amount'),
+    notIssued: sum(notIssued,'committed_amount'), notIssuedCount: notIssued.length,
+    cancelledCount: cancelled.length,
+  };
+}
+
 async function renderPOs() {
   const p = state.activeProject;
   const [{ data: pos }, { data: phases }, { data: costCodes }, { data: vendors }] = await Promise.all([
@@ -7577,7 +7699,7 @@ async function renderPOs() {
   state.costCodes = costCodes || [];
   state.vendors = vendors || [];
 
-  const totalCommitted = (pos||[]).reduce((s,po)=>s+parseFloat(po.committed_amount||0),0);
+  const tot = poTotals(pos);
   const totalPaid = (pos||[]).reduce((s,po)=>s+parseFloat(po.paid_amount||0),0);
   const totalOpen = (pos||[]).filter(po=>po.status==='Open'||po.status==='Ordered').reduce((s,po)=>s+parseFloat(po.committed_amount||0),0);
   const totalClosed = (pos||[]).filter(po=>po.status==='Closed').reduce((s,po)=>s+parseFloat(po.committed_amount||0),0);
@@ -7590,10 +7712,11 @@ async function renderPOs() {
 
   $('content').innerHTML = `
   <div class="kgrid">
-    <div class="kcard db"><div class="klbl">Total Committed</div><div class="kval">${fmt(totalCommitted)}</div><div class="ksub m">${(pos||[]).length} POs</div></div>
+    <div class="kcard db"><div class="klbl">Total Committed</div><div class="kval">${fmt(tot.committed)}</div><div class="ksub m">${tot.committedCount} POs${tot.cancelledCount?` · ${tot.cancelledCount} cancelled not counted`:''}</div></div>
     <div class="kcard amb"><div class="klbl">Open / Ordered</div><div class="kval">${fmt(totalOpen)}</div><div class="ksub a">${(pos||[]).filter(po=>po.status==='Open'||po.status==='Ordered').length} POs</div></div>
+    <div class="kcard"><div class="klbl">Draft / Not Issued</div><div class="kval">${fmt(tot.notIssued)}</div><div class="ksub m">${tot.notIssuedCount} POs · not in committed</div></div>
     <div class="kcard grn"><div class="klbl">Paid to Date</div><div class="kval">${fmt(totalPaid)}</div></div>
-    <div class="kcard red"><div class="klbl">Balance Remaining</div><div class="kval">${fmt(totalCommitted-totalPaid)}</div></div>
+    <div class="kcard red"><div class="klbl">Balance Remaining</div><div class="kval">${fmt(tot.balance)}</div></div>
   </div>
   <div class="card">
     <div class="card-hd">
@@ -7602,7 +7725,7 @@ async function renderPOs() {
         <select class="fsel" id="po-filter-status" onchange="filterPOs()" style="font-size:11px;padding:4px 8px">
           <option value="">All Status</option>
           <option>Open</option><option>Ordered</option><option>Received</option>
-          <option>Invoiced</option><option>Closed</option><option>Cancelled</option><option>Pending Approval</option>
+          <option>Invoiced</option><option>Closed</option><option>Cancelled</option><option>Draft</option><option>Pending Approval</option>
         </select>
         <button class="btn btn-sm btn-red" onclick="openNewPO('${p.id}')">+ New PO</button>
       </div>
@@ -7628,7 +7751,7 @@ async function renderPOs() {
         const ph = state.phases.find(ph=>ph.id===po.phase_id);
         const cc = state.costCodes.find(c=>c.code===po.cost_code);
         const bg = i%2===0?'#FFF':'var(--gray50)';
-        const balance = parseFloat(po.committed_amount||0) - parseFloat(po.paid_amount||0);
+        const balance = poIsCommitted(po) ? parseFloat(po.committed_amount||0) - parseFloat(po.paid_amount||0) : 0;
         const isOverdue = po.expected_date && new Date(po.expected_date) < new Date() && po.status!=='Closed' && po.status!=='Cancelled';
         return `<tr style="background:${bg}${isOverdue?';border-left:3px solid var(--danger)':''}" onclick="openEditPO('${po.id}')" style="cursor:pointer">
           <td class="mono font-600" style="color:var(--navy)">${po.po_number||'—'}</td>
@@ -7655,9 +7778,10 @@ async function renderPOs() {
     <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;font-size:12px">
       <span style="color:var(--gray600)">${(pos||[]).length} purchase orders</span>
       <div style="display:flex;gap:20px">
-        <span>Committed: <strong>${fmt(totalCommitted)}</strong></span>
+        <span>Committed: <strong>${fmt(tot.committed)}</strong></span>
+        <span>Draft / not issued: <strong>${fmt(tot.notIssued)}</strong></span>
         <span>Paid: <strong style="color:var(--green)">${fmt(totalPaid)}</strong></span>
-        <span>Balance: <strong style="color:var(--amber)">${fmt(totalCommitted-totalPaid)}</strong></span>
+        <span>Balance: <strong style="color:var(--amber)">${fmt(tot.balance)}</strong></span>
       </div>
     </div>
   </div>`;
@@ -9035,7 +9159,7 @@ async function renderMasterPOs() {
   const ccMap = {};
   (costCodes||[]).forEach(c=>ccMap[c.code]=c.description);
 
-  const totalCommitted = (pos||[]).reduce((s,po)=>s+parseFloat(po.committed_amount||0),0);
+  const tot = poTotals(pos);
   const totalPaid = (pos||[]).reduce((s,po)=>s+parseFloat(po.paid_amount||0),0);
   const openCount = (pos||[]).filter(po=>po.status==='Open'||po.status==='Ordered').length;
 
@@ -9047,9 +9171,10 @@ async function renderMasterPOs() {
   $('content').innerHTML = `
   <div class="kgrid">
     <div class="kcard db"><div class="klbl">Total POs</div><div class="kval">${(pos||[]).length}</div></div>
-    <div class="kcard red"><div class="klbl">Total Committed</div><div class="kval">${fmt(totalCommitted)}</div></div>
+    <div class="kcard red"><div class="klbl">Total Committed</div><div class="kval">${fmt(tot.committed)}</div><div class="ksub m">${tot.committedCount} POs${tot.cancelledCount?` · ${tot.cancelledCount} cancelled not counted`:''}</div></div>
     <div class="kcard amb"><div class="klbl">Open / Ordered</div><div class="kval">${openCount}</div></div>
-    <div class="kcard grn"><div class="klbl">Paid to Date</div><div class="kval">${fmt(totalPaid)}</div><div class="ksub g">${fmt(totalCommitted-totalPaid)} balance</div></div>
+    <div class="kcard"><div class="klbl">Draft / Not Issued</div><div class="kval">${fmt(tot.notIssued)}</div><div class="ksub m">${tot.notIssuedCount} POs · not in committed</div></div>
+    <div class="kcard grn"><div class="klbl">Paid to Date</div><div class="kval">${fmt(totalPaid)}</div><div class="ksub g">${fmt(tot.balance)} balance</div></div>
   </div>
   <div class="card">
     <div class="card-hd">
@@ -9063,7 +9188,7 @@ async function renderMasterPOs() {
         <select class="fsel" id="master-po-status" onchange="filterMasterPOs()" style="font-size:11px;padding:4px 8px">
           <option value="">All Status</option>
           <option>Open</option><option>Ordered</option><option>Received</option>
-          <option>Invoiced</option><option>Closed</option><option>Cancelled</option><option>Pending Approval</option>
+          <option>Invoiced</option><option>Closed</option><option>Cancelled</option><option>Draft</option><option>Pending Approval</option>
         </select>
         <button class="btn btn-sm" onclick="openImportPOs()" title="Import POs from Excel/CSV">📥 Import</button>
         <button class="btn btn-sm btn-red" onclick="quickAddPO()">+ New PO</button>
@@ -9088,7 +9213,7 @@ async function renderMasterPOs() {
       ${(pos||[]).map((po,i)=>{
         const proj = projMap[po.project_id];
         const bg = i%2===0?'#FFF':'var(--gray50)';
-        const balance = parseFloat(po.committed_amount||0) - parseFloat(po.paid_amount||0);
+        const balance = poIsCommitted(po) ? parseFloat(po.committed_amount||0) - parseFloat(po.paid_amount||0) : 0;
         return `<tr style="background:${bg}" data-project="${po.project_id||''}" data-status="${po.status||''}">
           <td class="mono font-600" style="color:var(--navy)">${po.po_number||'—'}</td>
           <td style="font-size:11px;font-weight:600">${proj?proj.job_number:'🏪 Shop'}</td>
@@ -9113,9 +9238,10 @@ async function renderMasterPOs() {
     <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;font-size:12px">
       <span style="color:var(--gray600)">${(pos||[]).length} total POs across all jobs</span>
       <div style="display:flex;gap:20px">
-        <span>Committed: <strong>${fmt(totalCommitted)}</strong></span>
+        <span>Committed: <strong>${fmt(tot.committed)}</strong></span>
+        <span>Draft / not issued: <strong>${fmt(tot.notIssued)}</strong></span>
         <span>Paid: <strong style="color:var(--green)">${fmt(totalPaid)}</strong></span>
-        <span>Balance: <strong style="color:var(--amber)">${fmt(totalCommitted-totalPaid)}</strong></span>
+        <span>Balance: <strong style="color:var(--amber)">${fmt(tot.balance)}</strong></span>
       </div>
     </div>
   </div>`;

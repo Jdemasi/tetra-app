@@ -27,7 +27,8 @@ always `grep` for the function name, don't trust the number.
 | Piece | Detail |
 |---|---|
 | App | Single-file `index.html`, vanilla JS, no build step, no framework |
-| Companion | `assets.js` — per the comment above its `<script>` tag, defines `ST120_BLANK_B64` (blank fillable ST-120.1 PDF) and `ST120_SIG_B64` (Joe's signature PNG). Not verified directly — the file was not in this session. |
+| Companion | `assets.js` — defines `ST120_BLANK_B64` (blank fillable ST-120.1 PDF) and `TETRA_LOGO_SRC`. Public file: never put a signature or key in it. |
+| Install | `manifest.json` + `icon-*.png` make it installable on phones and computers. No service worker, on purpose. |
 | Backend | Supabase (Postgres + Auth + Storage), client `db` created at line ~1051 |
 | Deploy | GitHub → Vercel, `https://tetra-app-seven.vercel.app/` |
 | Email/inbox | Microsoft Graph via MSAL browser popup |
@@ -459,6 +460,18 @@ Parked pending a real first user/hire:
 ## 12. Changelog
 
 <!-- newest first; one block per code-changing session -->
+
+### 2026-12-29 (2) — Phone layout and installable app
+- `manifest.json` and `icon-*.png` (cropped from the Tetra logo) make the site installable. There is
+  no service worker, so everyone always runs the live version. "Get the App" in the menu shows the steps.
+- Under 820px (`PHONE`): menu is a drawer, `#phone-bar` has Home / Jobs / Add / Menu, forms fill the
+  screen. `labelTables()` labels cells and CSS shows tables as cards. New tables with a normal
+  `<thead>` get this for free. Desktop layout unchanged.
+- `snapBill()`: photo of a bill, shrunk to 2200px, into the normal `readInvoiceFile` flow.
+- Use `openDocWindow()` for printable documents and `openFileLink(url)` for stored files, never
+  `window.open` directly: phones block it. On phones documents show inside the app.
+- `navigate()` returns the render promise and writes browser history, so Back works everywhere.
+No SQL.
 
 ### 2026-12-29 — Budget & Forecast, to-do list, crew week, safer saves, plain menu
 Joe's standing rule for this app: everything easy to see, understand and input.

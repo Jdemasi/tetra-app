@@ -174,6 +174,57 @@ body.role-pm [onclick*="markPayAppPaid"],
 body.role-pm [onclick*="openARPayment"],
 body.role-pm [onclick*="openSOVImport"],
 body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
+/* BUDGET & FORECAST */
+.fc{max-width:1100px}
+.fc-head{border-radius:12px;padding:22px 24px;margin-bottom:12px;color:#fff;background:#495057}
+.fc-head.good{background:#14704F}.fc-head.bad{background:#B42318}
+.fc-h1{font-size:26px;font-weight:700;letter-spacing:-.02em}.fc-h2{font-size:15px;margin-top:6px}
+.fc-sum{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:16px 24px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 12px rgba(16,24,40,.05)}
+.fc-sum span{display:block;font-size:13px;color:#495057}.fc-sum b{font-size:21px;color:var(--gray800)}.fc-sum i{font-style:normal;font-size:20px;color:var(--gray600)}
+.fc-vs{margin-left:auto;padding-left:22px;border-left:1px solid var(--border)}
+.fc-title{font-size:16px;font-weight:700;margin-bottom:4px}.fc-help{font-size:13px;color:#495057;margin-bottom:10px}
+.fc-todo{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--border);font-size:14px}
+.fc-todo:first-of-type{margin-top:8px}.fc-todo span{display:block;font-size:13px;color:#495057;margin-top:2px}
+.fc-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.fc-tbl th{font-size:13px;text-transform:none;letter-spacing:0;text-align:right;padding:8px 10px;color:#495057;background:none}
+.fc-tbl td{padding:10px;text-align:right;border-top:1px solid var(--border);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fc-tbl th:first-child,.fc-tbl td:first-child{text-align:left}
+.fc-tbl tfoot td{font-weight:700;border-top:2px solid var(--gray400)}
+.fc-name{background:none;border:none;font-size:15px;font-weight:600;color:var(--gray800);cursor:pointer;padding:4px 0;text-align:left}.fc-name span{display:inline-block;width:18px;color:var(--gray600)}
+.fc-money{display:inline-flex;align-items:center;border:1px solid var(--gray400);border-radius:8px;background:#fff;padding:0 8px}
+.fc-money:focus-within{border-color:var(--navy);box-shadow:0 0 0 2px rgba(27,42,94,.18)}
+.fc-money input{border:none;outline:none;width:84px;text-align:right;font-size:14px;padding:7px 0;background:none;font-variant-numeric:tabular-nums}
+.fc-left{display:inline-grid;grid-template-columns:auto 62px;gap:8px;align-items:center}.fc-left .btn{justify-content:center}.fc-ok{color:#14704F;font-size:13px;font-weight:600}
+.fc-link{background:none;border:none;color:var(--navy);text-decoration:underline;cursor:pointer;font-size:14px}.fc-link.small{font-size:12px;display:block;margin:4px 0 0 auto}
+.fc-chip{display:inline-block;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600;background:var(--gray200);color:#495057}
+.fc-chip.good{background:#DDF3EA;color:#0F5C41}.fc-chip.bad{background:#FBE3E1;color:#9B1C12}
+.fc-tbl .fc-detail td{background:var(--gray50);padding:4px 10px 10px 28px;border-top:none;white-space:normal}
+.fc-line{display:grid;grid-template-columns:1fr auto 90px 52px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--border);font-size:13px;text-align:left}
+.fc-line:first-child{border-top:none}.fc-line .r{text-align:right}.fc-line.off{color:#6C757D}
+/* READABILITY — overrides the original small type. Screen only; printed documents carry their own styles. */
+body{color:#212529}
+:root{--gray600:#555E67;--amber:#B26A00;--green:#14704F;--danger:#C22F20}
+.kcard.db{background:#fff}
+.klbl{font-size:12px;text-transform:none;letter-spacing:0}.ksub{font-size:12px}
+table{font-size:13px}th{font-size:12px;text-transform:none;letter-spacing:0}
+.flbl{font-size:12px;text-transform:none;letter-spacing:0;color:#343A40}.finp{font-size:14px;border-color:#ADB5BD}
+.btn{font-size:13px}.btn-sm{font-size:12px;padding:6px 11px}
+.badge{font-size:12px}
+.breadcrumb{font-size:13px}.card-title{font-size:15px}
+.sb{width:232px;min-width:232px}
+.sb-lbl{font-size:12px;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.72);padding-top:10px}
+.sb-item{font-size:13px;color:rgba(255,255,255,.88);padding:7px 16px}
+.sj-name{font-size:13px;color:rgba(255,255,255,.88)}.sj-num{font-size:12px;color:rgba(255,255,255,.72)}
+.sb-mod{font-size:13px;color:rgba(255,255,255,.82);padding:5px 16px 5px 26px}
+.sb-grp{font-size:12px;color:rgba(255,255,255,.65);padding:8px 16px 2px 26px}
+.sb-mod.active{background:rgba(255,255,255,.18)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #4C7DF0;outline-offset:2px}
+.ri-sub{font-size:13px}.ri-name{font-size:14px}.tbl-empty{color:#555E67}
+.sb .sj-dot.dg{background:#3DDC97}.sb .sj-dot.da{background:#FFC04D}.sb .sj-dot.db{background:#AEB9E8}
+/* crew week */
+.wk input{width:74px;padding:7px 8px;font-size:14px;text-align:right;border:1px solid #ADB5BD;border-radius:7px}
+.wk td,.wk th{padding:7px 10px}.wk .num{text-align:right}
+.wk-bar{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}.wk-bar .fgroup{min-width:180px}
 </style>
 </head>
 <body>
@@ -207,53 +258,18 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
     <div><div class="sb-co" id="sb-co">Tetra Mechanical</div><div class="sb-sub" id="sb-sub">Services</div></div>
   </div>
   <div class="sb-sec">
-    <div class="sb-lbl">Dashboards</div>
+    <div class="sb-lbl">Overview</div>
     <button class="sb-item pm-only" data-view="my-jobs" style="display:none">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>My Jobs
-    </button>
-    <button class="sb-item admin-only" data-view="portfolio" title="Across all companies — does not change active company">
-      <svg viewBox="0 0 24 24"><path d="M2 7h20v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7z"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>Portfolio
     </button>
     <button class="sb-item active admin-only" data-view="dashboard">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard
     </button>
-    <button class="sb-item admin-only" data-view="collections" title="Overdue invoices — draft reminder emails">
-      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Collections
-    </button>
-    <button class="sb-item" data-view="waivers" title="Lien waivers paid but not received back">
-      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>Waivers
+    <button class="sb-item admin-only" data-view="portfolio" title="Was called Portfolio">
+      <svg viewBox="0 0 24 24"><path d="M2 7h20v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7z"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>All Companies
     </button>
     <button class="sb-item admin-only" data-view="wip">
       <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>WIP Schedule
-    </button>
-    <button class="sb-item admin-only" data-view="ar-aging">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>AR Aging
-    </button>
-    <button class="sb-item admin-only" data-view="customer-ar" title="Outstanding AR grouped by customer — print or email a statement">
-      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Customer AR
-    </button>
-    <button class="sb-item admin-only" data-view="ap-aging">
-      <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>AP Aging
-    </button>
-  </div>
-  <div class="sb-sec">
-    <div class="sb-lbl">Logs</div>
-    <button class="sb-item" data-view="master-pos">
-      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>PO Log
-    </button>
-    <button class="sb-item admin-only" data-view="master-ap">
-      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>AP Master (Vendor Invoices)
-    </button>
-    <button class="sb-item admin-only" data-view="master-inbox">
-      <svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Invoice Inbox
-    <button class="sb-item admin-only" data-view="master-ar">
-      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>AR Master (Pay Apps)
-    </button>
-    <button class="sb-item" data-view="master-cos">
-      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>Change Order Log
-    </button>
-    <button class="sb-item" data-view="master-subs">
-      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Subcontractors
     </button>
   </div>
   <div class="sb-sec">
@@ -263,19 +279,58 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
       <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Project
     </button>
   </div>
-  <div class="sb-sec" style="margin-top:auto">
-    <div class="sb-lbl">Setup</div>
-    <button class="sb-item admin-only" data-view="employees">
-      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Employees
+  <div class="sb-sec admin-only">
+    <div class="sb-lbl">Money in</div>
+    <button class="sb-item admin-only" data-view="master-ar" title="Was called AR Master">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Client Billing
+    </button>
+    <button class="sb-item admin-only" data-view="ar-aging" title="Was called AR Aging">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Who Owes Us
+    </button>
+    <button class="sb-item admin-only" data-view="collections" title="Was called Collections">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Overdue / Collections
+    </button>
+    <button class="sb-item admin-only" data-view="customer-ar" title="Was called Customer AR">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Customer Statements
+    </button>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-lbl">Money out</div>
+    <button class="sb-item" data-view="master-pos" title="Was called PO Log">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>Purchase Orders
+    </button>
+    <button class="sb-item admin-only" data-view="master-inbox">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Invoice Inbox
+    </button>
+    <button class="sb-item admin-only" data-view="master-ap" title="Was called AP Master">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Vendor Bills
+    </button>
+    <button class="sb-item admin-only" data-view="ap-aging" title="Was called AP Aging">
+      <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Bills to Pay
+    </button>
+    <button class="sb-item admin-only" data-view="checks">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="14" y2="15"/></svg>Checks
+    </button>
+    <button class="sb-item" data-view="waivers" title="Was called Waivers">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>Lien Waivers
+    </button>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-lbl">Company</div>
+    <button class="sb-item" data-view="master-cos" title="Was called Change Order Log">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>Change Orders
+    </button>
+    <button class="sb-item" data-view="master-subs">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Subcontractors
     </button>
     <button class="sb-item" data-view="vendors">
       <svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5"/><path d="M3 9v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9"/><line x1="9" y1="13" x2="15" y2="13"/></svg>Vendors
     </button>
+    <button class="sb-item admin-only" data-view="employees">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Employees
+    </button>
     <button class="sb-item admin-only" data-view="users" title="Who can log in and which jobs PMs see">
       <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users
-    </button>
-    <button class="sb-item admin-only" data-view="checks">
-      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="14" y2="15"/></svg>Checks
     </button>
     <button class="sb-item admin-only" data-view="trash">
       <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>Trash
@@ -299,10 +354,10 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
           <span style="font-size:14px;line-height:1">+</span> Quick Add
         </button>
         <div id="quick-add-menu" style="display:none;position:absolute;top:100%;right:0;margin-top:6px;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.1);padding:6px;min-width:200px;z-index:1000">
-          <button class="quick-add-item" onclick="quickAddPO()">📋 New PO</button>
-          <button class="quick-add-item" onclick="quickAddInvoice()">📥 Log Vendor Invoice</button>
-          <button class="quick-add-item" onclick="quickAddPayApp()">📤 Log Pay App</button>
-          <button class="quick-add-item" onclick="quickAddCO()">🔧 New Change Order</button>
+          <button class="quick-add-item" onclick="quickAddPO()">📋 Purchase Order</button>
+          <button class="quick-add-item" onclick="quickAddInvoice()">📥 Vendor Bill</button>
+          <button class="quick-add-item" onclick="quickAddPayApp()">📤 Client Invoice</button>
+          <button class="quick-add-item" onclick="quickAddCO()">🔧 Change Order</button>
         </div>
       </div>
       <div class="topbar-right" id="topbar-actions"></div>
@@ -339,7 +394,7 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
 
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
       <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px">Contract Details</div>
-      <div style="font-size:11px;color:var(--gray600);margin-bottom:10px">Used to auto-fill Purchase Orders and other generated documents for this job.</div>
+      <div style="font-size:12px;color:var(--gray600);margin-bottom:10px">Used to auto-fill Purchase Orders and other generated documents for this job.</div>
       <div class="form-grid">
         <div class="fgroup" style="grid-column:1/-1"><label class="flbl">Project Name (full, as on contract)</label><input class="finp" id="p-project-name" placeholder="e.g. Edenwald Senior Housing — Phase 2"></div>
         <div class="fgroup" style="grid-column:1/-1"><label class="flbl">Project Address</label><input class="finp" id="p-project-address" placeholder="e.g. 1140 E 229th St, Bronx NY 10466"></div>
@@ -380,7 +435,7 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
       <div class="fgroup"><label class="flbl">Burden Rate ($/hr)</label><input class="finp" type="number" id="ph-burden" placeholder="160" oninput="calcPhasebudget()"></div>
       <div class="fgroup"><label class="flbl">Labor Budget ($) — auto</label><input class="finp" type="number" id="ph-budget" placeholder="0" style="background:var(--gray50)"></div>
     </div>
-    <div id="ph-preview" style="background:var(--gray50);border-radius:8px;padding:8px 12px;font-size:11px;color:var(--gray600);margin-bottom:12px;display:none"></div>
+    <div id="ph-preview" style="background:var(--gray50);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--gray600);margin-bottom:12px;display:none"></div>
     <div class="form-actions" style="display:flex;justify-content:space-between;align-items:center">
       <div>
         <button id="ph-delete-btn" class="btn btn-sm" style="color:var(--danger);border-color:var(--danger);display:none" onclick="deletePhaseFromModal()">🗑 Delete</button>
@@ -401,11 +456,11 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
     <div id="pu-upload-zone" style="border:2px dashed var(--border);border-radius:10px;padding:16px;margin-bottom:14px;text-align:center;cursor:pointer;transition:.2s" onclick="triggerInvoiceUpload()" onmouseenter="this.style.borderColor='var(--red)'" onmouseleave="this.style.borderColor='var(--border)'">
       <div style="font-size:24px;margin-bottom:4px">📎</div>
       <div style="font-size:13px;font-weight:600;color:var(--navy)">Upload Invoice — PDF, JPG, or PNG</div>
-      <div style="font-size:11px;color:var(--gray600);margin-top:2px">AI reads vendor, invoice #, amount, PO # automatically. File is saved with the invoice record.</div>
+      <div style="font-size:12px;color:var(--gray600);margin-top:2px">AI reads vendor, invoice #, amount, PO # automatically. File is saved with the invoice record.</div>
       <input type="file" id="pu-pdf-input" accept=".pdf,.PDF,.jpg,.jpeg,.JPG,.JPEG,.png,.PNG" style="display:none" onchange="readInvoiceFile(this)">
     </div>
     <div id="pu-ai-status" style="display:none;padding:8px 12px;border-radius:7px;font-size:12px;margin-bottom:10px;background:var(--gray50)"></div>
-    <div id="pu-attach-indicator" style="display:none;padding:6px 10px;border-radius:6px;font-size:11px;margin-bottom:10px;background:#F0F7FF;color:var(--navy);border:1px solid #D0E1F5"></div>
+    <div id="pu-attach-indicator" style="display:none;padding:6px 10px;border-radius:6px;font-size:12px;margin-bottom:10px;background:#F0F7FF;color:var(--navy);border:1px solid #D0E1F5"></div>
 
     <div class="form-grid">
       <div class="fgroup" style="grid-column:1/-1">
@@ -441,7 +496,7 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
       <div class="fgroup"><label class="flbl">Phase (optional)</label><select class="finp" id="pu-phase"><option value="">Select phase...</option></select></div>
       <div class="fgroup"><label class="flbl">Invoice Amount ($)</label><input class="finp" type="number" id="pu-amount" placeholder="0.00"></div>
       <div class="fgroup">
-        <label class="flbl">Paid Amount ($) <button type="button" onclick="copyInvoiceAmountToPaid()" style="background:none;border:none;color:var(--navy);font-size:10px;cursor:pointer;text-decoration:underline;padding:0;margin-left:4px">Paid in full →</button></label>
+        <label class="flbl">Paid Amount ($) <button type="button" onclick="copyInvoiceAmountToPaid()" style="background:none;border:none;color:var(--navy);font-size:12px;cursor:pointer;text-decoration:underline;padding:0;margin-left:4px">Paid in full →</button></label>
         <input class="finp" type="number" id="pu-paid" placeholder="0.00 (leave blank if unpaid)">
       </div>
       <div class="fgroup"><label class="flbl">Status</label><select class="finp" id="pu-status"><option>Pending</option><option>Approved</option><option>Paid</option><option>Overdue</option></select></div>
@@ -540,7 +595,7 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
       <div class="fgroup"><label class="flbl">Date</label><input class="finp" type="date" id="chk-date"></div>
       <div class="fgroup" style="grid-column:1/-1"><label class="flbl">Pay to the Order of *</label><input class="finp" id="chk-payee" placeholder="e.g. National Grid"></div>
       <div class="fgroup"><label class="flbl">Amount ($) *</label><input class="finp" type="number" step="0.01" id="chk-amount" placeholder="0.00"></div>
-      <div class="fgroup" id="chk-suggest-hint"><label class="flbl">&nbsp;</label><div style="font-size:11px;color:var(--gray600);padding-top:6px">Suggested # is last+1 — confirm or type the number on the stock you'll feed in.</div></div>
+      <div class="fgroup" id="chk-suggest-hint"><label class="flbl">&nbsp;</label><div style="font-size:12px;color:var(--gray600);padding-top:6px">Suggested # is last+1 — confirm or type the number on the stock you'll feed in.</div></div>
       <div class="fgroup" style="grid-column:1/-1"><label class="flbl">Memo</label><input class="finp" id="chk-memo" placeholder="e.g. Account #12345"></div>
       <div class="fgroup" id="chk-addr-group" style="grid-column:1/-1"><label class="flbl">Payee Address <span style="color:var(--gray600);font-weight:normal">(optional — for window envelopes)</span></label><textarea class="finp" id="chk-payee-addr" rows="2" placeholder="123 Main St, City, State Zip"></textarea></div>
       <div class="fgroup" id="chk-waiver-toggle" style="grid-column:1/-1;border-top:1px solid var(--gray100);padding-top:8px">
@@ -654,7 +709,7 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
       <div id="import-dropzone" style="border:2px dashed var(--border);border-radius:10px;padding:40px;text-align:center;cursor:pointer;transition:.2s;background:var(--gray50)" onclick="$('import-file-input').click()" ondragover="event.preventDefault();this.style.borderColor='var(--red)'" ondragleave="this.style.borderColor='var(--border)'" ondrop="handleImportDrop(event)">
         <div style="font-size:32px;margin-bottom:10px">📊</div>
         <div style="font-size:13px;font-weight:600;color:var(--gray800);margin-bottom:4px">Drop your estimate Excel here</div>
-        <div style="font-size:11px;color:var(--gray600)">or click to browse — .xlsx files only</div>
+        <div style="font-size:12px;color:var(--gray600)">or click to browse — .xlsx files only</div>
         <input type="file" id="import-file-input" accept=".xlsx" style="display:none" onchange="handleImportFile(this.files[0])">
       </div>
       <div id="import-status" style="margin-top:10px;font-size:12px;color:var(--gray600);text-align:center"></div>
@@ -663,28 +718,28 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
       <div id="import-summary" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px"></div>
       <div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
         <div style="font-size:12px;font-weight:600;color:var(--gray800)">📋 Phases to Import</div>
-        <div style="font-size:11px;color:var(--gray600)">All items will be imported — review below</div>
+        <div style="font-size:12px;color:var(--gray600)">All items will be imported — review below</div>
       </div>
       <div style="max-height:340px;overflow-y:auto;border:1px solid var(--border);border-radius:8px">
         <table style="width:100%;border-collapse:collapse;font-size:12px">
           <thead>
             <tr style="background:var(--gray50)">
-              <th style="padding:7px 10px;text-align:left;font-size:10px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border);width:36px">✓</th>
-              <th style="padding:7px 10px;text-align:left;font-size:10px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Phase / Building</th>
-              <th style="padding:7px 10px;text-align:left;font-size:10px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Type</th>
-              <th style="padding:7px 10px;text-align:right;font-size:10px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Budgeted Hrs</th>
-              <th style="padding:7px 10px;text-align:right;font-size:10px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Labor Budget</th>
-              <th style="padding:7px 10px;text-align:right;font-size:10px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Phase Budget</th>
+              <th style="padding:7px 10px;text-align:left;font-size:12px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border);width:36px">✓</th>
+              <th style="padding:7px 10px;text-align:left;font-size:12px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Phase / Building</th>
+              <th style="padding:7px 10px;text-align:left;font-size:12px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Type</th>
+              <th style="padding:7px 10px;text-align:right;font-size:12px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Budgeted Hrs</th>
+              <th style="padding:7px 10px;text-align:right;font-size:12px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Labor Budget</th>
+              <th style="padding:7px 10px;text-align:right;font-size:12px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Phase Budget</th>
             </tr>
           </thead>
           <tbody id="import-preview-rows"></tbody>
         </table>
       </div>
       <div style="margin-top:10px;display:flex;align-items:center;gap:8px">
-        <div style="font-size:11px;color:var(--gray600)">Burden rate:</div>
+        <div style="font-size:12px;color:var(--gray600)">Burden rate:</div>
         <input id="import-burden-rate" type="number" value="160" style="width:80px;padding:4px 8px;font-size:12px;border:1px solid var(--border);border-radius:6px">
-        <div style="font-size:11px;color:var(--gray600)">/hr &nbsp;|&nbsp; Import category budgets?</div>
-        <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer">
+        <div style="font-size:12px;color:var(--gray600)">/hr &nbsp;|&nbsp; Import category budgets?</div>
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
           <input type="checkbox" id="import-cat-budgets" checked> Yes
         </label>
       </div>
@@ -704,7 +759,7 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
     <div style="border:2px dashed var(--border);border-radius:10px;padding:14px;text-align:center;cursor:pointer;margin-bottom:14px" onclick="document.getElementById('po-quote-file').click()">
       <div style="font-size:22px">📄</div>
       <div style="font-size:12px;font-weight:600;color:var(--navy);margin-top:2px">Upload vendor quote to auto-fill</div>
-      <div style="font-size:10px;color:var(--gray600)">Reads vendor, amount &amp; description from the quote — PDF, JPG, or PNG</div>
+      <div style="font-size:12px;color:var(--gray600)">Reads vendor, amount &amp; description from the quote — PDF, JPG, or PNG</div>
       <input type="file" id="po-quote-file" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="readPOQuoteFile(this.files[0])">
     </div>
     <div id="po-quote-status" style="display:none;margin-bottom:12px"></div>
@@ -809,7 +864,7 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
       <div class="fgroup"><label class="flbl">Contract Amount ($)</label><input class="finp" type="number" id="assign-sub-contract" placeholder="0.00"></div>
       <div class="fgroup"><label class="flbl">Retention %</label><input class="finp" type="number" id="assign-sub-ret" value="10"></div>
     </div>
-    <p style="font-size:11px;color:var(--gray600);margin-bottom:12px">Don't see a sub? <button onclick="closeModal('modal-assign-sub');openNewSub()" style="background:none;border:none;color:var(--navy);cursor:pointer;font-size:11px;text-decoration:underline">Add them first →</button></p>
+    <p style="font-size:12px;color:var(--gray600);margin-bottom:12px">Don't see a sub? <button onclick="closeModal('modal-assign-sub');openNewSub()" style="background:none;border:none;color:var(--navy);cursor:pointer;font-size:12px;text-decoration:underline">Add them first →</button></p>
     <div class="form-actions">
       <button class="btn" onclick="closeModal('modal-assign-sub')">Cancel</button>
       <button class="btn btn-red" onclick="saveAssignSub()">Assign</button>
@@ -910,7 +965,7 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
       </div>
       <div class="fgroup"><label class="flbl">Reference (Check# / Confirmation)</label><input class="finp" id="pay-ref" placeholder="e.g. 4521 or ACH-XXX"></div>
     </div>
-    <div style="font-size:11px;color:var(--gray600);margin-bottom:10px">💡 Partial payments are allowed — adjust the Amount field. Aging continues on the remaining balance.</div>
+    <div style="font-size:12px;color:var(--gray600);margin-bottom:10px">💡 Partial payments are allowed — adjust the Amount field. Aging continues on the remaining balance.</div>
     <div class="form-actions">
       <button class="btn" onclick="closeModal('modal-pay')">Cancel</button>
       <button class="btn btn-red" onclick="savePayPurchase()">Save Payment</button>
@@ -944,7 +999,7 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
       </div>
       <div class="fgroup"><label class="flbl">Reference (Check# / Confirmation)</label><input class="finp" id="arpay-ref" placeholder="e.g. 1042 or ACH-XXXX"></div>
     </div>
-    <div style="font-size:11px;color:var(--gray600);margin-bottom:10px">💡 Partial payments are allowed — adjust the Amount field. Aging continues on the remaining balance.</div>
+    <div style="font-size:12px;color:var(--gray600);margin-bottom:10px">💡 Partial payments are allowed — adjust the Amount field. Aging continues on the remaining balance.</div>
     <div class="form-actions">
       <button class="btn" onclick="closeModal('modal-ar-pay')">Cancel</button>
       <button class="btn btn-red" onclick="saveARPayment()">Save Payment</button>
@@ -961,10 +1016,10 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
     <div id="imp-po-upload-zone" style="border:2px dashed var(--border);border-radius:10px;padding:24px;text-align:center;cursor:pointer;margin-bottom:12px" onclick="document.getElementById('imp-po-file').click()">
       <div style="font-size:30px">📥</div>
       <div style="font-size:13px;font-weight:600;color:var(--navy);margin-top:6px">Click to upload PO Log .xlsx</div>
-      <div style="font-size:11px;color:var(--gray600);margin-top:2px">Excel file with a "PO Log" sheet</div>
+      <div style="font-size:12px;color:var(--gray600);margin-top:2px">Excel file with a "PO Log" sheet</div>
       <input type="file" id="imp-po-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="parseImportPOs(this.files[0])">
     </div>
-    <div id="imp-po-preview" style="display:none;font-size:11px;max-height:380px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:10px"></div>
+    <div id="imp-po-preview" style="display:none;font-size:12px;max-height:380px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:10px"></div>
     <div class="form-actions" style="display:flex;justify-content:space-between;align-items:center">
       <div></div>
       <div style="display:flex;gap:8px">
@@ -1001,7 +1056,7 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
       </div>
       <label class="flbl" style="margin-top:8px;display:block">Line Items — leave blank for the vendor/field to fill in</label>
       <div style="max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:6px;margin-bottom:8px">
-        <table style="width:100%;font-size:11px" id="gen-po-lineitems">
+        <table style="width:100%;font-size:12px" id="gen-po-lineitems">
           <thead><tr style="background:var(--gray50)">
             <th style="width:70px;padding:4px">Qty</th><th style="width:90px;padding:4px">Size</th><th style="padding:4px">Description</th>
           </tr></thead>
@@ -1024,7 +1079,7 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
       </div>
     </div>
 
-    <div style="margin-top:12px;padding:10px;background:var(--gray50);border-radius:8px;font-size:11px;color:var(--gray600)">
+    <div style="margin-top:12px;padding:10px;background:var(--gray50);border-radius:8px;font-size:12px;color:var(--gray600)">
       <div id="gen-po-summary"></div>
     </div>
     <div id="gen-po-st120-wrap" style="display:none;margin-top:10px">
@@ -1062,7 +1117,7 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
 <script>
 // Embedded assets for the ST-120.1 generator (official blank form + cleaned signature)
 /* ST120_BLANK_B64 defined in assets.js */
-/* ST120_SIG_B64 defined in assets.js */
+/* ST120_SIG_B64 is loaded from private storage after login — see ensureSignature() */
 </script>
 <script src="assets.js"></script>
 <script>
@@ -1203,11 +1258,11 @@ function renderAttachUI(fieldId, options = {}) {
          onmouseleave="this.style.borderColor='var(--border)'">
       <div style="font-size:20px;margin-bottom:2px">📎</div>
       <div style="font-size:12px;font-weight:600;color:var(--navy)">${label}</div>
-      <div style="font-size:10px;color:var(--gray600);margin-top:2px">${sublabel}</div>
+      <div style="font-size:12px;color:var(--gray600);margin-top:2px">${sublabel}</div>
       <input type="file" id="${fieldId}-input" accept=".pdf,.PDF,.jpg,.jpeg,.JPG,.JPEG,.png,.PNG" style="display:none"
              onchange="handleAttachUpload(this, '${fieldId}')">
     </div>
-    <div id="${fieldId}-indicator" style="display:none;padding:6px 10px;border-radius:6px;font-size:11px;margin-bottom:10px"></div>
+    <div id="${fieldId}-indicator" style="display:none;padding:6px 10px;border-radius:6px;font-size:12px;margin-bottom:10px"></div>
   `;
 }
 
@@ -1285,11 +1340,9 @@ async function deletePurchaseFromModal() {
   if (!id) return;
   if (!confirm('Move this invoice entry to Trash? You can restore it later from Trash.')) return;
   // Soft delete: flag deleted_at, keep the row + PDF so it can be restored
-  const { error } = await db.from('purchases').update({ deleted_at: new Date().toISOString() }).eq('id', id);
-  if (error) { toast('Error: '+error.message,'error'); return; }
+  if (!(await trashBill(id))) return;
   delete $('modal-purchase').dataset.editId;
   closeModal('modal-purchase');
-  toast('Invoice moved to Trash');
   render();
 }
 
@@ -1326,18 +1379,10 @@ async function deleteCOFromModal() {
   if (!confirm('Delete this change order? This cannot be undone.')) return;
   const { data: c } = await db.from('change_orders').select('pdf_url, status, amount').eq('id', id).single();
   if (c?.pdf_url) await deleteFile(c.pdf_url);
-  // If the CO was approved, subtract from project's approved_cos
-  if (c?.status === 'Approved' && c.amount) {
-    const proj = state.projects.find(p=>p.id===projectId);
-    if (proj) {
-      const newTotal = parseFloat(proj.approved_cos||0) - parseFloat(c.amount);
-      await db.from('projects').update({approved_cos: newTotal}).eq('id', projectId);
-      proj.approved_cos = newTotal;
-      if (state.activeProject?.id === projectId) state.activeProject.approved_cos = newTotal;
-    }
-  }
   const { error } = await db.from('change_orders').delete().eq('id', id);
   if (error) { toast('Error: '+error.message,'error'); return; }
+  // Approved COs are in the contract total, so take it back out.
+  if (c?.status === 'Approved' && c.amount) await addToApprovedCOs(projectId, -parseFloat(c.amount));
   delete $('modal-co').dataset.editId;
   closeModal('modal-co');
   toast('Change order deleted');
@@ -1414,7 +1459,7 @@ async function uploadContractPDF(input, projectId) {
 async function removeContractPDF(projectId, pdfUrl) {
   if (!confirm('Remove the contract document from this project? The file will be deleted from storage.')) return;
   if (pdfUrl) await deleteFile(pdfUrl);
-  await db.from('projects').update({ contract_pdf_url: null }).eq('id', projectId);
+  if (!(await saved(db.from('projects').update({ contract_pdf_url: null }).eq('id', projectId), 'The change'))) return;
   const proj = state.projects.find(p=>p.id===projectId);
   if (proj) proj.contract_pdf_url = null;
   if (state.activeProject?.id === projectId) state.activeProject.contract_pdf_url = null;
@@ -1451,13 +1496,68 @@ const $ = id => document.getElementById(id);
 const fmt = n => n == null ? '$0' : '$' + Math.round(n).toLocaleString();
 const fmtD = n => n == null ? '$0.00' : '$' + parseFloat(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const fmtPct = n => n == null ? '0%' : Math.round(n*100) + '%';
-const today = () => new Date().toISOString().split('T')[0];
+const today = () => new Date().toLocaleDateString('en-CA');   // local date (UTC rolled to tomorrow every evening)
 
+let _toastTimer = null, _toastErrAt = 0;
 function toast(msg, type='success') {
+  // A "saved" message must never cover up an error from the same click.
+  if (type === 'error') _toastErrAt = Date.now();
+  else if (Date.now() - _toastErrAt < 1500) return;
   const t = $('toast');
   t.textContent = msg;
   t.className = 'toast show ' + type;
-  setTimeout(() => t.className = 'toast', 2800);
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.className = 'toast', type === 'error' ? 8000 : 2800);
+}
+
+// Runs a write and says so if it failed. Returns true only if it worked:
+//   if (!(await saved(db.from('x').update(...).eq('id', id), 'The bill'))) return;
+async function saved(query, what) {
+  const { error } = await query;
+  if (!error) return true;
+  console.error(what + ' not saved:', error);
+  toast(`${what} was NOT saved: ${error.message || 'connection problem'}`, 'error');
+  return false;
+}
+
+// Moves a PO's billed and paid amounts when one of its bills is added, changed, paid, trashed or
+// restored. Works in differences, so amounts typed on the PO by hand are kept.
+async function adjustPOForBill(poId, billed, paid, extra = {}) {
+  billed = billed || 0; paid = paid || 0;
+  if (!poId || (!billed && !paid)) return true;
+  const { data: po, error } = await db.from('purchase_orders').select('*').eq('id', poId).single();
+  if (error || !po) { toast('The bill is saved, but its PO could not be updated', 'error'); return false; }
+  const invoiced = Math.max(0, parseFloat(po.invoiced_amount||0) + billed);
+  const paidTotal = Math.max(0, parseFloat(po.paid_amount||0) + paid);
+  const committed = parseFloat(po.committed_amount||0);
+  let status = po.status;
+  if (poIsCommitted(po)) {
+    if (committed > 0 && paidTotal >= committed - 0.01) status = 'Closed';
+    else if (invoiced > 0 || paidTotal > 0) status = 'Invoiced';
+    else if (['Invoiced','Closed'].includes(status)) status = 'Open';
+  }
+  return saved(db.from('purchase_orders').update({ invoiced_amount: invoiced, paid_amount: paidTotal, status, ...extra }).eq('id', poId), `PO ${po.po_number||''} update`);
+}
+
+// Trash a vendor bill and take it off its PO. Used by both delete buttons.
+async function trashBill(id) {
+  const { data: b, error } = await db.from('purchases').select('*').eq('id', id).single();
+  if (error || !b) { toast('Could not load that bill, so nothing was deleted', 'error'); return false; }
+  if (!(await saved(db.from('purchases').update({ deleted_at: new Date().toISOString() }).eq('id', id), 'The delete'))) return false;
+  await adjustPOForBill(b.po_id, -parseFloat(b.po_amount||0), -parseFloat(b.paid_amount||0));
+  toast('Invoice moved to Trash');
+  return true;
+}
+
+// Approved change orders roll up into the job's contract value.
+async function addToApprovedCOs(projectId, delta) {
+  const proj = state.projects.find(p => p.id === projectId);
+  if (!proj || !delta) return true;
+  const total = parseFloat(proj.approved_cos||0) + delta;
+  if (!(await saved(db.from('projects').update({ approved_cos: total }).eq('id', projectId), 'The new contract total'))) return false;
+  proj.approved_cos = total;
+  if (state.activeProject?.id === projectId) state.activeProject.approved_cos = total;
+  return true;
 }
 
 function openModal(id) { $(id).classList.add('open'); }
@@ -1548,7 +1648,7 @@ async function render() {
     else if (state.activeModule === 'invoices') await renderInvoices();
     else if (state.activeModule === 'payapps') await renderPayApps();
     else if (state.activeModule === 'phases') await renderPhaseBreakdown();
-    else if (state.activeModule === 'bva') await renderBVA();
+    else if (state.activeModule === 'bva') await renderForecast();
     else if (state.activeModule === 'pos') await renderPOs();
     else if (state.activeModule === 'subs') await renderSubs();
     else if (state.activeModule === 'liens') await renderLiens();
@@ -1559,27 +1659,28 @@ async function render() {
 function updateBreadcrumb() {
   let html = '';
   if (state.view === 'my-jobs') html = '<span class="cur">My Jobs</span>';
-  else if (state.view === 'users') html = '<span>Setup</span><span class="sep">/</span><span class="cur">Users</span>';
+  else if (state.view === 'users') html = '<span class="cur">Users</span>';
   else if (state.view === 'dashboard') html = '<span class="cur">Company Dashboard</span>';
-  else if (state.view === 'portfolio') html = '<span class="cur">Portfolio — All Companies</span>';
-  else if (state.view === 'collections') html = '<span class="cur">Collections</span>';
-  else if (state.view === 'waivers') html = '<span class="cur">Waivers Outstanding</span>';
-  else if (state.view === 'wip') html = '<span>Dashboard</span><span class="sep">/</span><span class="cur">WIP Schedule</span>';
-  else if (state.view === 'ar-aging') html = '<span>Dashboard</span><span class="sep">/</span><span class="cur">AR Aging</span>';
-  else if (state.view === 'customer-ar') html = '<span>Dashboard</span><span class="sep">/</span><span class="cur">Customer AR</span>';
-  else if (state.view === 'ap-aging') html = '<span>Dashboard</span><span class="sep">/</span><span class="cur">AP Aging</span>';
-  else if (state.view === 'master-pos') html = '<span>Logs</span><span class="sep">/</span><span class="cur">PO Log</span>';
-  else if (state.view === 'master-ap') html = '<span>Logs</span><span class="sep">/</span><span class="cur">AP Master — Vendor Invoices</span>';
-  else if (state.view === 'master-inbox') html = '<span>Logs</span><span class="sep">/</span><span class="cur">Invoice Inbox</span>';
-  else if (state.view === 'master-ar') html = '<span>Logs</span><span class="sep">/</span><span class="cur">AR Master — Pay Apps</span>';
-  else if (state.view === 'master-cos') html = '<span>Logs</span><span class="sep">/</span><span class="cur">Change Order Log</span>';
-  else if (state.view === 'master-subs') html = '<span>Logs</span><span class="sep">/</span><span class="cur">Subcontractors</span>';
-  else if (state.view === 'employees') html = '<span>Setup</span><span class="sep">/</span><span class="cur">Employees</span>';
-  else if (state.view === 'vendors') html = '<span>Setup</span><span class="sep">/</span><span class="cur">Vendors</span>';
-  else if (state.view === 'trash') html = '<span>Setup</span><span class="sep">/</span><span class="cur">Trash</span>';
+  else if (state.view === 'portfolio') html = '<span class="cur">All Companies</span>';
+  else if (state.view === 'collections') html = '<span class="cur">Overdue / Collections</span>';
+  else if (state.view === 'waivers') html = '<span class="cur">Lien Waivers</span>';
+  else if (state.view === 'wip') html = '<span class="cur">WIP Schedule</span>';
+  else if (state.view === 'ar-aging') html = '<span class="cur">Who Owes Us</span>';
+  else if (state.view === 'customer-ar') html = '<span class="cur">Customer Statements</span>';
+  else if (state.view === 'ap-aging') html = '<span class="cur">Bills to Pay</span>';
+  else if (state.view === 'master-pos') html = '<span class="cur">Purchase Orders</span>';
+  else if (state.view === 'master-ap') html = '<span class="cur">Vendor Bills</span>';
+  else if (state.view === 'master-inbox') html = '<span class="cur">Invoice Inbox</span>';
+  else if (state.view === 'master-ar') html = '<span class="cur">Client Billing</span>';
+  else if (state.view === 'master-cos') html = '<span class="cur">Change Orders</span>';
+  else if (state.view === 'master-subs') html = '<span class="cur">Subcontractors</span>';
+  else if (state.view === 'employees') html = '<span class="cur">Employees</span>';
+  else if (state.view === 'vendors') html = '<span class="cur">Vendors</span>';
+  else if (state.view === 'checks') html = '<span class="cur">Checks</span>';
+  else if (state.view === 'trash') html = '<span class="cur">Trash</span>';
   else if (state.view === 'project' && state.activeProject) {
     const p = state.activeProject;
-    const modNames = {setup:'Job Setup',purchases:'Purchases & AP',labor:'Time & Labor',cos:'Change Orders',invoices:'Invoices & AR',payapps:'Pay Applications',phases:'Phase Breakdown',bva:'Budget vs Actual',pos:'Purchase Orders',subs:'Subcontractors',liens:'Lien Waivers',profit:'Profit & Cost Report'};
+    const modNames = {setup:'Job Setup',purchases:'Vendor Bills',labor:'Time & Labor',cos:'Change Orders',invoices:'Other Invoices',payapps:'Pay Applications',phases:'Phases & Hours',bva:'Budget & Forecast',pos:'Purchase Orders',subs:'Subcontractors',liens:'Lien Waivers',profit:'Profit Report'};
     html = `<span onclick="navigate('${isAdmin()?'dashboard':'my-jobs'}')" style="cursor:pointer">${isAdmin()?'Dashboard':'My Jobs'}</span><span class="sep">/</span><span onclick="navigate('project','${p.id}','setup')" style="cursor:pointer">${p.job_number} — ${p.job_name}</span>`;
     if (state.activeModule) html += `<span class="sep">/</span><span class="cur">${modNames[state.activeModule]||''}</span>`;
   }
@@ -1599,41 +1700,43 @@ function renderSidebarProjects() {
       <div class="sj-num">${p.job_number}</div>
     </div>
     ${isActive ? `
+    <button class="sb-mod ${state.activeModule==='bva'?'active':''}" data-module="bva" onclick="navigate('project','${p.id}','bva')">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Budget &amp; Forecast
+    </button>
     <button class="sb-mod ${state.activeModule==='setup'?'active':''}" data-module="setup" onclick="navigate('project','${p.id}','setup')">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Job Setup
     </button>
+    <div class="sb-grp">Costs</div>
+    <button class="sb-mod ${state.activeModule==='pos'?'active':''}" data-module="pos" onclick="navigate('project','${p.id}','pos')">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Purchase Orders
+    </button>
     <button class="sb-mod ${state.activeModule==='purchases'?'active':''}" data-module="purchases" onclick="navigate('project','${p.id}','purchases')">
-      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Purchases & AP
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Vendor Bills
     </button>
     <button class="sb-mod ${state.activeModule==='labor'?'active':''}" data-module="labor" onclick="navigate('project','${p.id}','labor')">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Time & Labor
+    </button>
+    <button class="sb-mod ${state.activeModule==='subs'?'active':''}" data-module="subs" onclick="navigate('project','${p.id}','subs')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Subcontractors
+    </button>
+    <button class="sb-mod ${state.activeModule==='phases'?'active':''}" data-module="phases" onclick="navigate('project','${p.id}','phases')">
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Phases &amp; Hours
+    </button>
+    <div class="sb-grp">Billing</div>
+    <button class="sb-mod ${state.activeModule==='payapps'?'active':''}" data-module="payapps" onclick="navigate('project','${p.id}','payapps')">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>Pay Applications
     </button>
     <button class="sb-mod ${state.activeModule==='cos'?'active':''}" data-module="cos" onclick="navigate('project','${p.id}','cos')">
       <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Change Orders
     </button>
     <button class="sb-mod ${state.activeModule==='invoices'?'active':''}" data-module="invoices" onclick="navigate('project','${p.id}','invoices')">
-      <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Invoices & AR
-    </button>
-    <button class="sb-mod ${state.activeModule==='payapps'?'active':''}" data-module="payapps" onclick="navigate('project','${p.id}','payapps')">
-      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>Pay Applications
-    </button>
-    <button class="sb-mod ${state.activeModule==='phases'?'active':''}" data-module="phases" onclick="navigate('project','${p.id}','phases')">
-      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Phase Breakdown
-    </button>
-    <button class="sb-mod ${state.activeModule==='bva'?'active':''}" data-module="bva" onclick="navigate('project','${p.id}','bva')">
-      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Budget vs Actual
-    </button>
-    <button class="sb-mod ${state.activeModule==='profit'?'active':''}" data-module="profit" onclick="navigate('project','${p.id}','profit')">
-      <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Profit & Cost Report
-    </button>
-    <button class="sb-mod ${state.activeModule==='pos'?'active':''}" data-module="pos" onclick="navigate('project','${p.id}','pos')">
-      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Purchase Orders
-    </button>
-    <button class="sb-mod ${state.activeModule==='subs'?'active':''}" data-module="subs" onclick="navigate('project','${p.id}','subs')">
-      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Subcontractors
+      <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Other Invoices
     </button>
     <button class="sb-mod ${state.activeModule==='liens'?'active':''}" data-module="liens" onclick="navigate('project','${p.id}','liens')">
       <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>Lien Waivers
+    </button>
+    <button class="sb-mod ${state.activeModule==='profit'?'active':''}" data-module="profit" onclick="navigate('project','${p.id}','profit')">
+      <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Profit Report
     </button>` : ''}`;
   };
   // Split into the working set and a collapsed "Completed" group pinned to the bottom,
@@ -1644,8 +1747,8 @@ function renderSidebarProjects() {
   const showCompleted = state.showCompletedJobs || completed.some(p => p.id === state.activeProject?.id);
   let _sbHTML = working.map(jobHTML).join('');
   if (completed.length) {
-    _sbHTML += `<div class="sb-completed-hd" onclick="toggleCompletedJobs()" style="display:flex;align-items:center;gap:6px;padding:9px 14px;margin-top:6px;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gray600);border-top:1px solid var(--border)">
-      <span style="font-size:9px">${showCompleted ? '▼' : '▶'}</span> Completed (${completed.length})
+    _sbHTML += `<div class="sb-completed-hd" onclick="toggleCompletedJobs()" style="display:flex;align-items:center;gap:6px;padding:9px 14px;margin-top:6px;cursor:pointer;font-size:12px;font-weight:600;color:rgba(255,255,255,.75);border-top:1px solid rgba(255,255,255,.15)">
+      <span style="font-size:11px">${showCompleted ? '▼' : '▶'}</span> Completed (${completed.length})
     </div>`;
     if (showCompleted) _sbHTML += completed.map(jobHTML).join('');
   }
@@ -1665,7 +1768,7 @@ function toggleCompletedJobs() {
 
 function openProject(id) {
   state.activeProject = state.projects.find(p => p.id === id);
-  navigate('project', id, 'setup');
+  navigate('project', id, 'bva');   // land on where the job stands, not on the setup form
 }
 
 // Flip a job to Complete: it slides into the sidebar's Completed group and drops out
@@ -1803,15 +1906,15 @@ async function renderPortfolio() {
       .portfolio-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px;cursor:pointer;transition:transform .1s,box-shadow .1s}
       .portfolio-card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
       .pc-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--gray100)}
-      .pc-jobs{font-size:11px;color:var(--gray600);font-weight:600}
+      .pc-jobs{font-size:12px;color:var(--gray600);font-weight:600}
       .pc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-      .pc-stat-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--gray500);margin-bottom:2px}
+      .pc-stat-lbl{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--gray500);margin-bottom:2px}
       .pc-stat-val{font-size:17px;font-weight:700;color:var(--gray900)}
       .portfolio-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
       .pt-card{background:linear-gradient(135deg,#1B2A5E 0%,#2c4080 100%);color:#fff;border-radius:8px;padding:14px 18px}
-      .pt-lbl{font-size:11px;text-transform:uppercase;letter-spacing:1px;opacity:.8;margin-bottom:4px}
+      .pt-lbl{font-size:12px;text-transform:uppercase;letter-spacing:1px;opacity:.8;margin-bottom:4px}
       .pt-val{font-size:22px;font-weight:700}
-      .pf-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;color:#fff;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+      .pf-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff;font-weight:600;letter-spacing:.3px;white-space:nowrap}
     </style>
     <div class="portfolio-totals">
       <div class="pt-card"><div class="pt-lbl">Total AR Outstanding</div><div class="pt-val">${fmtD(grandAR)}</div></div>
@@ -1861,8 +1964,16 @@ async function portfolioOpenProject(companyId, projectId) {
   openProject(projectId);
 }
 
+// One line per job on the dashboard: where it's headed, not just what was estimated.
+function jobLine(p, v) {
+  if (!v) return 'Complete';
+  if (v.t.budget <= 0) return 'No budget entered yet';
+  const diff = v.t.budget - v.t.final;
+  return `${v.t.profit>=0?'On track to make':'On track to lose'} <strong style="color:${v.t.profit>=0&&diff>-1?'var(--green)':'var(--danger)'}">${fmt(Math.abs(v.t.profit))}</strong>${Math.abs(diff)<1?'':`, ${fmt(Math.abs(diff))} ${diff>0?'better':'worse'} than planned`}`;
+}
+
 async function renderDashboard() {
-  const [{ data: projects }, { data: purchases }, { data: invoices }, { data: labor }, { data: subs }, { data: phases }, { data: budgets }, { data: lineItems }, { data: payApps }] = await Promise.all([
+  const [{ data: projects }, { data: purchases }, { data: invoices }, { data: labor }, { data: subs }, { data: phases }, { data: budgets }, { data: lineItems }, { data: payApps }, { data: allPOs, error: posErr }, { data: allCOs, error: cosErr }, { data: allSOV, error: sovErr }] = await Promise.all([
     withCompany(db.from('projects').select('*').is('deleted_at',null)).order('created_at'),
     withCompany(db.from('purchases').select('*').is('deleted_at',null)),
     withCompany(db.from('invoices').select('*').is('deleted_at',null)),
@@ -1872,6 +1983,9 @@ async function renderDashboard() {
     withCompany(db.from('project_budgets').select('*')),
     withCompany(db.from('cost_line_items').select('*')),
     withCompany(db.from('pay_applications').select('*').in('status',['Submitted','Approved','Paid'])),
+    withCompany(db.from('purchase_orders').select('*').is('deleted_at',null).order('po_number')),
+    withCompany(db.from('change_orders').select('*')),
+    db.from('sov_line_items').select('project_id, item_number'),
   ]);
   state.projects = projects || [];
   renderSidebarProjects();
@@ -1902,7 +2016,11 @@ async function renderDashboard() {
   // Do NOT add phases - they would double count labor
   const totalEstCost = (budgets||[]).reduce((s,b)=>s+parseFloat(b.budgeted_amount||0),0)
     + (lineItems||[]).reduce((s,li)=>s+parseFloat(li.budgeted_amount||0),0);
-  const estProfit = totalContract - totalEstCost;
+  // A job with no budget has no estimate yet. Counting it would book its whole contract as profit.
+  const hasBudget = p => [...(budgets||[]), ...(lineItems||[])].some(b => b.project_id === p.id && parseFloat(b.budgeted_amount||0) > 0);
+  const estJobs = state.projects.filter(hasBudget), noBudget = state.projects.length - estJobs.length;
+  const estContract = estJobs.reduce((s,p) => s + parseFloat(p.base_contract||0) + parseFloat(p.approved_cos||0), 0);
+  const estProfit = estContract - totalEstCost;
 
   // Actual profit uses PERCENTAGE-OF-COMPLETION, the same method as the WIP
   // schedule (renderWIP): each job earns revenue in proportion to how much of
@@ -1976,12 +2094,26 @@ async function renderDashboard() {
   const overdue = await computeOverdueInvoices();
   const overdueTotal = overdue.reduce((s,o) => s + o.due, 0);
 
+  // Forecast and to-dos for every open job, from the same code the job page uses.
+  const only = (list, id) => (list||[]).filter(x => x.project_id === id);
+  const jobView = {}, todo = [];
+  state.projects.filter(p => p.status !== 'Complete').forEach(p => {
+    const pos = only(allPOs, p.id);
+    const v = jobView[p.id] = computeForecast({ project: p, budgets: only(budgets,p.id), lineItems: only(lineItems,p.id), pos, purchases: only(purchases,p.id), labor: only(labor,p.id) });
+    jobTodos({ project: p, pos, rows: v.rows, cos: only(allCOs,p.id), sov: only(allSOV,p.id) }).forEach(t => todo.push([...t, p.job_name]));
+  });
+  const todoShown = state.todoAll ? todo : todo.slice(0, 6);
+  const todoCard = posErr || cosErr || sovErr
+    ? '<div class="card"><div class="fc-title">To do</div><div class="fc-help">Couldn\'t load the to-do list. Refresh to try again.</div></div>'
+    : `<div class="card"><div class="fc-title">To do${todo.length ? ` (${todo.length})` : ''}</div>${todo.length ? todoShown.map(todoRow).join('') : '<div class="fc-help">Nothing needs you right now.</div>'}
+      ${todo.length > 6 ? `<button class="fc-link" style="margin-top:8px" onclick="state.todoAll=!state.todoAll;renderDashboard()">${state.todoAll ? 'Show fewer' : `Show all ${todo.length}`}</button>` : ''}</div>`;
+
   $('content').innerHTML = `
   <div class="kgrid">
     <div class="kcard db"><div class="klbl">Active Jobs</div><div class="kval">${activeJobs}</div><div class="ksub m">${fmt(totalContract)} total contract</div></div>
     <div class="kcard red"><div class="klbl">Total Billed</div><div class="kval">${fmt(totalBilled)}</div><div class="ksub m">to clients</div></div>
     <div class="kcard amb"><div class="klbl">AR Outstanding</div><div class="kval">${fmt(totalBilled-totalPaid)}</div><div class="ksub a">${fmt(totalPaid)} collected</div></div>
-    <div class="kcard grn"><div class="klbl">Estimated Profit</div><div class="kval" style="color:${estProfit>=0?'var(--green)':'var(--danger)'}">${fmt(estProfit)}</div><div class="ksub ${estProfit>=0?'g':'r'}">${totalContract>0?(estProfit/totalContract*100).toFixed(1)+'% est. margin':''}</div></div>
+    <div class="kcard grn"><div class="klbl">Estimated Profit</div><div class="kval" style="color:${estProfit>=0?'var(--green)':'var(--danger)'}">${fmt(estProfit)}</div><div class="ksub ${estProfit>=0?'g':'r'}">${estContract>0?(estProfit/estContract*100).toFixed(1)+'% est. margin':''}${noBudget?` · leaves out ${noBudget} job${noBudget===1?'':'s'} with no budget`:''}</div></div>
   </div>
   ${overdue.length === 0 ? '' : `
   <div class="card" style="margin-bottom:14px;border-left:4px solid ${overdue.some(o=>o.stage==='urgent')?'var(--danger)':'var(--amber,#d68a1a)'}">
@@ -2007,6 +2139,7 @@ async function renderDashboard() {
       ${overdue.length > 3 ? `<div style="padding:8px 12px;font-size:12px;color:var(--gray600)">+ ${overdue.length-3} more — <a href="#" onclick="navigate('collections');return false" style="color:var(--navy)">view all in Collections</a></div>` : ''}
     </div>
   </div>`}
+  ${todoCard}
   <div class="g2">
     <div class="card">
       <div class="card-hd"><div class="card-title"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:var(--navy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</div>
@@ -2030,12 +2163,12 @@ async function renderDashboard() {
             <div class="dot ${dotC}"></div>
             <div class="ri-info">
               <div class="ri-name">${p.job_number} — ${p.job_name}</div>
-              <div class="ri-sub">${p.client||'No client'} · Est. profit: <strong style="color:${pProfit>=0?'var(--green)':'var(--danger)'}">${fmt(pProfit)}</strong></div>
+              <div class="ri-sub">${p.client||'No client'} · ${jobLine(p, jobView[p.id])}</div>
             </div>
             <div class="ri-right">
               <div class="ri-val">${fmt(contract)}</div>
               <div class="pbar-wrap"><div class="pbar ${barC}" style="width:${Math.min(100,Math.round(pct*100))}%"></div></div>
-              <div style="font-size:10px;color:var(--gray600);margin-top:2px">${Math.round(pct*100)}% billed</div>
+              <div style="font-size:12px;color:var(--gray600);margin-top:2px">${Math.round(pct*100)}% billed</div>
             </div>
           </div>`;
         }).join('')}
@@ -2066,23 +2199,23 @@ async function renderDashboard() {
     <div class="card-hd"><div class="card-title">Company Profit Summary</div></div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
       <div style="text-align:center;padding:12px;border:1px solid var(--border);border-radius:8px">
-        <div style="font-size:10px;color:var(--gray600);margin-bottom:4px">TOTAL CONTRACT</div>
+        <div style="font-size:12px;color:var(--gray600);margin-bottom:4px">TOTAL CONTRACT</div>
         <div style="font-size:18px;font-weight:600">${fmt(totalContract)}</div>
       </div>
       <div style="text-align:center;padding:12px;border:1px solid var(--border);border-radius:8px">
-        <div style="font-size:10px;color:var(--gray600);margin-bottom:4px">ESTIMATED COST</div>
+        <div style="font-size:12px;color:var(--gray600);margin-bottom:4px">ESTIMATED COST</div>
         <div style="font-size:18px;font-weight:600">${fmt(totalEstCost)}</div>
       </div>
       <div style="text-align:center;padding:12px;border:1px solid var(--border);border-radius:8px;border-top:3px solid var(--green)">
-        <div style="font-size:10px;color:var(--gray600);margin-bottom:4px">ESTIMATED PROFIT</div>
+        <div style="font-size:12px;color:var(--gray600);margin-bottom:4px">ESTIMATED PROFIT</div>
         <div style="font-size:18px;font-weight:600;color:${estProfit>=0?'var(--green)':'var(--danger)'}">${fmt(estProfit)}</div>
-        <div style="font-size:10px;color:var(--gray600)">${totalContract>0?(estProfit/totalContract*100).toFixed(1)+'% margin':''}</div>
+        <div style="font-size:12px;color:var(--gray600)">${estContract>0?(estProfit/estContract*100).toFixed(1)+'% margin':''}</div>
       </div>
       <div style="text-align:center;padding:12px;border:1px solid var(--border);border-radius:8px;border-top:3px solid ${aheadOfEst?'var(--green)':'var(--red)'}">
-        <div style="font-size:10px;color:var(--gray600);margin-bottom:4px">ACTUAL PROFIT (to date)</div>
+        <div style="font-size:12px;color:var(--gray600);margin-bottom:4px">ACTUAL PROFIT (to date)</div>
         <div style="font-size:18px;font-weight:600;color:${actProfit>=0?'var(--green)':'var(--danger)'}">${fmt(actProfit)}</div>
-        <div style="font-size:10px;color:${aheadOfEst?'var(--green)':'var(--danger)'}">${onTrack?'On track':(profitVariance>=0?'Ahead':'Behind')+' by '+fmt(Math.abs(profitVariance))}</div>
-        <div style="font-size:9px;color:var(--gray600);margin-top:2px">on ${fmt(earnedRevenue)} earned</div>
+        <div style="font-size:12px;color:${aheadOfEst?'var(--green)':'var(--danger)'}">${onTrack?'On track':(profitVariance>=0?'Ahead':'Behind')+' by '+fmt(Math.abs(profitVariance))}</div>
+        <div style="font-size:11px;color:var(--gray600);margin-top:2px">on ${fmt(earnedRevenue)} earned</div>
       </div>
     </div>
   </div>`;
@@ -2113,17 +2246,17 @@ async function renderJobSetup() {
         <button class="btn btn-sm" onclick="editProject('${p.id}')">Edit</button>
       </div>
       <table><tbody>
-        <tr><td style="color:var(--gray600);font-size:11px;width:140px">Job Number</td><td class="font-600">${p.job_number}</td></tr>
-        <tr><td style="color:var(--gray600);font-size:11px">Job Name</td><td class="font-600">${p.job_name}</td></tr>
-        <tr><td style="color:var(--gray600);font-size:11px">Client</td><td>${p.client||'—'}</td></tr>
-        <tr><td style="color:var(--gray600);font-size:11px">Status</td><td><span class="badge b-${p.status?.toLowerCase().replace(' ','')}">${p.status}</span></td></tr>
-        <tr><td style="color:var(--gray600);font-size:11px">Date Started</td><td>${p.date_started||'—'}</td></tr>
-        <tr><td style="color:var(--gray600);font-size:11px">Base Contract</td><td class="font-600">${fmt(p.base_contract)}</td></tr>
-        <tr><td style="color:var(--gray600);font-size:11px">Approved COs</td><td>${fmt(p.approved_cos)}</td></tr>
-        <tr><td style="color:var(--gray600);font-size:11px">Adjusted Value</td><td class="font-600">${fmt(parseFloat(p.base_contract||0)+parseFloat(p.approved_cos||0))}</td></tr>
-        <tr><td style="color:var(--gray600);font-size:11px">Payment Terms</td><td>Net ${p.payment_terms||30}</td></tr>
-        <tr><td style="color:var(--gray600);font-size:11px">Retainage %</td><td>${parseFloat(p.retainage_pct ?? 5).toFixed(1)}%</td></tr>
-        <tr><td style="color:var(--gray600);font-size:11px">Burden Rate</td>
+        <tr><td style="color:var(--gray600);font-size:12px;width:140px">Job Number</td><td class="font-600">${p.job_number}</td></tr>
+        <tr><td style="color:var(--gray600);font-size:12px">Job Name</td><td class="font-600">${p.job_name}</td></tr>
+        <tr><td style="color:var(--gray600);font-size:12px">Client</td><td>${p.client||'—'}</td></tr>
+        <tr><td style="color:var(--gray600);font-size:12px">Status</td><td><span class="badge b-${p.status?.toLowerCase().replace(' ','')}">${p.status}</span></td></tr>
+        <tr><td style="color:var(--gray600);font-size:12px">Date Started</td><td>${p.date_started||'—'}</td></tr>
+        <tr><td style="color:var(--gray600);font-size:12px">Base Contract</td><td class="font-600">${fmt(p.base_contract)}</td></tr>
+        <tr><td style="color:var(--gray600);font-size:12px">Approved COs</td><td>${fmt(p.approved_cos)}</td></tr>
+        <tr><td style="color:var(--gray600);font-size:12px">Adjusted Value</td><td class="font-600">${fmt(parseFloat(p.base_contract||0)+parseFloat(p.approved_cos||0))}</td></tr>
+        <tr><td style="color:var(--gray600);font-size:12px">Payment Terms</td><td>Net ${p.payment_terms||30}</td></tr>
+        <tr><td style="color:var(--gray600);font-size:12px">Retainage %</td><td>${parseFloat(p.retainage_pct ?? 5).toFixed(1)}%</td></tr>
+        <tr><td style="color:var(--gray600);font-size:12px">Burden Rate</td>
           <td><span style="display:inline-flex;align-items:center;gap:8px">
             <strong>$${parseFloat(p.burden_rate||160).toFixed(0)}/hr</strong>
             <button class="btn btn-sm" onclick="editBurdenRate('${p.id}',${p.burden_rate||160})">Edit</button>
@@ -2158,7 +2291,7 @@ async function renderJobSetup() {
         <button class="btn btn-sm" style="color:var(--danger);border-color:var(--danger)" onclick="removeContractPDF('${p.id}','${p.contract_pdf_url}')">Remove</button>
       ` : `
         <button class="btn btn-red" onclick="document.getElementById('contract-file-input').click()">📎 Upload Contract Package</button>
-        <span style="font-size:11px;color:var(--gray600)">No contract attached yet</span>
+        <span style="font-size:12px;color:var(--gray600)">No contract attached yet</span>
       `}
       <input type="file" id="contract-file-input" accept=".pdf,.PDF,.jpg,.jpeg,.JPG,.JPEG,.png,.PNG" style="display:none" onchange="uploadContractPDF(this,'${p.id}')">
     </div>
@@ -2173,7 +2306,7 @@ async function renderJobSetup() {
       <svg viewBox="0 0 24 24" width="16" height="16" style="flex-shrink:0;stroke:var(--navy);fill:none;stroke-width:2"><path d="M20 7h-3V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v3H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/></svg>
       <span style="font-size:12px;color:var(--gray700)">Job Material Budget</span>
       <strong style="font-size:14px;color:var(--navy)">${fmt(budMap['Materials']||0)}</strong>
-      <span style="font-size:11px;color:var(--gray500)">— set under "Cost Budget by Category" above; tracked job-wide, not per phase</span>
+      <span style="font-size:12px;color:var(--gray500)">— set under "Cost Budget by Category" above; tracked job-wide, not per phase</span>
     </div>
     ${state.phases.length === 0 ? '<div class="tbl-empty">No phases yet. Add your first phase or use Import Estimate above.</div>' :
     (() => {
@@ -2225,7 +2358,7 @@ async function renderJobSetup() {
   <div class="card">
     <div class="card-hd">
       <div class="card-title"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:var(--navy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Cost Allowances & Overheads</div>
-      <div style="font-size:11px;color:var(--gray600)">These feed into your total estimated cost and profit calculation</div>
+      <div style="font-size:12px;color:var(--gray600)">These feed into your total estimated cost and profit calculation</div>
     </div>
     <p class="section-sub">Enter budgeted amounts for overhead items. These are included in total cost and profit tracking.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px">
@@ -2233,11 +2366,11 @@ async function renderJobSetup() {
         const li = liMap[name] || {};
         const val = li.budgeted_amount || 0;
         return `<div style="border:1px solid var(--border);border-radius:8px;padding:12px">
-          <div style="font-size:11px;font-weight:600;color:var(--gray800);margin-bottom:6px">${name}</div>
+          <div style="font-size:12px;font-weight:600;color:var(--gray800);margin-bottom:6px">${name}</div>
           <input class="finp" type="number" placeholder="0" value="${val||''}"
             onchange="saveCostLineItem('${p.id}','${name}',this.value)"
             style="width:100%">
-          ${val > 0 ? '<div style="font-size:10px;color:var(--green);margin-top:4px">'+fmt(val)+' budgeted</div>' : ''}
+          ${val > 0 ? '<div style="font-size:12px;color:var(--green);margin-top:4px">'+fmt(val)+' budgeted</div>' : ''}
         </div>`;
       }).join('')}
     </div>
@@ -2308,7 +2441,7 @@ async function renderJobSetup() {
       ${(sovItems||[]).map((li,i)=>{
         const bg = i%2===0?'#fff':'var(--gray50)';
         return `<tr style="background:${bg}">
-          <td style="font-size:11px;color:var(--gray600)">${li.item_number||i+1}</td>
+          <td style="font-size:12px;color:var(--gray600)">${li.item_number||i+1}</td>
           <td class="font-600" style="font-size:12px">${li.description}</td>
           <td class="text-right font-600">${fmt(li.scheduled_value)}</td>
           <td style="text-align:right">
@@ -2433,8 +2566,11 @@ function openSOVImport(projectId) {
         });
         if (items.length === 0) { toast('No line items found in file', 'error'); return; }
         if (!confirm('Found ' + items.length + ' SOV line items totaling ' + fmt(items.reduce((s,i)=>s+i.scheduled_value,0)) + '.\n\nThis will REPLACE the existing SOV. Continue?')) return;
-        await db.from('sov_line_items').delete().eq('project_id', projectId);
-        await db.from('sov_line_items').insert(items);
+        // Add the new lines BEFORE removing the old ones, so a failure can't leave the job with no SOV.
+        const { data: oldLines, error: oldErr } = await db.from('sov_line_items').select('id').eq('project_id', projectId);
+        if (oldErr) { toast('Could not read the current SOV, so nothing was changed', 'error'); return; }
+        if (!(await saved(db.from('sov_line_items').insert(items), 'The SOV'))) return;
+        if ((oldLines||[]).length && !(await saved(db.from('sov_line_items').delete().in('id', oldLines.map(l => l.id)), 'Removing the old SOV lines'))) { render(); return; }
         toast('SOV imported — ' + items.length + ' line items');
         render();
       } catch(err) { toast('Error reading file: '+err.message, 'error'); }
@@ -2468,17 +2604,18 @@ async function deleteProject(projectId, jobNumber, jobName) {
 
 async function saveCostLineItem(projectId, itemName, amount) {
   const { data: existing } = await db.from('cost_line_items').select('id').eq('project_id', projectId).eq('item_name', itemName).single();
+  let q;
   if (existing) {
-    await db.from('cost_line_items').update({ budgeted_amount: parseFloat(amount)||0 }).eq('id', existing.id);
+    q = db.from('cost_line_items').update({ budgeted_amount: parseFloat(amount)||0 }).eq('id', existing.id);
   } else {
-    await db.from('cost_line_items').insert({ project_id: projectId, company_id: state.activeCompanyId || null, item_name: itemName, budgeted_amount: parseFloat(amount)||0 });
+    q = db.from('cost_line_items').insert({ project_id: projectId, company_id: state.activeCompanyId || null, item_name: itemName, budgeted_amount: parseFloat(amount)||0 });
   }
-  toast(itemName + ' saved');
+  if (await saved(q, itemName)) toast(itemName + ' saved');
 }
 
 async function saveBudget(projectId, category, amount) {
   const { error } = await db.from('project_budgets').upsert({ project_id: projectId, company_id: state.activeCompanyId || null, category, budgeted_amount: parseFloat(amount)||0 }, { onConflict: 'project_id,category' });
-  if (!error) toast('Budget saved');
+  if (error) toast('Budget was NOT saved: ' + error.message, 'error'); else toast('Budget saved');
 }
 
 function calcPhasebudget() {
@@ -2509,7 +2646,7 @@ function editPhase(phaseId, name, status, hours, budget) {
 
 async function deletePhase(phaseId, projectId) {
   if (!confirm('Delete this phase? Labor entries assigned to it will be unlinked. This cannot be undone.')) return;
-  await db.from('phases').delete().eq('id', phaseId);
+  if (!(await saved(db.from('phases').delete().eq('id', phaseId), 'The delete'))) return;
   toast('Phase deleted');
   render();
 }
@@ -2619,15 +2756,15 @@ async function renderPurchases() {
       const bg = i%2===0?'#fff':'var(--gray50)';
       return `<tr style="background:${bg}">
         <td class="font-600">${pu.vendor||'—'}</td>
-        <td class="mono" style="font-size:11px">${pu.invoice_number||'—'}</td>
-        <td class="mono" style="font-size:11px;color:var(--navy)">${pu.po_number||'—'}</td>
-        <td style="font-size:10px"><span style="background:var(--gray100);padding:2px 5px;border-radius:4px">${pu.cost_code||'—'}</span></td>
-        <td style="font-size:11px;color:var(--gray600)">${phase ? phase.phase_name : (pu.project_id ? '<span title="No phase associated — assign one" style="background:#FEF3C7;color:#92400E;padding:1px 6px;border-radius:8px;font-weight:600">⚑ no phase</span>' : '—')}</td>
-        <td style="font-size:11px">${pu.invoice_date||'—'}</td>
+        <td class="mono" style="font-size:12px">${pu.invoice_number||'—'}</td>
+        <td class="mono" style="font-size:12px;color:var(--navy)">${pu.po_number||'—'}</td>
+        <td style="font-size:12px"><span style="background:var(--gray100);padding:2px 5px;border-radius:4px">${pu.cost_code||'—'}</span></td>
+        <td style="font-size:12px;color:var(--gray600)">${phase ? phase.phase_name : (pu.project_id ? '<span title="No phase associated — assign one" style="background:#FEF3C7;color:#92400E;padding:1px 6px;border-radius:8px;font-weight:600">⚑ no phase</span>' : '—')}</td>
+        <td style="font-size:12px">${pu.invoice_date||'—'}</td>
         <td class="text-right font-600">${fmt(pu.po_amount)}</td>
         <td class="text-right" style="color:var(--green)">${parseFloat(pu.paid_amount||0)>0?fmt(pu.paid_amount):'—'}</td>
         <td class="text-right font-600" style="color:${balance>0?'var(--amber)':'var(--green)'}">${balance>0?fmt(balance):'—'}</td>
-        <td style="font-size:11px">${daysStr}</td>
+        <td style="font-size:12px">${daysStr}</td>
         <td>${statusBadge(pu.status)}</td>
         <td>
           <div style="display:flex;gap:4px">
@@ -3655,23 +3792,22 @@ async function savePurchase() {
       // No new file — preserve the existing pdf_url, don't overwrite with null
       delete puData.pdf_url;
     }
+    const { data: before } = await db.from('purchases').select('po_id, po_amount, paid_amount').eq('id', editId).single();
     ({error} = await db.from('purchases').update(puData).eq('id', editId));
+    // Keep the PO in step: a changed amount moves the difference, a changed PO moves the whole bill.
+    if (!error && before) {
+      const was = { billed: parseFloat(before.po_amount||0), paid: parseFloat(before.paid_amount||0) };
+      if (before.po_id === poId) await adjustPOForBill(poId, amount - was.billed, paid - was.paid);
+      else {
+        await adjustPOForBill(before.po_id, -was.billed, -was.paid);
+        await adjustPOForBill(poId, amount, paid);
+      }
+    }
   } else {
     ({error} = await db.from('purchases').insert(puData));
     // Update PO invoiced amount if linked
     if (!error && poId && amount > 0) {
-      const po = (state.projectPOs||[]).find(p=>p.id===poId);
-      if (po) {
-        const newInvoiced = parseFloat(po.invoiced_amount||0) + amount;
-        const newPaid = parseFloat(po.paid_amount||0) + paid;
-        const newStatus = newPaid >= parseFloat(po.committed_amount||0) ? 'Closed' : newInvoiced > 0 ? 'Invoiced' : po.status;
-        await db.from('purchase_orders').update({
-          invoiced_amount: newInvoiced,
-          paid_amount: newPaid,
-          invoice_number: $('pu-inv').value || po.invoice_number,
-          status: newStatus,
-        }).eq('id', poId);
-      }
+      await adjustPOForBill(poId, amount, paid, $('pu-inv').value ? { invoice_number: $('pu-inv').value } : {});
     }
   }
 
@@ -3849,8 +3985,7 @@ async function editPurchase(purchaseId, projectId) {
 
 async function deletePurchase(purchaseId, projectId) {
   if (!confirm('Move this invoice entry to Trash? You can restore it later from Trash.')) return;
-  await db.from('purchases').update({ deleted_at: new Date().toISOString() }).eq('id', purchaseId);
-  toast('Invoice moved to Trash');
+  if (!(await trashBill(purchaseId))) return;
   navigate('project', projectId, 'purchases');
 }
 
@@ -3860,18 +3995,9 @@ async function markPurchasePaid(purchaseId, projectId, balance) {
   const { data: pu } = await db.from('purchases').select('*').eq('id', purchaseId).single();
   if (!pu) return;
   const newPaid = parseFloat(pu.paid_amount||0) + balance;
-  await db.from('purchases').update({ paid_amount: newPaid, status: 'Paid' }).eq('id', purchaseId);
-  // Update linked PO
-  if (pu.po_id) {
-    const { data: po } = await db.from('purchase_orders').select('*').eq('id', pu.po_id).single();
-    if (po) {
-      const newPOPaid = parseFloat(po.paid_amount||0) + balance;
-      await db.from('purchase_orders').update({
-        paid_amount: newPOPaid,
-        status: newPOPaid >= parseFloat(po.committed_amount||0) ? 'Closed' : 'Invoiced',
-      }).eq('id', pu.po_id);
-    }
-  }
+  const notes = [pu.notes, `[Paid ${parseFloat(balance||0).toFixed(2)} on ${payDate}]`].filter(Boolean).join(' ');
+  if (!(await saved(db.from('purchases').update({ paid_amount: newPaid, status: 'Paid', notes }).eq('id', purchaseId), 'The payment'))) return;
+  await adjustPOForBill(pu.po_id, 0, balance);
   toast('Payment recorded');
   navigate('project', projectId, 'purchases');
 }
@@ -3919,10 +4045,10 @@ async function renderLabor() {
   </div>
   <div class="card">
     <div class="card-hd"><div class="card-title"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:var(--navy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Time & Labor Log</div>
-      <button class="btn btn-sm btn-red" onclick="openNewLabor('${p.id}')">+ Log Hours</button>
+      <span style="display:flex;gap:8px"><button class="btn btn-sm" onclick="openNewLabor('${p.id}')">+ One person</button><button class="btn btn-sm btn-red" onclick="renderCrewWeek()">+ Enter crew's week</button></span>
     </div>
     <div class="tbl-wrap">
-    ${state.laborEntries.length === 0 ? '<div class="tbl-empty">No hours logged yet. Click "Log Hours" to add.</div>' :
+    ${state.laborEntries.length === 0 ? '<div class="tbl-empty">No hours logged yet. Click "Enter crew week" to add the whole crew at once.</div>' :
     `<table><thead><tr><th>Employee</th><th>Phase</th><th>Week Ending</th><th class="text-right">ST Hrs</th><th class="text-right">OT 1.5x</th><th class="text-right">OT 2x</th><th class="text-right">Total Hrs</th><th class="text-right">Rate</th><th class="text-right">Total Cost</th><th style="width:90px"></th></tr></thead><tbody>
     ${state.laborEntries.map(l => {
       const phase = state.phases.find(ph=>ph.id===l.phase_id);
@@ -3957,7 +4083,81 @@ async function renderLabor() {
     </table>`}
     </div>
   </div>`;
-  $('topbar-actions').innerHTML = `<button class="btn btn-sm btn-red" onclick="openNewLabor('${p.id}')">+ Log Hours</button>`;
+  $('topbar-actions').innerHTML = `<span style="display:flex;gap:8px"><button class="btn btn-sm" onclick="openNewLabor('${p.id}')">+ One person</button><button class="btn btn-sm btn-red" onclick="renderCrewWeek()">+ Enter crew's week</button></span>`;
+}
+
+// Whole crew, one week, one page. Type hours, press Tab, save once.
+function weekEnding(last, d = new Date()) {   // most recent week end: same weekday as the last entry, else Sunday
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() - (last ? new Date(last+'T00:00:00').getDay() : 0) + 7) % 7);
+  return x.toLocaleDateString('en-CA');
+}
+
+function renderCrewWeek(week) {
+  const p = state.activeProject;
+  const last = (state.laborEntries||[]).map(l => l.week_ending).filter(Boolean).sort().pop();
+  week = week || weekEnding(last);
+  const had = {};
+  (state.laborEntries||[]).filter(l => l.week_ending === week).forEach(l => { had[l.employee_id] = (had[l.employee_id]||0) + parseFloat(l.st_hours||0) + parseFloat(l.ot15_hours||0) + parseFloat(l.ot2_hours||0); });
+  const people = state.employees || [];
+  const box = (e, k, lbl) => `<td class="num"><input inputmode="decimal" data-emp="${e.id}" data-k="${k}" aria-label="${esc(e.name)} ${lbl}" oninput="crewWeekTotals()"></td>`;
+  $('content').innerHTML = `<div class="card wk">
+    <div class="fc-title">Crew's week on ${esc(p.job_name||'')}</div>
+    <div class="fc-help">Type each man's hours for this job. Leave a row blank if he wasn't here.</div>
+    <div class="wk-bar">
+      <div class="fgroup"><label class="flbl" for="wk-date">Week ending</label><input class="finp" style="width:180px;text-align:left" type="date" id="wk-date" value="${week}" onchange="if(this.value&&crewWeekCanLeave())renderCrewWeek(this.value);else this.value='${week}'"></div>
+      <div class="fgroup"><label class="flbl" for="wk-phase">Phase</label><select class="finp" id="wk-phase"><option value="">No phase</option>${(state.phases||[]).map(ph => `<option value="${ph.id}">${esc(ph.phase_name)}</option>`).join('')}</select></div>
+      ${last ? `<button class="btn" onclick="crewWeekCopy('${last}')">Copy hours from ${last}</button>` : ''}
+    </div>
+    ${people.length ? `<div class="tbl-wrap"><table><thead><tr><th>Name</th><th class="num">Regular</th><th class="num">Time and a half</th><th class="num">Double time</th><th class="num">Total</th></tr></thead><tbody>
+      ${people.map(e => `<tr><td><b>${esc(e.name)}</b>${had[e.id] ? `<div style="font-size:12px;color:var(--amber)">Already has ${had[e.id]} hours this week. New hours are added on top.</div>` : ''}</td>${box(e,'st_hours','regular hours')}${box(e,'ot15_hours','time and a half hours')}${box(e,'ot2_hours','double time hours')}<td class="num" id="wk-t-${e.id}">—</td></tr>`).join('')}
+    </tbody><tfoot><tr><td><b>Total</b></td><td></td><td></td><td></td><td class="num"><b id="wk-total">0</b></td></tr></tfoot></table></div>` : '<div class="tbl-empty">No active employees. Add them under Employees first.</div>'}
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-red" id="wk-save" onclick="saveCrewWeek()">Save week</button><button class="btn" onclick="if(crewWeekCanLeave())renderLabor()">Cancel</button></div>
+  </div>`;
+  $('topbar-actions').innerHTML = '';
+}
+
+function crewWeekRows() {
+  const rows = {}; let bad = null;
+  document.querySelectorAll('.wk input[data-emp]').forEach(i => {
+    const raw = i.value.trim();
+    const v = raw === '' ? 0 : Number(raw);
+    if (!(v >= 0 && v <= 168)) { bad = bad || i; return; }
+    (rows[i.dataset.emp] = rows[i.dataset.emp] || { st_hours:0, ot15_hours:0, ot2_hours:0 })[i.dataset.k] = v;
+  });
+  return { rows, bad };
+}
+const crewHours = h => h.st_hours + h.ot15_hours + h.ot2_hours;
+function crewWeekCanLeave() {
+  const any = [...document.querySelectorAll('.wk input[data-emp]')].some(i => i.value.trim());
+  return !any || confirm('The hours you typed haven\'t been saved. Leave them?');
+}
+function crewWeekTotals() {
+  const { rows } = crewWeekRows(); let total = 0;
+  Object.entries(rows).forEach(([id, h]) => { const t = crewHours(h); total += t; const c = $('wk-t-'+id); if (c) c.textContent = t ? t : '—'; });
+  $('wk-total').textContent = total;
+}
+function crewWeekCopy(week) {
+  if (!crewWeekCanLeave()) return;
+  document.querySelectorAll('.wk input[data-emp]').forEach(i => {
+    const sum = state.laborEntries.filter(l => l.week_ending === week && l.employee_id === i.dataset.emp).reduce((s,l) => s + parseFloat(l[i.dataset.k]||0), 0);
+    i.value = sum || '';
+  });
+  crewWeekTotals();
+}
+async function saveCrewWeek() {
+  const p = state.activeProject, week = $('wk-date').value, phase = $('wk-phase').value || null;
+  const { rows, bad } = crewWeekRows();
+  if (!week) { toast('Pick the week ending date', 'error'); return; }
+  if (bad) { toast('Hours need to be a number, like 40 or 7.5', 'error'); bad.focus(); return; }
+  const entries = Object.entries(rows).filter(([,h]) => crewHours(h) > 0).map(([id, h]) => {
+    const e = state.employees.find(x => String(x.id) === id);
+    return { project_id: p.id, company_id: state.activeCompanyId || null, phase_id: phase, employee_id: e.id, employee_name: e.name, role: e.role || '', week_ending: week, st_rate: parseFloat(e.st_rate)||0, ...h };
+  });
+  if (!entries.length) { toast('Type some hours first', 'error'); return; }
+  const btn = $('wk-save'); btn.disabled = true;      // one click, one save
+  if (!(await saved(db.from('labor_entries').insert(entries), "The crew's week"))) { btn.disabled = false; return; }
+  toast(`Saved ${entries.reduce((s,e) => s + crewHours(e), 0)} hours for ${entries.length} ${entries.length===1?'person':'people'}`);
+  renderLabor();
 }
 
 function openNewLabor(projectId) {
@@ -4177,7 +4377,7 @@ async function renderPayApps() {
             <button class="btn btn-sm" title="Billing packet with the CONDITIONAL FINAL waiver (releases retainage, paid-in-full)" onclick="generatePayAppPDF('${a.id}', true)">📄 Final PDF</button>
             ${a.status==='Draft'?`<button class="btn btn-sm" style="color:var(--amber);border-color:var(--amber)" onclick="updatePayAppStatus('${a.id}','Submitted','${p.id}')">📤 Submit</button>`:''}
             ${a.status==='Submitted'?`<button class="btn btn-sm" style="color:var(--green);border-color:var(--green)" onclick="markPayAppPaid('${a.id}','${p.id}',${a.net_payment_due})">💰 Mark Paid</button>`:''}
-            ${a.status==='Paid'?`<span style="color:var(--green);font-size:11px;font-weight:600">✅ Paid</span>`:''}
+            ${a.status==='Paid'?`<span style="color:var(--green);font-size:12px;font-weight:600">✅ Paid</span>`:''}
             <button class="btn btn-sm" style="color:var(--danger);border-color:var(--danger)" onclick="deletePayApp('${a.id}',${a.app_number},'${p.id}')">🗑</button>
           </div>
         </td>
@@ -4228,16 +4428,16 @@ async function openNewPayApp(projectId) {
       </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px;padding:10px;background:var(--gray50);border-radius:8px;font-size:12px">
-      <div><div style="color:var(--gray600);font-size:10px">ORIGINAL CONTRACT</div><div style="font-weight:600">${fmt(contract)}</div></div>
-      <div><div style="color:var(--gray600);font-size:10px">PREVIOUS BILLINGS</div><div style="font-weight:600">${fmt(prevBilled)}</div></div>
-      <div><div style="color:var(--gray600);font-size:10px">PREV RETAINAGE HELD</div><div style="font-weight:600">${fmt(prevRetainage)}</div></div>
-      <div><div style="color:var(--gray600);font-size:10px">BALANCE TO FINISH</div><div style="font-weight:600" id="pa-balance-display">${fmt(contract-prevBilled)}</div></div>
+      <div><div style="color:var(--gray600);font-size:12px">ORIGINAL CONTRACT</div><div style="font-weight:600">${fmt(contract)}</div></div>
+      <div><div style="color:var(--gray600);font-size:12px">PREVIOUS BILLINGS</div><div style="font-weight:600">${fmt(prevBilled)}</div></div>
+      <div><div style="color:var(--gray600);font-size:12px">PREV RETAINAGE HELD</div><div style="font-weight:600">${fmt(prevRetainage)}</div></div>
+      <div><div style="color:var(--gray600);font-size:12px">BALANCE TO FINISH</div><div style="font-weight:600" id="pa-balance-display">${fmt(contract-prevBilled)}</div></div>
     </div>
   </div>
 
   <div class="card">
     <div class="card-hd"><div class="card-title">G703 Continuation Sheet — Enter % Complete This Period</div>
-      <div style="font-size:11px;color:var(--gray600)">Enter the % completed THIS PERIOD only (not cumulative)</div>
+      <div style="font-size:12px;color:var(--gray600)">Enter the % completed THIS PERIOD only (not cumulative)</div>
     </div>
     <div class="tbl-wrap">
     <table id="pa-g703-table">
@@ -4261,21 +4461,21 @@ async function openNewPayApp(projectId) {
         const prevAmt = prev ? parseFloat(prev.total_completed||0) : 0;
         const bg = i%2===0?'#fff':'#f8f9fa';
         return `<tr style="background:${bg}" id="pa-row-${i}">
-          <td style="padding:5px 6px;font-size:11px;color:var(--gray600)">${li.item}</td>
-          <td style="padding:5px 6px;font-size:11px;font-weight:500">${li.desc}</td>
-          <td style="padding:5px 6px;text-align:right;font-size:11px">${fmt(li.val)}</td>
-          <td style="padding:5px 6px;text-align:right;font-size:11px;color:var(--gray600)">${prevPct.toFixed(2)}%</td>
-          <td style="padding:5px 6px;text-align:right;font-size:11px;color:var(--gray600)">${fmt(prevAmt)}</td>
+          <td style="padding:5px 6px;font-size:12px;color:var(--gray600)">${li.item}</td>
+          <td style="padding:5px 6px;font-size:12px;font-weight:500">${li.desc}</td>
+          <td style="padding:5px 6px;text-align:right;font-size:12px">${fmt(li.val)}</td>
+          <td style="padding:5px 6px;text-align:right;font-size:12px;color:var(--gray600)">${prevPct.toFixed(2)}%</td>
+          <td style="padding:5px 6px;text-align:right;font-size:12px;color:var(--gray600)">${fmt(prevAmt)}</td>
           <td style="padding:5px 6px;text-align:center">
             <input type="number" min="0" max="100" step="0.01" value="0"
-              style="width:72px;padding:3px 5px;font-size:11px;border:1px solid var(--border);border-radius:5px;text-align:right"
+              style="width:72px;padding:3px 5px;font-size:12px;border:1px solid var(--border);border-radius:5px;text-align:right"
               id="pa-pct-${i}" onchange="updatePayAppRow(${i},${li.val},${prevPct},${prevAmt})" oninput="updatePayAppRow(${i},${li.val},${prevPct},${prevAmt})">
           </td>
-          <td style="padding:5px 6px;text-align:right;font-size:11px;font-weight:600" id="pa-this-amt-${i}">$0.00</td>
-          <td style="padding:5px 6px;text-align:right;font-size:11px" id="pa-total-pct-${i}">${prevPct.toFixed(2)}%</td>
-          <td style="padding:5px 6px;text-align:right;font-size:11px;font-weight:600" id="pa-total-amt-${i}">${fmt(prevAmt)}</td>
-          <td style="padding:5px 6px;text-align:right;font-size:11px" id="pa-balance-${i}">${fmt(li.val-prevAmt)}</td>
-          <td style="padding:5px 6px;text-align:right;font-size:11px" id="pa-ret-${i}">$0.00</td>
+          <td style="padding:5px 6px;text-align:right;font-size:12px;font-weight:600" id="pa-this-amt-${i}">$0.00</td>
+          <td style="padding:5px 6px;text-align:right;font-size:12px" id="pa-total-pct-${i}">${prevPct.toFixed(2)}%</td>
+          <td style="padding:5px 6px;text-align:right;font-size:12px;font-weight:600" id="pa-total-amt-${i}">${fmt(prevAmt)}</td>
+          <td style="padding:5px 6px;text-align:right;font-size:12px" id="pa-balance-${i}">${fmt(li.val-prevAmt)}</td>
+          <td style="padding:5px 6px;text-align:right;font-size:12px" id="pa-ret-${i}">$0.00</td>
         </tr>`;
       }).join('')}
       </tbody>
@@ -4299,19 +4499,19 @@ async function openNewPayApp(projectId) {
   <div class="card" style="margin-top:12px">
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
       <div style="text-align:center;padding:12px;background:var(--gray50);border-radius:8px">
-        <div style="font-size:10px;color:var(--gray600);margin-bottom:4px">CURRENT BILLING</div>
+        <div style="font-size:12px;color:var(--gray600);margin-bottom:4px">CURRENT BILLING</div>
         <div style="font-size:20px;font-weight:700;color:var(--navy)" id="pa-summary-current">$0.00</div>
       </div>
       <div style="text-align:center;padding:12px;background:var(--gray50);border-radius:8px">
-        <div style="font-size:10px;color:var(--gray600);margin-bottom:4px">RETAINAGE (${retPct}%)</div>
+        <div style="font-size:12px;color:var(--gray600);margin-bottom:4px">RETAINAGE (${retPct}%)</div>
         <div style="font-size:20px;font-weight:700;color:var(--amber)" id="pa-summary-ret">$0.00</div>
       </div>
       <div style="text-align:center;padding:12px;background:var(--gray50);border-radius:8px">
-        <div style="font-size:10px;color:var(--gray600);margin-bottom:4px">NET PAYMENT DUE</div>
+        <div style="font-size:12px;color:var(--gray600);margin-bottom:4px">NET PAYMENT DUE</div>
         <div style="font-size:20px;font-weight:700;color:var(--green)" id="pa-summary-net">$0.00</div>
       </div>
       <div style="text-align:center;padding:12px;background:var(--gray50);border-radius:8px">
-        <div style="font-size:10px;color:var(--gray600);margin-bottom:4px">BALANCE TO FINISH</div>
+        <div style="font-size:12px;color:var(--gray600);margin-bottom:4px">BALANCE TO FINISH</div>
         <div style="font-size:20px;font-weight:700;color:var(--navy)" id="pa-summary-balance">${fmt(contract-prevBilled)}</div>
       </div>
     </div>
@@ -4440,7 +4640,13 @@ async function saveAndGeneratePayApp(projectId, appNum, prevBilled, prevRetainag
 
   // Save line items
   const lineItemsToSave = lineData.map(ld => ({ ...ld, pay_app_id: savedApp.id, project_id: projectId }));
-  await db.from('pay_app_line_items').insert(lineItemsToSave);
+  const { error: linesErr } = await db.from('pay_app_line_items').insert(lineItemsToSave);
+  if (linesErr) {
+    // A pay app with no lines prints a blank G703 and breaks the next one, so don't leave it behind.
+    const { error: undoErr } = await db.from('pay_applications').delete().eq('id', savedApp.id);
+    toast('Pay App was NOT saved: ' + linesErr.message + (undoErr ? ' — delete Pay App #' + appNum + ' and try again' : ''), 'error');
+    return;
+  }
 
   toast('Pay App #'+appNum+' saved!');
 
@@ -4495,6 +4701,7 @@ async function generatePayAppPDF(payAppId, finalWaiver) {
   const approvedCOs = parseFloat(p.approved_cos||0);
   const contract = baseContract;
   const revisedContract = baseContract + approvedCOs;
+  if (!(await ensureSignature())) toast('Your signature did not load, so sign the waiver by hand', 'error');
   const g702 = g702Totals(pa, jobApps, revisedContract);
   const finalAmt = finalWaiver ? finalWaiverAmount(pa, jobApps) : 0;
   if (finalWaiver) {
@@ -4755,8 +4962,8 @@ h1{font-size:16px;font-weight:bold;margin-bottom:4px}
     <div style="margin-bottom:8px">Subcontractor: <strong>${esc(ident.name)}</strong></div>
     <div style="margin-bottom:20px;position:relative;display:inline-block">
       <span>Signature: </span>
-      ${typeof ST120_SIG_B64 !== 'undefined' && ST120_SIG_B64
-        ? `<img src="data:image/png;base64,${ST120_SIG_B64}" alt="signature" style="position:absolute;left:62px;top:-18px;height:42px">`
+      ${window.ST120_SIG_B64
+        ? `<img src="data:image/png;base64,${window.ST120_SIG_B64}" alt="signature" style="position:absolute;left:62px;top:-18px;height:42px">`
         : ''}
       <span>_________________________</span>
       &nbsp;&nbsp;&nbsp;&nbsp; Date: _____________
@@ -5277,7 +5484,7 @@ async function renderCollections() {
           <td class="text-center">${r.daysOverdue}d</td>
           <td><div style="display:flex;gap:4px;align-items:center">
             <button class="btn btn-sm btn-red" title="Draft reminder email to Outlook" onclick="draftReminderEmail('${i.id}','${i.project_id||''}','${r.stage}',${r.daysOverdue},'${i._type||'invoice'}')">📧 Draft reminder</button>
-            <span style="font-size:11px">${remindedNote}</span>
+            <span style="font-size:12px">${remindedNote}</span>
           </div></td>
         </tr>`;
       }).join('');
@@ -5458,19 +5665,19 @@ async function renderPhaseBreakdown() {
       <tr style="background:var(--gray50)">
         <th rowspan="2" style="padding:7px 10px;border-bottom:1px solid var(--border);min-width:160px">Phase</th>
         <th rowspan="2" style="padding:7px 10px;border-bottom:1px solid var(--border)">Status</th>
-        <th colspan="3" style="padding:5px 8px;border-bottom:1px solid var(--border);text-align:center;background:#EFF4FF;color:var(--navy);font-size:10px;font-weight:600;letter-spacing:.04em">LABOR HOURS</th>
-        <th colspan="3" style="padding:5px 8px;border-bottom:1px solid var(--border);text-align:center;background:#F0FFF8;color:var(--green);font-size:10px;font-weight:600;letter-spacing:.04em">LABOR COST ($)</th>
-        <th colspan="2" style="padding:5px 8px;border-bottom:1px solid var(--border);text-align:center;background:#FFF8F0;color:var(--amber);font-size:10px;font-weight:600;letter-spacing:.04em">OTHER COSTS</th>
+        <th colspan="3" style="padding:5px 8px;border-bottom:1px solid var(--border);text-align:center;background:#EFF4FF;color:var(--navy);font-size:12px;font-weight:600;letter-spacing:.04em">LABOR HOURS</th>
+        <th colspan="3" style="padding:5px 8px;border-bottom:1px solid var(--border);text-align:center;background:#F0FFF8;color:var(--green);font-size:12px;font-weight:600;letter-spacing:.04em">LABOR COST ($)</th>
+        <th colspan="2" style="padding:5px 8px;border-bottom:1px solid var(--border);text-align:center;background:#FFF8F0;color:var(--amber);font-size:12px;font-weight:600;letter-spacing:.04em">OTHER COSTS</th>
       </tr>
       <tr style="background:var(--gray50)">
-        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:9px;color:var(--gray600);background:#EFF4FF">Budgeted</th>
-        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:9px;color:var(--gray600);background:#EFF4FF">Actual</th>
-        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:9px;color:var(--gray600);background:#EFF4FF">Variance</th>
-        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:9px;color:var(--gray600);background:#F0FFF8">Budgeted</th>
-        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:9px;color:var(--gray600);background:#F0FFF8">Actual</th>
-        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:9px;color:var(--gray600);background:#F0FFF8">Variance</th>
-        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:9px;color:var(--gray600);background:#FFF8F0">Materials</th>
-        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:9px;color:var(--gray600);background:#FFF8F0">Subs/Equip</th>
+        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:11px;color:var(--gray600);background:#EFF4FF">Budgeted</th>
+        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:11px;color:var(--gray600);background:#EFF4FF">Actual</th>
+        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:11px;color:var(--gray600);background:#EFF4FF">Variance</th>
+        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:11px;color:var(--gray600);background:#F0FFF8">Budgeted</th>
+        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:11px;color:var(--gray600);background:#F0FFF8">Actual</th>
+        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:11px;color:var(--gray600);background:#F0FFF8">Variance</th>
+        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:11px;color:var(--gray600);background:#FFF8F0">Materials</th>
+        <th style="padding:4px 8px;border-bottom:2px solid var(--border);text-align:right;font-size:11px;color:var(--gray600);background:#FFF8F0">Subs/Equip</th>
       </tr>
     </thead>
     <tbody>
@@ -5501,10 +5708,10 @@ async function renderPhaseBreakdown() {
         <td style="padding:8px 8px;border-bottom:1px solid var(--border);text-align:right;background:#F0FFF8;font-size:12px;font-weight:600;color:${bLab===0?"var(--gray400)":vLab>=0?"var(--green)":"var(--danger)"}">${bLab===0?"—":(vLab>=0?"+":"")+fmt(vLab)}</td>
         <td style="padding:8px 8px;border-bottom:1px solid var(--border);text-align:right;background:#FFF8F0;font-size:12px">${mat>0?fmt(mat):"—"}</td>
         <td style="padding:8px 8px;border-bottom:1px solid var(--border);text-align:right;background:#FFF8F0;font-size:12px;font-weight:600">
-          ${budOth>0?'<span style="color:var(--gray600);font-size:10px">Bud: </span>'+fmt(budOth)+'<br>':''}
-          ${actOth>0?'<span style="color:var(--gray600);font-size:10px">Act: </span>'+fmt(actOth):''}
+          ${budOth>0?'<span style="color:var(--gray600);font-size:12px">Bud: </span>'+fmt(budOth)+'<br>':''}
+          ${actOth>0?'<span style="color:var(--gray600);font-size:12px">Act: </span>'+fmt(actOth):''}
           ${budOth===0&&actOth===0?'—':''}
-          ${budOth>0?'<br><span style="font-size:10px;color:'+(othVariance>=0?'var(--green)':'var(--danger)')+'">'+( othVariance>=0?'+':'')+fmt(othVariance)+'</span>':''}
+          ${budOth>0?'<br><span style="font-size:12px;color:'+(othVariance>=0?'var(--green)':'var(--danger)')+'">'+( othVariance>=0?'+':'')+fmt(othVariance)+'</span>':''}
         </td>
       </tr>`;
     }).join("")}
@@ -5525,65 +5732,217 @@ async function renderPhaseBreakdown() {
   $("topbar-actions").innerHTML = `<button class="btn btn-sm btn-red" onclick="openAddPhase('${p.id}')">+ Add Phase</button>`;
 }
 
-// ── BUDGET vs ACTUAL ─────────────────────────────────────────────────
-async function renderBVA() {
+// ── BUDGET & FORECAST ────────────────────────────────────────────────
+// One screen: what we planned, what we've bought, what's still to buy, where the job ends up.
+const FC_ROWS = [
+  { cat:'Equipment',      name:'Equipment' },
+  { cat:'Materials',      name:'Materials' },
+  { cat:'Subcontractors', name:'Subcontractors' },
+  { cat:'Labor',          name:'Labor', labor:true },
+  { cat:'Rentals',        name:'Rentals' },
+  { cat:'Misc.',          name:'Bond, tooling & other' },   // Misc. + the Job Setup allowances
+];
+
+// Reads what people actually type: 12500, $12,500, 12.5k. Returns null if it isn't an amount.
+function parseMoney(s) {
+  const m = String(s==null?'':s).trim().replace(/[$,\s]/g,'').match(/^(\d+(?:\.\d+)?|\.\d+)(k)?$/i);
+  return m ? Math.round(parseFloat(m[1]) * (m[2] ? 1000 : 1) * 100) / 100 : null;
+}
+
+// Pure math, no database. Rules:
+//  - Bought = issued POs (or what was billed on them, if more) + bills with no PO + labor logged.
+//    A closed PO counts what was actually billed.
+//  - forecast_cost is the category's expected FINAL cost, not the amount left. That way "still to
+//    buy" drops by itself as POs go out. Don't store the amount left: it double-counts the next PO.
+//  - Nobody set a forecast? Assume the budget, or bought + drafts if that's already higher.
+function computeForecast({ project, budgets, lineItems, pos, purchases, labor }) {
+  const n = v => parseFloat(v||0);
+  const rows = FC_ROWS.map(r => ({ ...r, budget:0, allowances:0, forecast:null, bought:0, billed:0, drafts:0, pos:[], bills:[] }));
+  const row = cat => rows.find(r => r.cat === cat) || rows.find(r => r.cat === 'Misc.');
+  (budgets||[]).forEach(b => {
+    const r = row(b.category);
+    r.budget += n(b.budgeted_amount);
+    if (r.cat === b.category && b.forecast_cost != null) r.forecast = n(b.forecast_cost);
+  });
+  (lineItems||[]).forEach(li => { const r = row('Misc.'); r.budget += n(li.budgeted_amount); r.allowances += n(li.budgeted_amount); });
+
+  const billsByPO = {}, loose = [];
+  (purchases||[]).forEach(pu => {
+    const po = (pos||[]).find(x => x.id === pu.po_id) || (pu.po_number && (pos||[]).find(x => String(x.po_number) === String(pu.po_number)));
+    if (po) (billsByPO[po.id] = billsByPO[po.id] || []).push(pu); else loose.push(pu);
+  });
+  (pos||[]).forEach(po => {
+    const r = row(getCategoryFromCode(po.cost_code));
+    const amount = n(po.committed_amount);
+    const billed = (billsByPO[po.id]||[]).reduce((s,b) => s + n(b.po_amount), 0);
+    const counted = !poIsCommitted(po) ? billed
+      : (po.status === 'Closed' && billed > 0) ? billed : Math.max(amount, billed);
+    r.bought += counted; r.billed += billed;
+    if (PO_NOT_ISSUED.includes(po.status)) r.drafts += amount;
+    r.pos.push({ ...po, amount, billed, counted });
+  });
+  loose.forEach(b => { const r = row(b.category); r.bought += n(b.po_amount); r.billed += n(b.po_amount); r.bills.push(b); });
+  const laborCost = (labor||[]).reduce((s,l) => s + n(l.st_rate) * (n(l.st_hours) + n(l.ot15_hours)*1.5 + n(l.ot2_hours)*2), 0);
+  row('Labor').bought += laborCost;
+
+  rows.forEach(r => {
+    const expected = project.status === 'Complete' ? r.bought
+      : r.forecast != null ? r.forecast : Math.max(r.budget, r.bought + r.drafts);
+    r.final = Math.max(expected, r.bought);
+    r.left = r.final - r.bought;
+    r.diff = r.budget - r.final;                       // + under budget, − over
+  });
+  const sum = k => rows.reduce((s,r) => s + r[k], 0);
+  const contract = n(project.base_contract) + n(project.approved_cos);
+  const t = { budget: sum('budget'), bought: sum('bought'), left: sum('left'), final: sum('final'), contract };
+  t.profit = contract - t.final;
+  t.planned = contract - t.budget;
+  return { rows, t };
+}
+
+// Things on one job that somebody has to act on. Each one: what, why, button. Used by the job page
+// and the dashboard so both always agree.
+function jobTodos({ project, pos, rows, cos, sov }) {
+  const out = [], n = v => parseFloat(v||0);
+  const poBtn = (po, label) => `<button class="btn btn-sm btn-red" onclick="openEditPO('${po.id}')">${label}</button>`;
+  const go = (mod, label) => `<button class="btn btn-sm btn-red" onclick="navigate('project','${project.id}','${mod}')">${label}</button>`;
+  const daysSince = d => d ? Math.floor((new Date(today()+'T00:00:00') - new Date(String(d).slice(0,10)+'T00:00:00')) / 86400000) : null;
+  (pos||[]).forEach(po => {
+    if (po.status === 'Cancelled' || po.status === 'Closed') return;
+    const who = `PO ${esc(po.po_number||'')} ${esc(po.vendor||'')}`, amt = n(po.committed_amount);
+    if (amt <= 0) out.push([`${who} has no price`, 'It counts as $0 until you add one.', poBtn(po,'Add price')]);
+    else if (PO_NOT_ISSUED.includes(po.status)) out.push([`${who} for ${fmt(amt)} isn't issued yet`, po.status === 'Draft' ? "It's still a draft." : "It's waiting for approval.", poBtn(po,'Open')]);
+    if (!po.cost_code) out.push([`${who} has no cost code`, 'It\'s counted under "Bond, tooling & other".', poBtn(po,'Add code')]);
+    const late = daysSince(po.expected_date);
+    if (late > 0 && ['Open','Ordered'].includes(po.status)) out.push([`${who} was due ${late} day${late===1?'':'s'} ago`, 'Mark it received, or update the delivery date.', poBtn(po,'Open')]);
+  });
+  (rows||[]).forEach(r => {
+    if (r.budget <= 0 && r.bought > 0) out.push([`${esc(r.name)} has no budget`, `${fmt(r.bought)} spent or ordered so far.`, go('bva','Add budget')]);
+    r.pos.filter(po => poIsCommitted(po) && po.amount > 0 && po.billed > po.amount + 0.5).forEach(po =>
+      out.push([`${esc(po.vendor||'')} billed ${fmt(po.billed-po.amount)} more than PO ${esc(po.po_number||'')}`, `PO is ${fmt(po.amount)}, billed ${fmt(po.billed)}.`, poBtn(po,'Open')]));
+  });
+  (cos||[]).forEach(c => {
+    const what = `Change order ${esc(c.co_number||'')} for ${fmt(c.amount)}`, age = daysSince(c.submitted_date || c.created_at);
+    if (c.status === 'Approved' && n(c.amount) !== 0 && (sov||[]).length && !sov.some(li => li.item_number === 'CO-' + c.co_number))
+      out.push([`${what} isn't on the Schedule of Values`, "It's approved, but it won't be on the next pay app.", `<button class="btn btn-sm btn-red" onclick="addApprovedCOtoSOV('${c.id}','${project.id}')">Add it</button>`]);
+    if (['Pending','Submitted'].includes(c.status) && age >= 14)
+      out.push([`${what} has been waiting ${age} days`, c.status === 'Pending' ? 'It hasn\'t been marked submitted.' : 'Submitted, not approved yet.', go('cos','Open')]);
+  });
+  return out;
+}
+const todoRow = ([a,b,c,job]) => `<div class="fc-todo"><div><b>${a}</b><span>${job ? esc(job)+' · ' : ''}${b}</span></div>${c}</div>`;
+
+async function renderForecast() {
   const p = state.activeProject;
-  const [{ data: budgets }, { data: purchases }, { data: labor }] = await Promise.all([
+  const res = await Promise.all([
     db.from('project_budgets').select('*').eq('project_id', p.id),
+    db.from('cost_line_items').select('*').eq('project_id', p.id),
+    db.from('purchase_orders').select('*').is('deleted_at',null).eq('project_id', p.id).order('po_number'),
     db.from('purchases').select('*').is('deleted_at',null).eq('project_id', p.id),
     db.from('labor_entries').select('*').is('deleted_at',null).eq('project_id', p.id),
+    db.from('change_orders').select('*').eq('project_id', p.id),
+    db.from('sov_line_items').select('project_id, item_number').eq('project_id', p.id),
   ]);
-  const cats = ['Materials','Labor','Subcontractors','Equipment','Rentals','Misc.'];
-  const budMap = {};
-  (budgets||[]).forEach(b => budMap[b.category]=parseFloat(b.budgeted_amount||0));
-  const totalBud = cats.reduce((s,c)=>s+(budMap[c]||0),0);
-  const laborCost = l => (parseFloat(l.st_hours||0)*parseFloat(l.st_rate||0))+(parseFloat(l.ot15_hours||0)*parseFloat(l.st_rate||0)*1.5)+(parseFloat(l.ot2_hours||0)*parseFloat(l.st_rate||0)*2);
-  const catActuals = {};
-  cats.forEach(cat => {
-    if (cat==='Labor') catActuals[cat] = (labor||[]).reduce((s,l)=>s+laborCost(l),0);
-    else catActuals[cat] = (purchases||[]).filter(pu=>pu.category===cat).reduce((s,pu)=>s+parseFloat(pu.po_amount||0),0);
-  });
-  const totalAct = cats.reduce((s,c)=>s+catActuals[c],0);
+  const failed = res.find(r => r.error);
+  if (failed) {   // a partial forecast looks right and isn't — show nothing instead
+    $('content').innerHTML = `<div class="card"><div class="tbl-empty">Couldn't load this job's costs, so there's no forecast to show. ${esc(failed.error.message||'')}<br><br><button class="btn btn-red" onclick="renderForecast()">Try again</button></div></div>`;
+    return;
+  }
+  const [budgets, lineItems, pos, purchases, labor, cos, sov] = res.map(r => r.data || []);
+  const { rows, t } = computeForecast({ project: p, budgets, lineItems, pos, purchases, labor });
+  window._fc = { rows, projectId: p.id };
+  const open = state.fcOpen = state.fcOpen || {};
+  const admin = isAdmin();
+  const done = p.status === 'Complete';
+
+  // Headline: one sentence. PMs don't see contract or profit.
+  const diff = t.budget - t.final;
+  const even = Math.abs(diff) < 1;
+  const tone = t.budget <= 0 ? 'none' : (admin && t.profit < 0) || (!even && diff < 0) ? 'bad' : 'good';
+  let head, sub;
+  if (t.budget <= 0) {
+    head = 'Add a budget to see where this job is headed';
+    sub = 'Type what you planned to spend in the Budget column below.';
+  } else if (admin && t.contract > 0) {
+    head = `${done?'This job':'On track to'} ${t.profit>=0?(done?'made':'make'):(done?'lost':'lose')} ${fmt(Math.abs(t.profit))}`;
+    sub = `${fmt(t.contract)} contract − ${fmt(t.final)} final cost. ` + (even ? 'Same as planned.' : `${fmt(Math.abs(diff))} ${diff>0?'better':'worse'} than planned.`);
+  } else {
+    head = even ? 'On budget' : `${fmt(Math.abs(diff))} ${diff>0?'under':'over'} budget`;
+    sub = `Budget ${fmt(t.budget)}. Expected final cost ${fmt(t.final)}.`;
+  }
+
+  const todo = done ? [] : jobTodos({ project: p, pos, rows, cos, sov });
+
+  const field = (r, kind, val, label) => `<span class="fc-money"><span>$</span><input inputmode="decimal" aria-label="${label}" value="${Math.round(val).toLocaleString('en-US')}" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="saveForecastField('${r.cat}','${kind}',this)"></span>`;
+  const chip = r => r.budget <= 0 && r.final <= 0 ? '<span class="fc-chip">—</span>'
+    : Math.abs(r.diff) < 1 ? '<span class="fc-chip">On budget</span>'
+    : `<span class="fc-chip ${r.diff>0?'good':'bad'}">${fmt(Math.abs(r.diff))} ${r.diff>0?'under':'over'}</span>`;
+
   $('content').innerHTML = `
-  <div class="kgrid">
-    <div class="kcard db"><div class="klbl">Total Budget</div><div class="kval">${fmt(totalBud)}</div></div>
-    <div class="kcard red"><div class="klbl">Cost to Date</div><div class="kval">${fmt(totalAct)}</div></div>
-    <div class="kcard ${totalBud-totalAct<0?'red':'grn'}"><div class="klbl">Remaining</div><div class="kval">${fmt(totalBud-totalAct)}</div></div>
-    <div class="kcard amb"><div class="klbl">% Used</div><div class="kval">${totalBud>0?Math.round(totalAct/totalBud*100):0}%</div></div>
+  <div class="fc">
+  <div class="fc-head ${tone}"><div class="fc-h1">${head}</div><div class="fc-h2">${sub}</div></div>
+  <div class="fc-sum">
+    <div><span>Bought so far</span><b>${fmt(t.bought)}</b></div><i>+</i>
+    <div><span>Still to buy</span><b>${fmt(t.left)}</b></div><i>=</i>
+    <div><span>Final cost</span><b>${fmt(t.final)}</b></div>
+    <div class="fc-vs"><span>Budget</span><b>${fmt(t.budget)}</b></div>
   </div>
+  ${todo.length ? `<div class="card"><div class="fc-title">To do (${todo.length})</div>
+    ${todo.map(todoRow).join('')}</div>` : ''}
   <div class="card">
-    <div class="card-hd"><div class="card-title"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Budget vs Actual by Category</div></div>
-    <table><thead><tr><th>Category</th><th class="text-right">Budgeted</th><th class="text-right">Actual Cost</th><th class="text-right">Remaining</th><th>% Used</th></tr></thead><tbody>
-    ${cats.map((cat,i) => {
-      const bud = budMap[cat]||0;
-      const act = catActuals[cat]||0;
-      const rem = bud-act;
-      const pct = bud>0?act/bud:0;
-      const barColor = pct>0.9?'#E24B4A':pct>0.75?'#EF9F27':'#1D9E75';
-      return `<tr>
-        <td class="font-600">${cat}</td>
-        <td class="text-right">${fmt(bud)}</td>
-        <td class="text-right">${fmt(act)}</td>
-        <td class="text-right ${rem<0?'text-red':'text-green'} font-600">${fmt(rem)}</td>
-        <td style="min-width:120px">
-          <div style="display:flex;align-items:center;gap:8px">
-            <div style="flex:1;height:6px;background:var(--gray200);border-radius:3px">
-              <div style="width:${Math.min(100,Math.round(pct*100))}%;height:6px;border-radius:3px;background:${barColor}"></div>
-            </div>
-            <span style="font-size:11px;font-weight:600;min-width:32px">${Math.round(pct*100)}%</span>
-          </div>
-        </td>
-      </tr>`;
-    }).join('')}
-    </tbody></table>
-    <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;font-size:12px;font-weight:600">
-      <span>TOTAL</span>
-      <span>${fmt(totalBud)}</span>
-      <span>${fmt(totalAct)}</span>
-      <span class="${totalBud-totalAct<0?'text-red':'text-green'}">${fmt(totalBud-totalAct)}</span>
-      <span>${totalBud>0?Math.round(totalAct/totalBud*100):0}%</span>
-    </div>
-  </div>`;
+    <div class="fc-title">Where the money goes</div>
+    <div class="fc-help">Click a white box to change it. Click a name to see its POs. "Still to buy" goes down by itself when you issue a PO.</div>
+    <div class="tbl-wrap"><table class="fc-tbl"><thead><tr><th></th><th>Budget</th><th>Bought</th><th>Still to buy</th><th>Final cost</th><th>Result</th></tr></thead><tbody>
+    ${rows.map(r => `<tr>
+      <td><button class="fc-name" aria-expanded="${!!open[r.cat]}" onclick="toggleForecastRow('${r.cat}')"><span>${open[r.cat]?'▾':'▸'}</span>${esc(r.name)}</button></td>
+      <td>${r.allowances > 0 ? `<button class="fc-link" title="Made up of the allowances in Job Setup" onclick="navigate('project','${p.id}','setup')">${fmt(r.budget)}</button>` : field(r,'budget',r.budget,r.name+' budget')}</td>
+      <td>${fmt(r.bought)}</td>
+      <td>${done ? '—' : `<div class="fc-left">${field(r,'left',r.left,r.name+' still to buy')}${r.left >= 1 ? `<button class="btn btn-sm" title="Nothing more to ${r.labor?'spend':'buy'} here" onclick="saveForecastLeft('${r.cat}',0)">Done</button>` : '<span class="fc-ok">✓ Done</span>'}</div>${r.forecast != null ? `<button class="fc-link small" onclick="saveForecastLeft('${r.cat}',null)">Undo, use budget</button>` : ''}`}</td>
+      <td><b>${fmt(r.final)}</b></td>
+      <td>${chip(r)}</td>
+    </tr>${open[r.cat] ? `<tr class="fc-detail"><td colspan="6">${forecastDetail(r, p)}</td></tr>` : ''}`).join('')}
+    </tbody><tfoot><tr><td>Total</td><td>${fmt(t.budget)}</td><td>${fmt(t.bought)}</td><td>${done?'—':fmt(t.left)}</td><td>${fmt(t.final)}</td><td>${t.budget>0?chip({budget:t.budget,final:t.final,diff}):''}</td></tr></tfoot></table></div>
+  </div></div>`;
+  $('topbar-actions').innerHTML = `<button class="btn btn-sm btn-red" onclick="openNewPO('${p.id}')">+ New PO</button>`;
+}
+
+function forecastDetail(r, p) {
+  if (r.labor && !r.pos.length && !r.bills.length) return `<div class="fc-line"><span>${r.bought>0?`${fmt(r.bought)} of hours logged`:'No hours logged yet'}</span><button class="btn btn-sm" onclick="navigate('project','${p.id}','labor')">Open Time &amp; Labor</button></div>`;
+  const lines = r.pos.map(po => {
+    const off = !poIsCommitted(po);
+    return `<div class="fc-line ${off?'off':''}"><span><b>PO ${esc(po.po_number||'—')}</b> ${esc(po.vendor||'')}${po.description?` · ${esc(po.description.length>60?po.description.slice(0,60)+'…':po.description)}`:''}</span>
+      <span class="r">${off?`${esc(po.status)}, not counted`:po.billed>0?`${fmt(po.billed)} billed`:''}</span><b class="r">${fmt(po.amount)}</b><button class="btn btn-sm" onclick="openEditPO('${po.id}')">Edit</button></div>`;
+  }).concat(r.bills.map(b => `<div class="fc-line"><span><b>Bill</b> ${esc(b.vendor||'')} ${esc(b.invoice_number||'')}</span><span class="r">no PO</span><b class="r">${fmt(b.po_amount)}</b><span></span></div>`));
+  return lines.join('') || '<div class="fc-line"><span>Nothing bought here yet.</span></div>';
+}
+
+function toggleForecastRow(cat) {
+  state.fcOpen = state.fcOpen || {};
+  state.fcOpen[cat] = !state.fcOpen[cat];
+  renderForecast();
+}
+
+async function saveForecastField(cat, kind, input) {
+  const amount = parseMoney(input.value);
+  if (amount == null) { toast('Type an amount, like 12500', 'error'); input.value = input.defaultValue; return; }
+  if (kind === 'left') return saveForecastLeft(cat, amount);
+  return saveForecastRow(cat, { budgeted_amount: amount }, 'Budget saved');
+}
+
+// left = null puts the category back to "assume the budget".
+async function saveForecastLeft(cat, left) {
+  const r = window._fc.rows.find(x => x.cat === cat);
+  return saveForecastRow(cat, { forecast_cost: left == null ? null : r.bought + left }, 'Saved');
+}
+
+async function saveForecastRow(cat, fields, msg) {
+  const { data, error } = await db.from('project_budgets')
+    .upsert({ project_id: window._fc.projectId, company_id: state.activeCompanyId || null, category: cat, ...fields }, { onConflict: 'project_id,category' }).select();
+  if (error || !data || !data.length) {
+    const missing = error && /forecast_cost/.test(error.message||'');
+    toast(missing ? 'Not saved: the database update for this screen hasn\'t been run yet' : 'Not saved: ' + ((error && error.message) || 'you don\'t have permission'), 'error');
+  } else toast(msg);
+  renderForecast();
 }
 
 // ── CHANGE ORDERS ────────────────────────────────────────────────────
@@ -5679,18 +6038,10 @@ async function deleteCO(coId, projectId) {
   if (!confirm('Delete this change order? This cannot be undone.')) return;
   const { data: c } = await db.from('change_orders').select('pdf_url, status, amount').eq('id', coId).single();
   if (c?.pdf_url) await deleteFile(c.pdf_url);
-  // If this CO was approved, subtract its amount from the project's approved_cos
-  if (c?.status === 'Approved' && c.amount) {
-    const proj = state.projects.find(p=>p.id===projectId);
-    if (proj) {
-      const newTotal = parseFloat(proj.approved_cos||0) - parseFloat(c.amount);
-      await db.from('projects').update({approved_cos: newTotal}).eq('id', projectId);
-      proj.approved_cos = newTotal;
-      if (state.activeProject?.id === projectId) state.activeProject.approved_cos = newTotal;
-    }
-  }
   const { error } = await db.from('change_orders').delete().eq('id', coId);
   if (error) { toast('Error: '+error.message,'error'); return; }
+  // Approved COs are in the contract total, so take it back out.
+  if (c?.status === 'Approved' && c.amount) await addToApprovedCOs(projectId, -parseFloat(c.amount));
   toast('Change order deleted');
   render();
 }
@@ -5779,15 +6130,7 @@ async function saveCO() {
       if (oldStatus !== 'Approved' && status === 'Approved') delta = newAmt;
       else if (oldStatus === 'Approved' && status !== 'Approved') delta = -oldAmt;
       else if (oldStatus === 'Approved' && status === 'Approved') delta = newAmt - oldAmt;
-      if (delta !== 0) {
-        const proj = state.projects.find(p=>p.id===projectId);
-        if (proj) {
-          const newTotal = parseFloat(proj.approved_cos||0) + delta;
-          await db.from('projects').update({approved_cos: newTotal}).eq('id', projectId);
-          proj.approved_cos = newTotal;
-          if (state.activeProject?.id === projectId) state.activeProject.approved_cos = newTotal;
-        }
-      }
+      await addToApprovedCOs(projectId, delta);
       if (oldStatus !== 'Approved' && status === 'Approved' && amount !== 0) await offerCOtoSOV(projectId, coNum, desc, amount);
     }
   } else {
@@ -5795,13 +6138,7 @@ async function saveCO() {
 
     // First-time approved CO — update contract total AND offer to add SOV
     if (!error && status === 'Approved' && amount !== 0) {
-      const proj = state.projects.find(p=>p.id===projectId);
-      if (proj) {
-        const newTotal = parseFloat(proj.approved_cos||0) + amount;
-        await db.from('projects').update({approved_cos: newTotal}).eq('id', projectId);
-        proj.approved_cos = newTotal;
-        if (state.activeProject?.id === projectId) state.activeProject.approved_cos = newTotal;
-      }
+      await addToApprovedCOs(projectId, amount);
       await offerCOtoSOV(projectId, coNum, desc, amount);
     }
   }
@@ -6081,7 +6418,7 @@ async function renderARaging() {
   <div class="card">
     <div class="card-hd">
       <div class="card-title">AR Aging — Outstanding Billings</div>
-      <div style="font-size:11px;color:var(--gray600)">Total Outstanding: <strong>${fmt(total)}</strong></div>
+      <div style="font-size:12px;color:var(--gray600)">Total Outstanding: <strong>${fmt(total)}</strong></div>
     </div>
     ${rows.length===0?'<div class="tbl-empty">No outstanding AR. All paid up!</div>':
     `<div class="tbl-wrap"><table>
@@ -6092,10 +6429,10 @@ async function renderARaging() {
         <th style="width:200px"></th>
       </tr></thead><tbody>
     ${rows.map(r=>`<tr>
-      <td class="font-600" style="font-size:11px">${r.jobName}</td>
+      <td class="font-600" style="font-size:12px">${r.jobName}</td>
       <td class="mono font-600">${r.invoiceNum}</td>
-      <td style="font-size:11px">${r.periodEnding}</td>
-      <td style="font-size:11px;color:var(--gray600)">${r.dueDate||'—'}</td>
+      <td style="font-size:12px">${r.periodEnding}</td>
+      <td style="font-size:12px;color:var(--gray600)">${r.dueDate||'—'}</td>
       <td class="text-right">${fmt(r.billed)}</td>
       <td class="text-right" style="color:var(--amber)">${r.retainage>0?fmt(r.retainage):'—'}</td>
       <td class="text-right font-600" style="color:${r.daysLate<=0?'var(--green)':r.daysLate<=30?'var(--amber)':'var(--danger)'}">${fmt(r.outstanding)}</td>
@@ -6151,7 +6488,7 @@ async function renderCustomerAR() {
   <div class="card">
     <div class="card-hd">
       <div class="card-title">Customer AR — Outstanding by Customer</div>
-      <div style="font-size:11px;color:var(--gray600)">${groupList.length} customer${groupList.length===1?'':'s'} · Total Outstanding: <strong>${fmt(grandTotal)}</strong></div>
+      <div style="font-size:12px;color:var(--gray600)">${groupList.length} customer${groupList.length===1?'':'s'} · Total Outstanding: <strong>${fmt(grandTotal)}</strong></div>
     </div>
     ${groupList.length===0 ? '<div class="tbl-empty">No outstanding AR. All paid up!</div>' :
     groupList.map((g,idx)=>`
@@ -6159,12 +6496,12 @@ async function renderCustomerAR() {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--gray50);border-bottom:1px solid var(--border);flex-wrap:wrap">
         <div style="min-width:0">
           <div class="font-600" style="font-size:13px">${esc(g.name)}</div>
-          <div style="font-size:10px;color:var(--gray600)">
+          <div style="font-size:12px;color:var(--gray600)">
             Current ${fmt(g.buckets.current)} · 1–30 ${fmt(g.buckets.days30)} · 31–60 ${fmt(g.buckets.days60)} · 60+ ${fmt(g.buckets.days90)}
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:10px">
-          <div style="text-align:right"><div style="font-size:10px;color:var(--gray600)">Balance Due</div><div class="font-600" style="font-size:14px;color:${g.total>0?'var(--danger)':'var(--gray800)'}">${fmt(g.total)}</div></div>
+          <div style="text-align:right"><div style="font-size:12px;color:var(--gray600)">Balance Due</div><div class="font-600" style="font-size:14px;color:${g.total>0?'var(--danger)':'var(--gray800)'}">${fmt(g.total)}</div></div>
           <button class="btn btn-sm" title="Print / Save the statement as PDF" onclick="printCustomerStatement(${idx})">🧾 Statement</button>
           <button class="btn btn-sm" title="Create an Outlook draft with the statement attached" onclick="emailCustomerStatement(${idx})">📧 Email</button>
           <button class="btn btn-sm" title="One Outlook draft: the statement PLUS a PDF for each open invoice from this customer" onclick="emailCustomerPackage(${idx})">📧 + Invoices</button>
@@ -6176,9 +6513,9 @@ async function renderCustomerAR() {
           <th class="text-right">Outstanding</th><th>Age</th><th>Status</th>
         </tr></thead><tbody>
         ${g.rows.slice().sort((a,b)=>b.daysLate-a.daysLate).map(r=>`<tr>
-          <td class="font-600" style="font-size:11px">${esc(r.jobName)}</td>
+          <td class="font-600" style="font-size:12px">${esc(r.jobName)}</td>
           <td class="mono font-600">${esc(r.invoiceNum)}</td>
-          <td style="font-size:11px;color:var(--gray600)">${r.dueDate||'—'}</td>
+          <td style="font-size:12px;color:var(--gray600)">${r.dueDate||'—'}</td>
           <td class="text-right font-600" style="color:${ageColor(r.daysLate)}">${fmt(r.outstanding)}</td>
           <td class="${r.daysLate<=0?'text-green':r.daysLate<=30?'text-amber':'text-red'} font-600">${r.daysLate<=0?'Due in '+Math.abs(r.daysLate)+'d':r.daysLate+'d late'}</td>
           <td><span class="badge b-${(r.status||'pending').toLowerCase()}">${r.status}</span></td>
@@ -6424,7 +6761,7 @@ async function renderEmployees() {
     <div class="card-hd">
       <div class="card-title"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Employee Roster & Rates</div>
       <div style="display:flex;gap:10px;align-items:center">
-        <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gray600);cursor:pointer">
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray600);cursor:pointer">
           <input type="checkbox" id="em-show-inactive" ${showInactive?'checked':''} onchange="renderEmployees()"> Show inactive
         </label>
         <button class="btn btn-sm btn-red" onclick="openNewEmployee()">+ Add Employee</button>
@@ -6529,7 +6866,7 @@ async function toggleEmployeeActive() {
   const newActive = !e?.active;
   const action = newActive ? 'reactivate' : 'deactivate';
   if (!confirm(`${action.charAt(0).toUpperCase()+action.slice(1)} this employee? ` + (newActive ? 'They will reappear in the Time & Labor employee dropdown.' : 'They will be hidden from the Time & Labor employee dropdown. Their historical labor entries are preserved and still visible.'))) return;
-  await db.from('employees').update({active: newActive}).eq('id', id);
+  if (!(await saved(db.from('employees').update({active: newActive}).eq('id', id), 'The change'))) return;
   closeModal('modal-employee');
   toast(newActive ? 'Employee reactivated' : 'Employee deactivated');
   render();
@@ -6587,8 +6924,8 @@ async function renderVendors() {
     <div class="card-hd">
       <div class="card-title">Vendor Roster</div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <input class="finp" id="ve-search" placeholder="Search vendors..." oninput="renderVendors()" value="${searchTerm}" style="font-size:11px;padding:4px 8px;width:160px">
-        <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gray600);cursor:pointer">
+        <input class="finp" id="ve-search" placeholder="Search vendors..." oninput="renderVendors()" value="${searchTerm}" style="font-size:12px;padding:4px 8px;width:160px">
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray600);cursor:pointer">
           <input type="checkbox" id="ve-show-inactive" ${showInactive?'checked':''} onchange="renderVendors()"> Show inactive
         </label>
         <button class="btn btn-sm btn-red" onclick="openNewVendor()">+ Add Vendor</button>
@@ -6609,10 +6946,10 @@ async function renderVendors() {
         const isActive = v.active !== false;
         return `<tr style="${!isActive?'opacity:.55':''}">
           <td class="font-600">${v.name||'—'}</td>
-          <td style="font-size:11px">${v.contact_name||'—'}</td>
-          <td style="font-size:11px">${v.phone||''}${v.phone&&v.email?'<br>':''}${v.email||''}${!v.phone&&!v.email?'—':''}</td>
-          <td style="font-size:11px">Net ${v.payment_terms ?? 30}</td>
-          <td style="font-size:11px">${cc ? cc.code+' — '+cc.description : '—'}</td>
+          <td style="font-size:12px">${v.contact_name||'—'}</td>
+          <td style="font-size:12px">${v.phone||''}${v.phone&&v.email?'<br>':''}${v.email||''}${!v.phone&&!v.email?'—':''}</td>
+          <td style="font-size:12px">Net ${v.payment_terms ?? 30}</td>
+          <td style="font-size:12px">${cc ? cc.code+' — '+cc.description : '—'}</td>
           <td class="text-right">${invCount}</td>
           <td>${flags.join(' ')||'—'}</td>
           <td><span class="badge ${isActive?'b-active':'b-hold'}">${isActive?'Active':'Inactive'}</span></td>
@@ -6743,7 +7080,7 @@ async function toggleVendorActive() {
   const newActive = v?.active === false ? true : false;
   const action = newActive ? 'reactivate' : 'deactivate';
   if (!confirm(`${action.charAt(0).toUpperCase()+action.slice(1)} this vendor? ` + (newActive ? 'They will reappear in PO/Invoice dropdowns.' : 'They will be hidden from PO/Invoice dropdowns. Historical records preserved.'))) return;
-  await db.from('vendors').update({active: newActive}).eq('id', id);
+  if (!(await saved(db.from('vendors').update({active: newActive}).eq('id', id), 'The change'))) return;
   closeModal('modal-vendor');
   toast(newActive ? 'Vendor reactivated' : 'Vendor deactivated');
   const { data: refreshed } = await db.from('vendors').select('*').eq('approved', true).order('name');
@@ -7476,7 +7813,8 @@ async function confirmImport() {
     ].filter(c => c.budgeted_amount > 0);
     for (const cb of cats) {
       if (cb.budgeted_amount>0) {
-        await db.from('project_budgets').upsert({ project_id:projectId, company_id: state.activeCompanyId || null, ...cb }, { onConflict:'project_id,category' });
+        const { error } = await db.from('project_budgets').upsert({ project_id:projectId, company_id: state.activeCompanyId || null, ...cb }, { onConflict:'project_id,category' });
+        if (error) errors.push(cb.category + ' budget: ' + error.message);
       }
     }
     // Save allowances to cost_line_items
@@ -7489,8 +7827,9 @@ async function confirmImport() {
     for (const a of allowances) {
       if (a.budgeted_amount>0) {
         const { data:ex } = await db.from('cost_line_items').select('id').eq('project_id',projectId).eq('item_name',a.item_name).maybeSingle();
-        if (ex) await db.from('cost_line_items').update({ budgeted_amount:a.budgeted_amount }).eq('id',ex.id);
-        else await db.from('cost_line_items').insert({ project_id:projectId, company_id: state.activeCompanyId || null, ...a });
+        const { error } = ex ? await db.from('cost_line_items').update({ budgeted_amount:a.budgeted_amount }).eq('id',ex.id)
+          : await db.from('cost_line_items').insert({ project_id:projectId, company_id: state.activeCompanyId || null, ...a });
+        if (error) errors.push(a.item_name + ': ' + error.message);
       }
     }
   }
@@ -7607,7 +7946,7 @@ async function renderProfit() {
         <th class="text-right">Actual to Date ($)</th>
         <th class="text-right">Variance ($)</th>
         <th>% Used</th>
-        <th style="color:var(--gray600);font-weight:400;font-size:10px">Notes</th>
+        <th style="color:var(--gray600);font-weight:400;font-size:12px">Notes</th>
       </tr></thead>
       <tbody>
       ${rows.map((r,i) => {
@@ -7621,9 +7960,9 @@ async function renderProfit() {
           <td class="text-right font-600" style="padding:8px 10px;border-bottom:1px solid var(--border)">${r.act>0?fmt(r.act):'—'}</td>
           <td class="text-right font-600" style="padding:8px 10px;border-bottom:1px solid var(--border);color:${r.bud===0?'var(--gray400)':variance>=0?'var(--green)':'var(--danger)'}">${r.bud===0?'—':(variance>=0?'+':'')+fmt(variance)}</td>
           <td style="padding:8px 10px;border-bottom:1px solid var(--border);min-width:100px">
-            ${r.bud>0?`<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:5px;background:var(--gray200);border-radius:3px"><div style="width:${Math.min(100,Math.round(pct*100))}%;height:5px;border-radius:3px;background:${barColor}"></div></div><span style="font-size:10px;font-weight:600">${Math.round(pct*100)}%</span></div>`:'—'}
+            ${r.bud>0?`<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:5px;background:var(--gray200);border-radius:3px"><div style="width:${Math.min(100,Math.round(pct*100))}%;height:5px;border-radius:3px;background:${barColor}"></div></div><span style="font-size:12px;font-weight:600">${Math.round(pct*100)}%</span></div>`:'—'}
           </td>
-          <td style="padding:8px 10px;border-bottom:1px solid var(--border);font-size:10px;color:var(--gray600)">${r.note}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px;color:var(--gray600)">${r.note}</td>
         </tr>`;
       }).join('')}
       </tbody>
@@ -7633,14 +7972,14 @@ async function renderProfit() {
           <td class="text-right" style="padding:8px 10px;color:#fff;font-weight:600">${fmt(totalEstCost)}</td>
           <td class="text-right" style="padding:8px 10px;color:#fff;font-weight:600">${fmt(totalActCost)}</td>
           <td class="text-right" style="padding:8px 10px;font-weight:600;color:${totalEstCost-totalActCost>=0?'#6EE7B7':'#FCA5A5'}">${fmt(totalEstCost-totalActCost)}</td>
-          <td colspan="2" style="padding:8px 10px;color:#fff;font-size:11px">${totalEstCost>0?Math.round(totalActCost/totalEstCost*100)+'% of budget used':''}</td>
+          <td colspan="2" style="padding:8px 10px;color:#fff;font-size:12px">${totalEstCost>0?Math.round(totalActCost/totalEstCost*100)+'% of budget used':''}</td>
         </tr>
         <tr style="background:var(--red)">
           <td style="padding:8px 10px;color:#fff;font-weight:600">ESTIMATED PROFIT</td>
           <td class="text-right" style="padding:8px 10px;color:#fff;font-weight:600">${fmt(estProfit)}</td>
           <td class="text-right" style="padding:8px 10px;color:#fff;font-weight:600">${fmt(actProfit)}</td>
           <td class="text-right" style="padding:8px 10px;font-weight:600;color:${aheadOfEst?'#6EE7B7':'#FCA5A5'}">${onTrack?fmt(0):(profitVariance>=0?'+':'')+fmt(profitVariance)}</td>
-          <td colspan="2" style="padding:8px 10px;color:#fff;font-size:11px">Est: ${(estMargin*100).toFixed(1)}% | Actual: ${(actMargin*100).toFixed(1)}%</td>
+          <td colspan="2" style="padding:8px 10px;color:#fff;font-size:12px">Est: ${(estMargin*100).toFixed(1)}% | Actual: ${(actMargin*100).toFixed(1)}%</td>
         </tr>
       </tfoot>
     </table>
@@ -7649,19 +7988,19 @@ async function renderProfit() {
     <div class="card-hd"><div class="card-title">Billing vs Cost Position</div></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
       <div style="border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center">
-        <div style="font-size:10px;color:var(--gray600);margin-bottom:4px">BILLED TO CLIENT</div>
+        <div style="font-size:12px;color:var(--gray600);margin-bottom:4px">BILLED TO CLIENT</div>
         <div style="font-size:18px;font-weight:600">${fmt(totalBilled)}</div>
-        <div style="font-size:10px;color:var(--gray600);margin-top:4px">${contract>0?(totalBilled/contract*100).toFixed(1)+'% of contract':''}</div>
+        <div style="font-size:12px;color:var(--gray600);margin-top:4px">${contract>0?(totalBilled/contract*100).toFixed(1)+'% of contract':''}</div>
       </div>
       <div style="border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center">
-        <div style="font-size:10px;color:var(--gray600);margin-bottom:4px">COST TO DATE</div>
+        <div style="font-size:12px;color:var(--gray600);margin-bottom:4px">COST TO DATE</div>
         <div style="font-size:18px;font-weight:600">${fmt(totalActCost)}</div>
-        <div style="font-size:10px;color:var(--gray600);margin-top:4px">${totalEstCost>0?(totalActCost/totalEstCost*100).toFixed(1)+'% of budget':''}</div>
+        <div style="font-size:12px;color:var(--gray600);margin-top:4px">${totalEstCost>0?(totalActCost/totalEstCost*100).toFixed(1)+'% of budget':''}</div>
       </div>
       <div style="border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center">
-        <div style="font-size:10px;color:var(--gray600);margin-bottom:4px">GROSS PROFIT TO DATE</div>
+        <div style="font-size:12px;color:var(--gray600);margin-bottom:4px">GROSS PROFIT TO DATE</div>
         <div style="font-size:18px;font-weight:600;color:${totalBilled-totalActCost>=0?'var(--green)':'var(--danger)'}">${fmt(totalBilled-totalActCost)}</div>
-        <div style="font-size:10px;color:var(--gray600);margin-top:4px">Billed minus cost</div>
+        <div style="font-size:12px;color:var(--gray600);margin-top:4px">Billed minus cost</div>
       </div>
     </div>
   </div>`;
@@ -7722,7 +8061,7 @@ async function renderPOs() {
     <div class="card-hd">
       <div class="card-title">Purchase Order Log — ${p.job_number} ${p.job_name}</div>
       <div style="display:flex;gap:8px">
-        <select class="fsel" id="po-filter-status" onchange="filterPOs()" style="font-size:11px;padding:4px 8px">
+        <select class="fsel" id="po-filter-status" onchange="filterPOs()" style="font-size:12px;padding:4px 8px">
           <option value="">All Status</option>
           <option>Open</option><option>Ordered</option><option>Received</option>
           <option>Invoiced</option><option>Closed</option><option>Cancelled</option><option>Draft</option><option>Pending Approval</option>
@@ -7756,15 +8095,15 @@ async function renderPOs() {
         return `<tr style="background:${bg}${isOverdue?';border-left:3px solid var(--danger)':''}" onclick="openEditPO('${po.id}')" style="cursor:pointer">
           <td class="mono font-600" style="color:var(--navy)">${po.po_number||'—'}</td>
           <td class="font-600">${po.vendor||'—'}</td>
-          <td style="font-size:11px"><span style="background:var(--gray100);padding:2px 6px;border-radius:4px">${po.cost_code||'—'}</span>${cc?'<br><span style="font-size:9px;color:var(--gray600)">'+cc.description+'</span>':''}</td>
-          <td style="font-size:11px">${po.description||'—'}</td>
-          <td style="font-size:10px;color:var(--gray600)">${ph?ph.phase_name:'—'}</td>
+          <td style="font-size:12px"><span style="background:var(--gray100);padding:2px 6px;border-radius:4px">${po.cost_code||'—'}</span>${cc?'<br><span style="font-size:11px;color:var(--gray600)">'+cc.description+'</span>':''}</td>
+          <td style="font-size:12px">${po.description||'—'}</td>
+          <td style="font-size:12px;color:var(--gray600)">${ph?ph.phase_name:'—'}</td>
           <td class="text-right font-600">${fmt(po.committed_amount)}</td>
           <td class="text-right" style="color:var(--green)">${parseFloat(po.paid_amount||0)>0?fmt(po.paid_amount):'—'}</td>
           <td class="text-right font-600" style="color:${balance>0?'var(--amber)':'var(--green)'}">${balance>0?fmt(balance):'—'}</td>
-          <td style="font-size:11px">${po.issue_date?po.issue_date.substring(0,10):'—'}</td>
-          <td>${statusBadge(po.status)}${po.created_by && state.userNames?.[po.created_by] ? `<div style="font-size:9px;color:var(--gray600);margin-top:2px">by ${esc(state.userNames[po.created_by])}</div>` : ''}</td>
-          <td style="font-size:11px;color:var(--gray600)">${po.invoice_number||'—'}</td>
+          <td style="font-size:12px">${po.issue_date?po.issue_date.substring(0,10):'—'}</td>
+          <td>${statusBadge(po.status)}${po.created_by && state.userNames?.[po.created_by] ? `<div style="font-size:11px;color:var(--gray600);margin-top:2px">by ${esc(state.userNames[po.created_by])}</div>` : ''}</td>
+          <td style="font-size:12px;color:var(--gray600)">${po.invoice_number||'—'}</td>
           <td><div style="display:flex;gap:4px" onclick="event.stopPropagation()">
             ${po.status==='Pending Approval'?`<button class="btn btn-sm admin-only" style="color:var(--green);border-color:var(--green)" title="Approve — the PM can then create the email" onclick="approvePO('${po.id}')">✓ Approve</button>`:''}
             ${po.pdf_url?`<button class="btn btn-sm" title="View attached PO" onclick="openStoredFile('${po.pdf_url}')">📎</button>`:''}
@@ -7790,7 +8129,7 @@ async function renderPOs() {
 
 async function deletePO(poId, projectId) {
   if (!confirm('Move this PO to Trash? You can restore it later from Trash.')) return;
-  await db.from('purchase_orders').update({ deleted_at: new Date().toISOString() }).eq('id', poId);
+  if (!(await saved(db.from('purchase_orders').update({ deleted_at: new Date().toISOString() }).eq('id', poId), 'The delete'))) return;
   toast('PO moved to Trash');
   if (projectId) {
     navigate('project', projectId, 'pos');
@@ -8196,9 +8535,9 @@ async function renderSubs() {
         <td>${sub.trade||'—'}</td>
         <td class="text-right">${fmt(ps.contract_amount)}</td>
         <td class="text-right">${fmt(ps.paid_amount)}</td>
-        <td style="color:${coiColor};font-weight:600;font-size:11px">${sub.coi_expiry||'—'}${daysToExp!==null&&daysToExp<30?` <span style="font-size:10px">(${daysToExp<0?Math.abs(daysToExp)+'d expired':daysToExp+'d left'})</span>`:''}</td>
-        <td style="color:${glColor};font-weight:600;font-size:11px">${sub.gl_expiry||'—'}</td>
-        <td style="color:${wcColor};font-weight:600;font-size:11px">${sub.wc_expiry||'—'}</td>
+        <td style="color:${coiColor};font-weight:600;font-size:12px">${sub.coi_expiry||'—'}${daysToExp!==null&&daysToExp<30?` <span style="font-size:12px">(${daysToExp<0?Math.abs(daysToExp)+'d expired':daysToExp+'d left'})</span>`:''}</td>
+        <td style="color:${glColor};font-weight:600;font-size:12px">${sub.gl_expiry||'—'}</td>
+        <td style="color:${wcColor};font-weight:600;font-size:12px">${sub.wc_expiry||'—'}</td>
         <td><span class="badge b-${(ps.status||'active').toLowerCase()}">${ps.status}</span></td>
       </tr>`;
     }).join('')}
@@ -8345,13 +8684,13 @@ async function renderLiens() {
     `<table><thead><tr><th>Type</th><th>Stage</th><th>Party</th><th>Name</th><th class="text-right">Amount</th><th>Through Date</th><th>Received</th><th>Payment Ref</th><th>Status</th><th style="width:180px"></th></tr></thead><tbody>
     ${(liens||[]).map((l,i)=>`<tr style="background:${i%2===0?'#FFF':'var(--gray50)'}">
       <td><span class="badge ${l.waiver_type==='Conditional'?'b-partial':'b-paid'}">${l.waiver_type||'—'}</span></td>
-      <td style="font-size:11px">${l.subtype||'Progress'}</td>
-      <td style="font-size:11px;color:var(--gray600)">${l.party_type||'—'}</td>
+      <td style="font-size:12px">${l.subtype||'Progress'}</td>
+      <td style="font-size:12px;color:var(--gray600)">${l.party_type||'—'}</td>
       <td class="font-600">${l.party_name||'—'}</td>
       <td class="text-right">${fmt(l.amount)}</td>
       <td>${l.through_date||'—'}</td>
       <td>${l.received_date||'—'}</td>
-      <td class="mono" style="font-size:11px">${l.payment_ref||'—'}</td>
+      <td class="mono" style="font-size:12px">${l.payment_ref||'—'}</td>
       <td><span class="badge b-${(l.status||'pending').toLowerCase()}">${l.status}</span></td>
       <td><div style="display:flex;gap:4px">
         <button class="btn btn-sm" title="Generate waiver PDF for the sub/vendor to sign" onclick="generateInboundWaiver('${l.id}')">📄 Waiver</button>
@@ -8535,11 +8874,11 @@ async function renderWaiversOutstanding() {
         const job = [p.job_number, p.job_name].filter(Boolean).join(' — ') || '—';
         return `<tr>
           <td class="font-600">${esc(l.party_name || '—')}</td>
-          <td style="font-size:11px;color:var(--gray600)">${esc(l.party_type || '—')}</td>
+          <td style="font-size:12px;color:var(--gray600)">${esc(l.party_type || '—')}</td>
           <td>${esc(job)}</td>
           <td class="text-right">${fmt(l.amount)}</td>
-          <td class="mono" style="font-size:11px">${esc(l.payment_ref || '—')}</td>
-          <td style="font-size:11px">${l.subtype || 'Progress'} · ${l.waiver_type || 'Conditional'}</td>
+          <td class="mono" style="font-size:12px">${esc(l.payment_ref || '—')}</td>
+          <td style="font-size:12px">${l.subtype || 'Progress'} · ${l.waiver_type || 'Conditional'}</td>
           <td><div style="display:flex;gap:4px">
             <button class="btn btn-sm" title="Generate the waiver PDF to send" onclick="generateInboundWaiver('${l.id}')">📄 Waiver</button>
             <button class="btn btn-sm" style="color:var(--green);border-color:var(--green)" title="Mark as received" onclick="markWaiverReceived('${l.id}')">✓ Received</button>
@@ -8688,7 +9027,7 @@ function renderAPAgingView() {
   <div class="card" style="margin-bottom:14px">
     <div class="card-hd">
       <div class="card-title">Top Vendors Owed</div>
-      <div style="font-size:11px;color:var(--gray600)">Click a vendor to filter the list below</div>
+      <div style="font-size:12px;color:var(--gray600)">Click a vendor to filter the list below</div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
       ${topVendors.map(([vendor, info]) => `
@@ -8696,9 +9035,9 @@ function renderAPAgingView() {
              style="border:1px solid var(--border);border-radius:8px;padding:10px;cursor:pointer;transition:.12s"
              onmouseover="this.style.borderColor='var(--navy)';this.style.background='var(--gray50)'"
              onmouseout="this.style.borderColor='var(--border)';this.style.background='#fff'">
-          <div style="font-size:11px;font-weight:600;color:var(--gray800);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${vendor}</div>
+          <div style="font-size:12px;font-weight:600;color:var(--gray800);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${vendor}</div>
           <div style="font-size:18px;font-weight:700;color:var(--navy);margin-top:3px">${fmt(info.total)}</div>
-          <div style="font-size:10px;color:var(--gray600);margin-top:1px">${info.count} invoice${info.count===1?'':'s'}</div>
+          <div style="font-size:12px;color:var(--gray600);margin-top:1px">${info.count} invoice${info.count===1?'':'s'}</div>
         </div>
       `).join('')}
     </div>
@@ -8708,7 +9047,7 @@ function renderAPAgingView() {
     <div class="card-hd">
       <div class="card-title">AP Aging — What You Owe Vendors</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <select class="finp" id="ap-filter-job" onchange="renderAPAgingView()" style="font-size:11px;padding:4px 8px;width:auto">
+        <select class="finp" id="ap-filter-job" onchange="renderAPAgingView()" style="font-size:12px;padding:4px 8px;width:auto">
           <option value="">All Jobs</option>
           ${allJobIds.map(jid => {
             const proj = projMap[jid];
@@ -8716,11 +9055,11 @@ function renderAPAgingView() {
             return `<option value="${jid}" ${sel}>${proj ? proj.job_number+' — '+proj.job_name : '(unknown)'}</option>`;
           }).join('')}
         </select>
-        <select class="finp" id="ap-filter-vendor" onchange="renderAPAgingView()" style="font-size:11px;padding:4px 8px;width:auto">
+        <select class="finp" id="ap-filter-vendor" onchange="renderAPAgingView()" style="font-size:12px;padding:4px 8px;width:auto">
           <option value="">All Vendors</option>
           ${allVendors.map(v => `<option value="${v}" ${v===vendorFilter?'selected':''}>${v}</option>`).join('')}
         </select>
-        <select class="finp" id="ap-sort" onchange="renderAPAgingView()" style="font-size:11px;padding:4px 8px;width:auto">
+        <select class="finp" id="ap-sort" onchange="renderAPAgingView()" style="font-size:12px;padding:4px 8px;width:auto">
           <option value="aging-desc" ${sortBy==='aging-desc'?'selected':''}>Sort: Oldest first</option>
           <option value="aging-asc" ${sortBy==='aging-asc'?'selected':''}>Sort: Newest first</option>
           <option value="amount-desc" ${sortBy==='amount-desc'?'selected':''}>Sort: Largest amount</option>
@@ -8751,16 +9090,16 @@ function renderAPAgingView() {
       const invDateStr = pu.invoice_date || '—';
       const dueDateStr = r.dueDate ? r.dueDate.toISOString().split('T')[0] : '—';
       return `<tr style="${rowHighlight(r)};cursor:pointer" onclick="if(event.target.tagName!=='BUTTON')editPurchase('${pu.id}','${pu.project_id||''}')">
-        <td style="font-size:11px;color:var(--gray600)">${r.proj?r.proj.job_number+' — '+r.proj.job_name:'—'}</td>
+        <td style="font-size:12px;color:var(--gray600)">${r.proj?r.proj.job_number+' — '+r.proj.job_name:'—'}</td>
         <td class="font-600">${pu.vendor||'—'}</td>
-        <td class="mono" style="font-size:11px">${pu.invoice_number||'—'}</td>
-        <td class="mono" style="font-size:11px;color:var(--navy)">${pu.po_number||'—'}</td>
-        <td style="font-size:10px"><span style="background:var(--gray100);padding:2px 5px;border-radius:4px">${pu.cost_code||'—'}</span>${r.ccDesc?`<div style="font-size:9px;color:var(--gray600);margin-top:1px">${r.ccDesc}</div>`:''}</td>
-        <td style="font-size:11px">${invDateStr}</td>
-        <td style="font-size:11px">${dueDateStr}</td>
+        <td class="mono" style="font-size:12px">${pu.invoice_number||'—'}</td>
+        <td class="mono" style="font-size:12px;color:var(--navy)">${pu.po_number||'—'}</td>
+        <td style="font-size:12px"><span style="background:var(--gray100);padding:2px 5px;border-radius:4px">${pu.cost_code||'—'}</span>${r.ccDesc?`<div style="font-size:11px;color:var(--gray600);margin-top:1px">${r.ccDesc}</div>`:''}</td>
+        <td style="font-size:12px">${invDateStr}</td>
+        <td style="font-size:12px">${dueDateStr}</td>
         <td class="text-right font-600">${fmt(r.outstanding)}</td>
         <td>${ageBadge(r.daysAging)}</td>
-        <td style="font-size:11px">${dueBadge(r.daysToDue)}</td>
+        <td style="font-size:12px">${dueBadge(r.daysToDue)}</td>
         <td><span class="badge b-${(pu.status||'pending').toLowerCase()}">${pu.status}</span></td>
         <td>
           <div style="display:flex;gap:4px">
@@ -8866,24 +9205,13 @@ async function savePayPurchase() {
   const noteLine = `[Paid ${payAmount.toFixed(2)} on ${payDate} via ${method}${ref?' ref '+ref:''}]`;
   const newNotes = pu.notes ? pu.notes + ' ' + noteLine : noteLine;
 
-  await db.from('purchases').update({
+  if (!(await saved(db.from('purchases').update({
     paid_amount: newPaid,
     status: isFullyPaid ? 'Paid' : pu.status,
     payment_reference: ref || pu.payment_reference,
     notes: newNotes,
-  }).eq('id', purchaseId);
-
-  // Cascade to PO if linked
-  if (pu.po_id) {
-    const { data: po } = await db.from('purchase_orders').select('*').eq('id', pu.po_id).single();
-    if (po) {
-      const newPOPaid = parseFloat(po.paid_amount||0) + payAmount;
-      await db.from('purchase_orders').update({
-        paid_amount: newPOPaid,
-        status: newPOPaid >= parseFloat(po.committed_amount||0)-0.01 ? 'Closed' : 'Invoiced',
-      }).eq('id', pu.po_id);
-    }
-  }
+  }).eq('id', purchaseId), 'The payment'))) return;
+  await adjustPOForBill(pu.po_id, 0, payAmount);
 
   closeModal('modal-pay');
   toast(`Payment of ${fmt(payAmount)} recorded`);
@@ -9074,7 +9402,7 @@ async function renderTrash() {
   <div class="card">
     <div class="card-hd">
       <div class="card-title">🗑 Trash</div>
-      <div style="font-size:11px;color:var(--gray600)">${items.length} item${items.length===1?'':'s'} · deleted items are kept until you permanently delete them</div>
+      <div style="font-size:12px;color:var(--gray600)">${items.length} item${items.length===1?'':'s'} · deleted items are kept until you permanently delete them</div>
     </div>
     <div style="padding:10px 14px;background:#FFF8E1;border-radius:7px;margin:0 14px 4px;font-size:12px;color:var(--gray800)">
       Restoring a job brings back the whole job (its POs, invoices, bills, and labor come with it). Permanent delete cannot be undone.
@@ -9092,9 +9420,9 @@ async function renderTrash() {
         const bg = i%2===0 ? '#FFF' : 'var(--gray50)';
         const title = trashItemTitle(it.type, it.row, projMap);
         return `<tr style="background:${bg}">
-          <td><span title="${it.type.label}">${it.type.icon} <span style="font-size:11px;font-weight:600">${it.type.label}</span></span></td>
+          <td><span title="${it.type.label}">${it.type.icon} <span style="font-size:12px;font-weight:600">${it.type.label}</span></span></td>
           <td class="font-600" style="font-size:12px">${esc(title)}</td>
-          <td style="font-size:11px;color:var(--gray600)">${fmtWhen(it.row.deleted_at)}</td>
+          <td style="font-size:12px;color:var(--gray600)">${fmtWhen(it.row.deleted_at)}</td>
           <td class="text-right">
             <button class="btn btn-sm" style="color:var(--green);border-color:var(--green)" onclick="restoreItem('${it.type.table}','${it.row.id}')">↩ Restore</button>
             <button class="btn btn-sm" style="color:var(--danger);border-color:var(--danger)" onclick="permanentDeleteItem('${it.type.table}','${it.row.id}')">✕ Delete forever</button>
@@ -9107,8 +9435,9 @@ async function renderTrash() {
 }
 
 async function restoreItem(table, id) {
-  const { error } = await db.from(table).update({ deleted_at: null }).eq('id', id);
+  const { data: row, error } = await db.from(table).update({ deleted_at: null }).eq('id', id).select().single();
   if (error) { toast('Error restoring: '+error.message,'error'); return; }
+  if (table === 'purchases' && row) await adjustPOForBill(row.po_id, parseFloat(row.po_amount||0), parseFloat(row.paid_amount||0));
   toast('Restored');
   renderTrash();
 }
@@ -9138,7 +9467,7 @@ async function permanentDeleteItem(table, id) {
       'change_orders','labor_entries','purchases','purchase_orders','invoices',
       'cost_line_items','project_budgets','phases','project_subs'];
     for (const ct of childTables) {
-      await db.from(ct).delete().eq('project_id', id);
+      if (!(await saved(db.from(ct).delete().eq('project_id', id), 'The permanent delete'))) return;
     }
   }
 
@@ -9180,12 +9509,12 @@ async function renderMasterPOs() {
     <div class="card-hd">
       <div class="card-title">Master PO Log — All Jobs</div>
       <div style="display:flex;gap:8px;align-items:center">
-        <select class="fsel" id="master-po-filter" onchange="filterMasterPOs()" style="font-size:11px;padding:4px 8px">
+        <select class="fsel" id="master-po-filter" onchange="filterMasterPOs()" style="font-size:12px;padding:4px 8px">
           <option value="">All Jobs</option>
           <option value="shop">🏪 Shop / Overhead</option>
           ${(projects||[]).map(p=>`<option value="${p.id}">${p.job_number} — ${p.job_name}</option>`).join('')}
         </select>
-        <select class="fsel" id="master-po-status" onchange="filterMasterPOs()" style="font-size:11px;padding:4px 8px">
+        <select class="fsel" id="master-po-status" onchange="filterMasterPOs()" style="font-size:12px;padding:4px 8px">
           <option value="">All Status</option>
           <option>Open</option><option>Ordered</option><option>Received</option>
           <option>Invoiced</option><option>Closed</option><option>Cancelled</option><option>Draft</option><option>Pending Approval</option>
@@ -9216,16 +9545,16 @@ async function renderMasterPOs() {
         const balance = poIsCommitted(po) ? parseFloat(po.committed_amount||0) - parseFloat(po.paid_amount||0) : 0;
         return `<tr style="background:${bg}" data-project="${po.project_id||''}" data-status="${po.status||''}">
           <td class="mono font-600" style="color:var(--navy)">${po.po_number||'—'}</td>
-          <td style="font-size:11px;font-weight:600">${proj?proj.job_number:'🏪 Shop'}</td>
+          <td style="font-size:12px;font-weight:600">${proj?proj.job_number:'🏪 Shop'}</td>
           <td class="font-600">${po.vendor||'—'}</td>
-          <td style="font-size:11px"><span style="background:var(--gray100);padding:2px 6px;border-radius:4px">${po.cost_code||'—'}</span></td>
-          <td style="font-size:11px">${po.description||'—'}</td>
+          <td style="font-size:12px"><span style="background:var(--gray100);padding:2px 6px;border-radius:4px">${po.cost_code||'—'}</span></td>
+          <td style="font-size:12px">${po.description||'—'}</td>
           <td class="text-right font-600">${fmt(po.committed_amount)}</td>
           <td class="text-right" style="color:var(--green)">${parseFloat(po.paid_amount||0)>0?fmt(po.paid_amount):'—'}</td>
           <td class="text-right font-600" style="color:${balance>0?'var(--amber)':'var(--green)'}">${balance>0?fmt(balance):'—'}</td>
-          <td style="font-size:11px">${po.issue_date?po.issue_date.substring(0,10):'—'}</td>
-          <td>${statusBadge(po.status)}${po.created_by && state.userNames?.[po.created_by] ? `<div style="font-size:9px;color:var(--gray600);margin-top:2px">by ${esc(state.userNames[po.created_by])}</div>` : ''}</td>
-          <td style="font-size:11px;color:var(--gray600)">${po.invoice_number||'—'}</td>
+          <td style="font-size:12px">${po.issue_date?po.issue_date.substring(0,10):'—'}</td>
+          <td>${statusBadge(po.status)}${po.created_by && state.userNames?.[po.created_by] ? `<div style="font-size:11px;color:var(--gray600);margin-top:2px">by ${esc(state.userNames[po.created_by])}</div>` : ''}</td>
+          <td style="font-size:12px;color:var(--gray600)">${po.invoice_number||'—'}</td>
           <td><div style="display:flex;gap:4px" onclick="event.stopPropagation()">
             ${po.status==='Pending Approval'?`<button class="btn btn-sm admin-only" style="color:var(--green);border-color:var(--green)" title="Approve — the PM can then create the email" onclick="approvePO('${po.id}')">✓ Approve</button>`:''}
             ${po.pdf_url?`<button class="btn btn-sm" title="View attached PO" onclick="openStoredFile('${po.pdf_url}')">📎</button>`:''}
@@ -9291,10 +9620,10 @@ async function renderMasterSubs() {
       return `<tr style="background:${bg};cursor:pointer" onclick="editSub('${sub.id}')">
         <td class="font-600">${sub.company_name}</td>
         <td>${sub.trade||'—'}</td>
-        <td style="font-size:11px;color:var(--gray600)">${sub.contact_name||'—'}${sub.contact_phone?' · '+sub.contact_phone:''}</td>
-        <td style="color:${expColor(sub.coi_expiry)};font-weight:600;font-size:11px">${expLabel(sub.coi_expiry)}</td>
-        <td style="color:${expColor(sub.gl_expiry)};font-weight:600;font-size:11px">${expLabel(sub.gl_expiry)}</td>
-        <td style="color:${expColor(sub.wc_expiry)};font-weight:600;font-size:11px">${expLabel(sub.wc_expiry)}</td>
+        <td style="font-size:12px;color:var(--gray600)">${sub.contact_name||'—'}${sub.contact_phone?' · '+sub.contact_phone:''}</td>
+        <td style="color:${expColor(sub.coi_expiry)};font-weight:600;font-size:12px">${expLabel(sub.coi_expiry)}</td>
+        <td style="color:${expColor(sub.gl_expiry)};font-weight:600;font-size:12px">${expLabel(sub.gl_expiry)}</td>
+        <td style="color:${expColor(sub.wc_expiry)};font-weight:600;font-size:12px">${expLabel(sub.wc_expiry)}</td>
         <td><span class="badge ${sub.active?'b-active':'b-hold'}">${sub.active?'Active':'Inactive'}</span></td>
         <td onclick="event.stopPropagation()"><button class="btn btn-sm" onclick="editSub('${sub.id}')">Edit</button></td>
       </tr>`;
@@ -9444,19 +9773,19 @@ function renderMasterAPView() {
     <div class="card-hd">
       <div class="card-title">AP Master — All Vendor Invoices</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <input class="finp" id="map-search" placeholder="Search…" oninput="renderMasterAPView()" style="font-size:11px;padding:4px 8px;width:140px;display:inline-block">
-        <select class="finp" id="map-filter-job" onchange="renderMasterAPView()" style="font-size:11px;padding:4px 8px;width:auto">
+        <input class="finp" id="map-search" placeholder="Search…" oninput="renderMasterAPView()" style="font-size:12px;padding:4px 8px;width:140px;display:inline-block">
+        <select class="finp" id="map-filter-job" onchange="renderMasterAPView()" style="font-size:12px;padding:4px 8px;width:auto">
           <option value="">All Jobs</option>
           ${allJobIds.map(jid => {
             const proj = projMap[jid]; const sel = jid === jobFilter ? 'selected' : '';
             return `<option value="${jid}" ${sel}>${proj ? proj.job_number+' — '+proj.job_name : '(unknown)'}</option>`;
           }).join('')}
         </select>
-        <select class="finp" id="map-filter-vendor" onchange="renderMasterAPView()" style="font-size:11px;padding:4px 8px;width:auto">
+        <select class="finp" id="map-filter-vendor" onchange="renderMasterAPView()" style="font-size:12px;padding:4px 8px;width:auto">
           <option value="">All Vendors</option>
           ${allVendors.map(v => `<option value="${v}" ${v===vendorFilter?'selected':''}>${v}</option>`).join('')}
         </select>
-        <select class="finp" id="map-filter-status" onchange="renderMasterAPView()" style="font-size:11px;padding:4px 8px;width:auto">
+        <select class="finp" id="map-filter-status" onchange="renderMasterAPView()" style="font-size:12px;padding:4px 8px;width:auto">
           <option value="">All Statuses</option>
           <option value="Pending" ${statusFilter==='Pending'?'selected':''}>Pending</option>
           <option value="Approved" ${statusFilter==='Approved'?'selected':''}>Approved</option>
@@ -9478,12 +9807,12 @@ function renderMasterAPView() {
       const pu = r.pu;
       const bal = parseFloat(pu.po_amount||0) - parseFloat(pu.paid_amount||0);
       return `<tr style="cursor:pointer" onclick="if(event.target.tagName!=='BUTTON')editPurchase('${pu.id}','${pu.project_id||''}')">
-        <td style="font-size:11px;color:var(--gray600)">${r.proj?r.proj.job_number+' — '+r.proj.job_name:'—'}</td>
+        <td style="font-size:12px;color:var(--gray600)">${r.proj?r.proj.job_number+' — '+r.proj.job_name:'—'}</td>
         <td class="font-600">${pu.vendor||'—'}</td>
-        <td class="mono" style="font-size:11px">${pu.invoice_number||'—'}</td>
-        <td class="mono" style="font-size:11px;color:var(--navy)">${pu.po_number||'—'}</td>
-        <td style="font-size:10px"><span style="background:var(--gray100);padding:2px 5px;border-radius:4px">${pu.cost_code||'—'}</span></td>
-        <td style="font-size:11px">${pu.invoice_date||'—'}</td>
+        <td class="mono" style="font-size:12px">${pu.invoice_number||'—'}</td>
+        <td class="mono" style="font-size:12px;color:var(--navy)">${pu.po_number||'—'}</td>
+        <td style="font-size:12px"><span style="background:var(--gray100);padding:2px 5px;border-radius:4px">${pu.cost_code||'—'}</span></td>
+        <td style="font-size:12px">${pu.invoice_date||'—'}</td>
         <td class="text-right font-600">${fmt(pu.po_amount)}</td>
         <td class="text-right" style="color:var(--green)">${parseFloat(pu.paid_amount||0)>0?fmt(pu.paid_amount):'—'}</td>
         <td class="text-right font-600" style="color:${bal>0?'var(--amber)':'var(--green)'}">${bal>0?fmt(bal):'—'}</td>
@@ -9555,15 +9884,15 @@ function renderMasterARView() {
     <div class="card-hd">
       <div class="card-title">AR Master — All Client Invoices / Pay Apps</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <input class="finp" id="mar-search" placeholder="Search…" oninput="renderMasterARView()" style="font-size:11px;padding:4px 8px;width:140px">
-        <select class="finp" id="mar-filter-job" onchange="renderMasterARView()" style="font-size:11px;padding:4px 8px;width:auto">
+        <input class="finp" id="mar-search" placeholder="Search…" oninput="renderMasterARView()" style="font-size:12px;padding:4px 8px;width:140px">
+        <select class="finp" id="mar-filter-job" onchange="renderMasterARView()" style="font-size:12px;padding:4px 8px;width:auto">
           <option value="">All Jobs</option>
           ${allJobIds.map(jid => {
             const proj = projMap[jid]; const sel = jid === jobFilter ? 'selected' : '';
             return `<option value="${jid}" ${sel}>${proj ? proj.job_number+' — '+proj.job_name : '(unknown)'}</option>`;
           }).join('')}
         </select>
-        <select class="finp" id="mar-filter-status" onchange="renderMasterARView()" style="font-size:11px;padding:4px 8px;width:auto">
+        <select class="finp" id="mar-filter-status" onchange="renderMasterARView()" style="font-size:12px;padding:4px 8px;width:auto">
           <option value="">All Statuses</option>
           <option value="Pending" ${statusFilter==='Pending'?'selected':''}>Pending</option>
           <option value="Paid" ${statusFilter==='Paid'?'selected':''}>Paid</option>
@@ -9586,10 +9915,10 @@ function renderMasterARView() {
       const ret = parseFloat(i.billed_amount||0)*(parseFloat(i.retainage_pct||0)/100);
       const net = parseFloat(i.billed_amount||0)-ret;
       return `<tr style="cursor:pointer" onclick="if(event.target.tagName!=='BUTTON')openEditInvoice('${i.id}','${i.project_id||''}')">
-        <td style="font-size:11px;color:var(--gray600)">${r.proj?r.proj.job_number+' — '+r.proj.job_name:'—'}</td>
+        <td style="font-size:12px;color:var(--gray600)">${r.proj?r.proj.job_number+' — '+r.proj.job_name:'—'}</td>
         <td class="mono font-600">${i.invoice_number||'—'}</td>
-        <td style="font-size:11px">${i.invoice_date||'—'}</td>
-        <td style="font-size:11px">${i.description||'—'}</td>
+        <td style="font-size:12px">${i.invoice_date||'—'}</td>
+        <td style="font-size:12px">${i.description||'—'}</td>
         <td class="text-right font-600">${fmt(i.billed_amount)}</td>
         <td class="text-right">${fmt(ret)}</td>
         <td class="text-right">${fmt(net)}</td>
@@ -9661,15 +9990,15 @@ function renderMasterCOsView() {
     <div class="card-hd">
       <div class="card-title">Change Order Log — All Jobs</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <input class="finp" id="mco-search" placeholder="Search…" oninput="renderMasterCOsView()" style="font-size:11px;padding:4px 8px;width:140px">
-        <select class="finp" id="mco-filter-job" onchange="renderMasterCOsView()" style="font-size:11px;padding:4px 8px;width:auto">
+        <input class="finp" id="mco-search" placeholder="Search…" oninput="renderMasterCOsView()" style="font-size:12px;padding:4px 8px;width:140px">
+        <select class="finp" id="mco-filter-job" onchange="renderMasterCOsView()" style="font-size:12px;padding:4px 8px;width:auto">
           <option value="">All Jobs</option>
           ${allJobIds.map(jid => {
             const proj = projMap[jid]; const sel = jid === jobFilter ? 'selected' : '';
             return `<option value="${jid}" ${sel}>${proj ? proj.job_number+' — '+proj.job_name : '(unknown)'}</option>`;
           }).join('')}
         </select>
-        <select class="finp" id="mco-filter-status" onchange="renderMasterCOsView()" style="font-size:11px;padding:4px 8px;width:auto">
+        <select class="finp" id="mco-filter-status" onchange="renderMasterCOsView()" style="font-size:12px;padding:4px 8px;width:auto">
           <option value="">All Statuses</option>
           <option value="Pending" ${statusFilter==='Pending'?'selected':''}>Pending</option>
           <option value="Submitted" ${statusFilter==='Submitted'?'selected':''}>Submitted</option>
@@ -9689,13 +10018,13 @@ function renderMasterCOsView() {
     ${filtered.map(r=>{
       const c = r.c;
       return `<tr style="cursor:pointer" onclick="if(event.target.tagName!=='BUTTON')openEditCO('${c.id}','${c.project_id||''}')">
-        <td style="font-size:11px;color:var(--gray600)">${r.proj?r.proj.job_number+' — '+r.proj.job_name:'—'}</td>
+        <td style="font-size:12px;color:var(--gray600)">${r.proj?r.proj.job_number+' — '+r.proj.job_name:'—'}</td>
         <td class="mono font-600">${c.co_number||'—'}</td>
-        <td style="font-size:11px">${c.description||'—'}</td>
-        <td style="font-size:11px">${c.co_type||'—'}</td>
+        <td style="font-size:12px">${c.description||'—'}</td>
+        <td style="font-size:12px">${c.co_type||'—'}</td>
         <td class="text-right font-600 ${parseFloat(c.amount||0)<0?'text-red':'text-green'}">${fmt(c.amount)}</td>
-        <td style="font-size:11px">${c.submitted_date||'—'}</td>
-        <td style="font-size:11px">${c.approved_date||'—'}</td>
+        <td style="font-size:12px">${c.submitted_date||'—'}</td>
+        <td style="font-size:12px">${c.approved_date||'—'}</td>
         <td><span class="badge ${c.status==='Approved'?'b-paid':c.status==='Rejected'?'b-overdue':c.status==='Submitted'?'b-partial':'b-pending'}">${c.status}</span></td>
         <td><div style="display:flex;gap:4px" onclick="event.stopPropagation()">
           ${c.pdf_url?`<button class="btn btn-sm" title="View CO doc" onclick="openStoredFile('${c.pdf_url}')">📎</button>`:''}
@@ -9943,9 +10272,10 @@ function printVoucherCheck({ payee, amount, memo, date, checkNumber, payeeAddres
   }
   const addrLines = splitAddr(payeeAddress);
   const addrHtml = addrLines.length ? addrLines.map(l => `<div>${esc(l)}</div>`).join('') : '';
-  // Signature image — ST120_SIG_B64 lives in assets.js. Toggle in the alignment
+  // Signature image — loaded from private storage by ensureSignature(). Toggle in the alignment
   // panel lets you suppress it for void/hand-signed runs.
-  const sigSrc = (typeof ST120_SIG_B64 !== 'undefined' && ST120_SIG_B64) ? `data:image/png;base64,${ST120_SIG_B64}` : '';
+  const sigSrc = window.ST120_SIG_B64 ? `data:image/png;base64,${window.ST120_SIG_B64}` : '';
+  if (!sigSrc) toast('Your signature did not load, so sign this check by hand', 'error');
   const stub = () => `
     <div class="stub">
       <table class="stub-tbl">
@@ -10193,7 +10523,7 @@ async function printVendorCheck(purchaseId) {
   if (error) { toast('Could not save check: ' + error.message, 'error'); return; }
   // Offer to track a lien waiver back for this payment (vendor checks have a project).
   if (pu.project_id && confirm(`Track a lien waiver from ${pu.vendor || 'this vendor'} for this payment?\n\n(Creates a pending waiver you can generate + chase.)`)) {
-    await db.from('lien_waivers').insert({
+    await saved(db.from('lien_waivers').insert({
       project_id: pu.project_id,
       company_id: companyId,
       waiver_type: 'Conditional',
@@ -10204,9 +10534,10 @@ async function printVendorCheck(purchaseId) {
       payment_ref: `Check #${checkNumber}`,
       check_id: chk ? chk.id : null,
       status: 'Pending',
-    });
+    }), 'The lien waiver reminder');
   }
   toast(`Check #${checkNumber} recorded for ${pu.vendor || 'vendor'}`);
+  await ensureSignature();
   printVoucherCheck({ payee: pu.vendor || '', amount, memo, date: today(), checkNumber, payeeAddress });
 }
 
@@ -10408,7 +10739,7 @@ async function saveAndPrintManualCheck() {
   if (error) { toast('Could not save check: ' + error.message, 'error'); return; }
   // Optionally create a pending lien waiver tied to this check.
   if (needsWaiver && waiverJobId) {
-    await db.from('lien_waivers').insert({
+    await saved(db.from('lien_waivers').insert({
       project_id: waiverJobId,
       company_id: companyId,
       waiver_type: 'Conditional',
@@ -10419,7 +10750,7 @@ async function saveAndPrintManualCheck() {
       payment_ref: `Check #${checkNumber}`,
       check_id: chk ? chk.id : null,
       status: 'Pending',
-    });
+    }), 'The lien waiver reminder');
     toast(`Check #${checkNumber} recorded + waiver pending for ${payee}`);
   } else {
     toast(`Check #${checkNumber} recorded for ${payee}`);
@@ -10427,6 +10758,7 @@ async function saveAndPrintManualCheck() {
   closeModal('modal-check');
   // Keep the address: without this it prints once and is lost.
   await persistPayeeAddress(payee, payeeAddress);
+  await ensureSignature();
   printVoucherCheck({ payee, amount, memo, date, checkNumber, payeeAddress });
 }
 
@@ -10485,6 +10817,7 @@ async function reprintCheck(checkId) {
   // run only for invoice-linked checks (purchase_id set), so every manually written
   // check reprinted with a blank address even though its address was on file.
   const payeeAddress = await addressForCheck(c);
+  await ensureSignature();
   printVoucherCheck({ payee: c.payee, amount: c.amount, memo: c.memo, date: c.check_date, checkNumber: c.check_number, payeeAddress });
 }
 
@@ -11562,8 +11895,8 @@ async function renderInboxQueueList() {
     // Company badge — which company this invoice routed to (via its PO).
     const rowCo = r.company_id ? (state.companies||[]).find(c => c.id === r.company_id) : null;
     const coBadge = rowCo
-      ? `<span title="Routed to ${esc(rowCo.name)}" style="margin-right:6px;font-size:10px;font-weight:700;color:#fff;background:${esc(rowCo.color||'#1B2A5E')};padding:2px 7px;border-radius:8px">${esc(rowCo.short_name || rowCo.name)}</span>`
-      : `<span title="No company — no PO match. Pick one when confirming." style="margin-right:6px;font-size:10px;font-weight:600;color:#92400E;background:#FEF3C7;padding:2px 7px;border-radius:8px">? company</span>`;
+      ? `<span title="Routed to ${esc(rowCo.name)}" style="margin-right:6px;font-size:12px;font-weight:700;color:#fff;background:${esc(rowCo.color||'#1B2A5E')};padding:2px 7px;border-radius:8px">${esc(rowCo.short_name || rowCo.name)}</span>`
+      : `<span title="No company — no PO match. Pick one when confirming." style="margin-right:6px;font-size:12px;font-weight:600;color:#92400E;background:#FEF3C7;padding:2px 7px;border-radius:8px">? company</span>`;
     const ccDisplay = r.matched_cost_code ? ` · cc ${esc(r.matched_cost_code)}` : '';
     const matchLabelFull = r.parsed_po_number
       ? (r.matched_po_id ? `PO ${esc(r.parsed_po_number)} → ${esc(proj ? (proj.job_number+' '+proj.job_name) : 'matched')}${ccDisplay}` : `PO ${esc(r.parsed_po_number)} <span style="color:#b45309">(no app match)</span>`)
@@ -11573,14 +11906,14 @@ async function renderInboxQueueList() {
     return `<tr style="border-top:1px solid var(--gray200,#e5e7eb)">
       <td style="padding:8px 10px">
         ${coBadge}${vendorDisplay ? esc(vendorDisplay) : '<span style="color:#b45309">— no vendor —</span>'}
-        ${isStmt ? '<span title="Looks like a statement, not an invoice" style="margin-left:6px;font-size:10px;background:#FEF3C7;color:#92400E;padding:1px 6px;border-radius:8px">possible statement</span>' : ''}
+        ${isStmt ? '<span title="Looks like a statement, not an invoice" style="margin-left:6px;font-size:12px;background:#FEF3C7;color:#92400E;padding:1px 6px;border-radius:8px">possible statement</span>' : ''}
       </td>
-      <td style="padding:8px 10px;font-size:11px;color:var(--gray500,#9ca3af);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.attachment_name||'')}">${esc(r.attachment_name||'')}</td>
+      <td style="padding:8px 10px;font-size:12px;color:var(--gray500,#9ca3af);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.attachment_name||'')}">${esc(r.attachment_name||'')}</td>
       <td style="padding:8px 10px">${esc(r.parsed_invoice_number || '—')}</td>
       <td style="padding:8px 10px">${esc(r.parsed_invoice_date || '—')}</td>
       <td style="padding:8px 10px;text-align:right">${fmt$(r.parsed_amount_due)}</td>
       <td style="padding:8px 10px;font-size:12px">${matchLabelFull}</td>
-      <td style="padding:8px 10px;font-size:11px;color:var(--gray500,#9ca3af)">${esc((r.email_from||'').split('@')[0])}<br>${r.email_received_at ? new Date(r.email_received_at).toLocaleDateString() : ''}</td>
+      <td style="padding:8px 10px;font-size:12px;color:var(--gray500,#9ca3af)">${esc((r.email_from||'').split('@')[0])}<br>${r.email_received_at ? new Date(r.email_received_at).toLocaleDateString() : ''}</td>
       <td style="padding:8px 10px;white-space:nowrap">
         <button class="btn" style="padding:4px 8px;font-size:12px" onclick="viewInboxPdf('${r.id}')">View</button>
         <button class="btn" style="padding:4px 8px;font-size:12px" title="Open the PDF and the edit form side by side" onclick="editInboxRowSplit('${r.id}')">Edit + PDF</button>
@@ -11589,7 +11922,7 @@ async function renderInboxQueueList() {
         ${r.matched_po_id ? `<button class="btn" style="padding:4px 8px;font-size:12px" title="This is a PO document — attach it to PO ${esc(r.parsed_po_number||'')} instead of logging a cost" onclick="fileInboxRowAsPO('${r.id}')">It's a PO</button>` : ''}
         <button class="btn" style="padding:4px 8px;font-size:12px" onclick="dismissInboxRow('${r.id}')">Dismiss</button>
       </td>
-      ${r.error_note ? `<td style="padding:8px 10px;font-size:11px;color:#b45309" title="${esc(r.error_note)}">⚠</td>` : '<td></td>'}
+      ${r.error_note ? `<td style="padding:8px 10px;font-size:12px;color:#b45309" title="${esc(r.error_note)}">⚠</td>` : '<td></td>'}
     </tr>`;
   }).join('');
 
@@ -11860,10 +12193,26 @@ async function generateST120() {
   }
 }
 
+// Joe's signature is kept in private storage and only loads after login. Never put it back in
+// assets.js: that file is served to anyone who opens the site.
+const SIGNATURE_PATH = '_company/joe-signature.png';
+let _signatureLoad = null;
+function ensureSignature() {
+  if (window.ST120_SIG_B64) return Promise.resolve(true);
+  _signatureLoad = _signatureLoad || (async () => {
+    const f = await fetchStoredFileBase64(SIGNATURE_PATH);
+    if (f && f.base64) window.ST120_SIG_B64 = f.base64;
+    else _signatureLoad = null;      // let the next document try again
+    return !!window.ST120_SIG_B64;
+  })();
+  return _signatureLoad;
+}
+
 // Build a filled, signed ST-120.1 for a given project + vendor.
 // Returns { bytes, base64, fileName }. Throws on failure (caller handles toast).
 // Used by both the standalone generator (download) and the PO email flow (attach).
 async function buildST120Bytes(project, vendor) {
+  if (!(await ensureSignature())) throw new Error('your signature did not load. Check your connection and try again');
   const PDFLib = await ensurePdfLib();
   const ident = companyDocIdentity();
   const { street, city, st, zip } = _splitAddress(vendor.address || '');
@@ -11892,7 +12241,7 @@ async function buildST120Bytes(project, vendor) {
   set('type or print name and title of owner', 'Joseph DeMasi');
   set('date prepared', datePrepared);
   try { form.getCheckBox('box a').check(); } catch (e) { console.warn('box a miss'); }
-  const png = await doc.embedPng(_b64ToBytes(ST120_SIG_B64));
+  const png = await doc.embedPng(_b64ToBytes(window.ST120_SIG_B64));
   const w = 160, h = 160 * (png.height / png.width);
   doc.getPages()[1].drawImage(png, { x: 46, y: 38, width: w, height: h });
   form.flatten();
@@ -12753,7 +13102,7 @@ async function renderUsers() {
         <input class="finp" id="set-po-cc" placeholder="accounting@tetra-mechanical.com" style="width:260px" value="${esc(state.settings?.po_cc_email || '')}"></div>
       <button class="btn btn-red" onclick="savePOSettings()">Save</button>
     </div>
-    <div style="padding:0 16px 12px;font-size:11px;color:var(--gray600)">PM POs above the limit save as <b>Pending Approval</b>; approve them from the PO Log. Admin POs are never held.</div>
+    <div style="padding:0 16px 12px;font-size:12px;color:var(--gray600)">PM POs above the limit save as <b>Pending Approval</b>; approve them from the PO Log. Admin POs are never held.</div>
   </div>
   <div class="card">
     <div class="card-hd"><div class="card-title">Users</div></div>
@@ -12843,6 +13192,7 @@ async function init() {
   state.employees = employees || [];
   renderSidebarProjects();
   renderCompanySwitcher();
+  ensureSignature();   // warm up; documents wait for it if it isn't back yet
   if (isAdmin()) await renderDashboard();
   else navigate('my-jobs');
 }

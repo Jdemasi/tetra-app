@@ -460,6 +460,26 @@ Parked pending a real first user/hire:
 
 <!-- newest first; one block per code-changing session -->
 
+### 2026-12-29 — Budget & Forecast, to-do list, crew week, safer saves, plain menu
+Joe's standing rule for this app: everything easy to see, understand and input.
+- **SQL**: `migrations/2026-12-29_add_forecast_cost.sql` adds nullable `project_budgets.forecast_cost`.
+- **Budget & Forecast** (`renderForecast`, module key still `bva`) replaces Budget vs Actual, and jobs
+  open on it. Math is in `computeForecast()` (pure). `forecast_cost` is the expected FINAL cost, not
+  the amount left, so issuing a PO lowers "still to buy" by itself. NULL = assume the budget.
+- **To do**: `jobTodos()` feeds both the job page and the dashboard. Dashboard job lines show the
+  forecast. Jobs with no budget are left out of Estimated Profit (they counted as 100% profit).
+- **Crew week**: `renderCrewWeek`/`saveCrewWeek` enter a whole crew's hours on one page.
+- **Saves**: `saved(query, what)` reports any failed write; use it for new writes. A success toast
+  can't cover an error from the same click. SOV import adds new lines before removing old ones. A
+  pay app whose lines fail to save is removed.
+- **Bills and POs**: `adjustPOForBill()` keeps PO billed/paid right on add, edit, move, pay, trash and
+  restore (by difference). `trashBill()` is the only way to trash a bill. A $0 PO no longer closes itself.
+- **Signature**: out of `assets.js` (public). `ensureSignature()` loads
+  `tetra-files/_company/joe-signature.png` after login. Never put it back in a repo file.
+- `today()` is local time; it was UTC, so evening entries and checks got tomorrow's date.
+- **Menu**: grouped Overview / Jobs / Money in / Money out / Company, with plain names (old name in the
+  tooltip). View keys unchanged. Larger, higher-contrast text on screens; printed documents untouched.
+
 ### 2026-12-28 — PO totals, G702 to-date math, WIP billings, pay app collections, COs to SOV
 - **PO totals**: `poTotals()`/`poIsCommitted()` leave Cancelled POs out of committed and
   balance, and total Draft + Pending Approval in a "Draft / Not Issued" card

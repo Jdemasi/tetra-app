@@ -170,6 +170,11 @@ body.inbox-split-mode #modal-purchase .modal{width:46vw;max-width:none;max-heigh
 
 /* ── PM role: admin-only controls hidden. The database (RLS) enforces the same
    limits — this only keeps PMs from clicking buttons that would do nothing. ── */
+body.role-viewer .sb-item[data-view="users"], body.role-viewer .sb-item[data-view="trash"],
+body.role-viewer .sb-item[data-view="master-inbox"], body.role-viewer #btn-new-project,
+body.role-viewer #phone-bar .add, body.role-viewer .no-viewer { display:none !important; }
+body.role-viewer .fc-money { border-color:transparent; background:transparent; }
+body.role-viewer #content input:disabled, body.role-viewer #content select:disabled { background:transparent; border-color:transparent; color:inherit; opacity:1; -webkit-text-fill-color:currentColor; }
 body.role-pm .admin-only,
 body.role-pm .sb-mod[data-module="profit"],
 body.role-pm [onclick*="delete" i],
@@ -447,7 +452,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #4C7
 
 <div id="drawer-bg" onclick="openDrawer(false)"></div>
 <nav id="phone-bar" aria-label="Main">
-  <button onclick="closeSheet();navigate(isAdmin()?'dashboard':'my-jobs')"><b>⌂</b>Home</button>
+  <button onclick="closeSheet();navigate(seesAll()?'dashboard':'my-jobs')"><b>⌂</b>Home</button>
   <button onclick="phoneJobs()"><b>▤</b>Jobs</button>
   <button class="add" onclick="phoneAdd()"><b>+</b><br>Add</button>
   <button onclick="openDrawer(true)"><b>☰</b>Menu</button>
@@ -1603,23 +1608,27 @@ async function saved(query, what) {
   return false;
 }
 
-// Moves a PO's billed and paid amounts when one of its bills is added, changed, paid, trashed or
-// restored. Works in differences, so amounts typed on the PO by hand are kept.
+// Call after one of a PO's bills is added, changed, paid, trashed or restored.
+// The database trigger tetra_purchases_totals has already re-added the PO's billed and paid amounts
+// from its bills, so NEVER write those two columns here: that counts the bill twice. This only moves
+// the status. `paid` is how much this change added to what's been paid.
 async function adjustPOForBill(poId, billed, paid, extra = {}) {
   billed = billed || 0; paid = paid || 0;
   if (!poId || (!billed && !paid)) return true;
   const { data: po, error } = await db.from('purchase_orders').select('*').eq('id', poId).single();
   if (error || !po) { toast('The bill is saved, but its PO could not be updated', 'error'); return false; }
-  const invoiced = Math.max(0, parseFloat(po.invoiced_amount||0) + billed);
-  const paidTotal = Math.max(0, parseFloat(po.paid_amount||0) + paid);
+  const invoiced = parseFloat(po.invoiced_amount||0), paidTotal = parseFloat(po.paid_amount||0);
   const committed = parseFloat(po.committed_amount||0);
   let status = po.status;
   if (poIsCommitted(po)) {
+    const closedByHand = status === 'Closed' && paidTotal - paid < committed - 0.01;
     if (committed > 0 && paidTotal >= committed - 0.01) status = 'Closed';
+    else if (closedByHand) status = 'Closed';
     else if (invoiced > 0 || paidTotal > 0) status = 'Invoiced';
     else if (['Invoiced','Closed'].includes(status)) status = 'Open';
   }
-  return saved(db.from('purchase_orders').update({ invoiced_amount: invoiced, paid_amount: paidTotal, status, ...extra }).eq('id', poId), `PO ${po.po_number||''} update`);
+  if (status === po.status && !Object.keys(extra).length) return true;
+  return saved(db.from('purchase_orders').update({ status, ...extra }).eq('id', poId), `PO ${po.po_number||''} update`);
 }
 
 // Trash a vendor bill and take it off its PO. Used by both delete buttons.
@@ -1643,7 +1652,10 @@ async function addToApprovedCOs(projectId, delta) {
   return true;
 }
 
-function openModal(id) { $(id).classList.add('open'); }
+function openModal(id) {
+  if (isViewer()) { toast('Your login is view only', 'error'); return; }
+  $(id).classList.add('open');
+}
 function closeModal(id) {
   $(id).classList.remove('open');
   // If the purchase modal closes while in side-by-side edit, tear down split mode.
@@ -1674,7 +1686,8 @@ $('btn-new-project').addEventListener('click', () => {
 
 function navigate(view, projectId=null, module=null, fromBack=false) {
   // PMs never land on admin-only screens, even via an old link or button.
-  if (!isAdmin()) {
+  if (isViewer() && VIEWER_HIDDEN.has(view)) view = 'dashboard';
+  if (!seesAll()) {
     if (ADMIN_VIEWS.has(view)) { view = 'my-jobs'; projectId = null; module = null; }
     if (view === 'project' && module === 'profit') module = 'setup';
   }
@@ -1767,7 +1780,7 @@ function updateBreadcrumb() {
   else if (state.view === 'project' && state.activeProject) {
     const p = state.activeProject;
     const modNames = {setup:'Job Setup',purchases:'Vendor Bills',labor:'Time & Labor',cos:'Change Orders',invoices:'Other Invoices',payapps:'Pay Applications',phases:'Phases & Hours',bva:'Budget & Forecast',pos:'Purchase Orders',subs:'Subcontractors',liens:'Lien Waivers',profit:'Profit Report'};
-    html = `<span onclick="navigate('${isAdmin()?'dashboard':'my-jobs'}')" style="cursor:pointer">${isAdmin()?'Dashboard':'My Jobs'}</span><span class="sep">/</span><span onclick="navigate('project','${p.id}','setup')" style="cursor:pointer">${p.job_number} — ${p.job_name}</span>`;
+    html = `<span onclick="navigate('${seesAll()?'dashboard':'my-jobs'}')" style="cursor:pointer">${seesAll()?'Dashboard':'My Jobs'}</span><span class="sep">/</span><span onclick="navigate('project','${p.id}','setup')" style="cursor:pointer">${p.job_number} — ${p.job_name}</span>`;
     if (state.activeModule) html += `<span class="sep">/</span><span class="cur">${modNames[state.activeModule]||''}</span>`;
   }
   $('breadcrumb').innerHTML = html;
@@ -2040,7 +2053,7 @@ async function portfolioOpenProject(companyId, projectId) {
   if (!companyId || !projectId) return;
   if (companyId !== state.activeCompanyId) {
     state.activeCompanyId = companyId;
-    try { await db.from('app_settings').upsert({ key: 'active_company_id', value: companyId }); } catch(e) {}
+    if (isAdmin()) { try { await db.from('app_settings').upsert({ key: 'active_company_id', value: companyId }); } catch(e) {} }
     const { data: projects } = await withCompany(db.from('projects').select('*').is('deleted_at',null)).order('created_at');
     state.projects = projects || [];
     renderSidebarProjects();
@@ -5939,7 +5952,7 @@ async function renderForecast() {
   const { rows, t } = computeForecast({ project: p, budgets, lineItems, pos, purchases, labor });
   window._fc = { rows, projectId: p.id };
   const open = state.fcOpen = state.fcOpen || {};
-  const admin = isAdmin();
+  const admin = seesAll();
   const done = p.status === 'Complete';
 
   // Headline: one sentence. PMs don't see contract or profit.
@@ -5948,8 +5961,8 @@ async function renderForecast() {
   const tone = t.budget <= 0 ? 'none' : (admin && t.profit < 0) || (!even && diff < 0) ? 'bad' : 'good';
   let head, sub;
   if (t.budget <= 0) {
-    head = 'Add a budget to see where this job is headed';
-    sub = 'Type what you planned to spend in the Budget column below.';
+    head = isViewer() ? 'No forecast yet' : 'Add a budget to see where this job is headed';
+    sub = isViewer() ? 'No budget has been entered for this job yet.' : 'Type what you planned to spend in the Budget column below.';
   } else if (admin && t.contract > 0) {
     head = `${done?'This job':'On track to'} ${t.profit>=0?(done?'made':'make'):(done?'lost':'lose')} ${fmt(Math.abs(t.profit))}`;
     sub = `${fmt(t.contract)} contract − ${fmt(t.final)} final cost. ` + (even ? 'Same as planned.' : `${fmt(Math.abs(diff))} ${diff>0?'better':'worse'} than planned.`);
@@ -5978,7 +5991,7 @@ async function renderForecast() {
     ${todo.map(todoRow).join('')}</div>` : ''}
   <div class="card">
     <div class="fc-title">Where the money goes</div>
-    <div class="fc-help">Click a white box to change it. Click a name to see its POs. "Still to buy" goes down by itself when you issue a PO.</div>
+    <div class="fc-help no-viewer">Click a white box to change it. Click a name to see its POs. "Still to buy" goes down by itself when you issue a PO.</div>
     <div class="tbl-wrap"><table class="fc-tbl"><thead><tr><th></th><th>Budget</th><th>Bought</th><th>Still to buy</th><th>Final cost</th><th>Result</th></tr></thead><tbody>
     ${rows.map(r => `<tr>
       <td><button class="fc-name" aria-expanded="${!!open[r.cat]}" onclick="toggleForecastRow('${r.cat}')"><span>${open[r.cat]?'▾':'▸'}</span>${esc(r.name)}</button></td>
@@ -12286,6 +12299,7 @@ const SIGNATURE_PATH = '_company/joe-signature.png';
 let _signatureLoad = null;
 function ensureSignature() {
   if (window.ST120_SIG_B64) return Promise.resolve(true);
+  if (isViewer()) return Promise.resolve(true);   // a viewer's printouts are unsigned, on purpose
   _signatureLoad = _signatureLoad || (async () => {
     const f = await fetchStoredFileBase64(SIGNATURE_PATH);
     if (f && f.base64) window.ST120_SIG_B64 = f.base64;
@@ -13074,6 +13088,35 @@ const ADMIN_VIEWS = new Set(['portfolio','dashboard','collections','wip','ar-agi
 // error can never hand out admin.
 function isAdmin() { return !state.me || state.me.role === 'admin'; }
 
+// View only (role 'viewer'): an owner who sees everything an admin sees and changes nothing.
+// isAdmin() = may change it. seesAll() = may look at it. The database refuses a viewer's writes
+// (migrations/2026-12-29_view_only_login.sql); the code here just keeps the buttons out of sight.
+function isViewer() { return !!state.me && state.me.role === 'viewer'; }
+function seesAll() { return isAdmin() || isViewer(); }
+const VIEWER_HIDDEN = new Set(['users', 'trash', 'master-inbox', 'my-jobs']);
+
+// Everything a viewer may click. A button that calls anything NOT listed here is hidden, so a new
+// "save" button is safe by default and a new "look at this" button has to be added.
+const VIEWER_OK = new Set(['navigate','openProject','portfolioGoToCompany','portfolioOpenProject','toggleCompletedJobs',
+  'toggleForecastRow','renderForecast','renderDashboard','renderLabor','renderAPAgingView','renderMasterAPView','renderMasterARView',
+  'renderMasterCOsView','renderEmployees','renderVendors','filterMasterPOs','filterPOs','switchCompany',
+  'openStoredFile','generatePayAppPDF','generateInboundWaiver','printARInvoice','printCustomerStatement','exportAPAgingCSV','exportBondingWIP','print',
+  'phoneJobs','pickJob','openDrawer','closeSheet','closeModal','getTheApp','doLogout','reload',
+  'seesAll','isAdmin','$','stopPropagation','preventDefault','remove','querySelector','getElementById','if']);
+function viewerMay(code) { return [...code.matchAll(/([A-Za-z_$][\w$]*)\s*\(/g)].every(m => VIEWER_OK.has(m[1])); }
+
+function viewerTidy() {
+  document.querySelectorAll('.app [onclick], #content [onclick], #topbar-actions [onclick], #phone-bar [onclick]').forEach(el => {
+    if (viewerMay(el.getAttribute('onclick'))) return;
+    if (el.matches('button,a')) { el.style.setProperty('display', 'none', 'important'); return; }
+    el.removeAttribute('onclick'); el.style.cursor = 'default';      // a row that opened an edit form
+  });
+  document.querySelectorAll('#content [onchange], #content [oninput]').forEach(el => {
+    if (!viewerMay((el.getAttribute('onchange') || '') + ';' + (el.getAttribute('oninput') || ''))) el.disabled = true;
+  });
+}
+let _viewerWatch = null;
+
 // Postgres "relation does not exist" / PostgREST "table not found in schema cache".
 function isMissingTableError(e) {
   return ['42P01', 'PGRST205', 'PGRST202'].includes(e?.code || '')
@@ -13127,8 +13170,14 @@ async function loadCurrentUser() {
 }
 
 function applyRoleUI() {
-  const pm = !isAdmin();
+  const pm = !seesAll(), viewer = isViewer();
   document.body.classList.toggle('role-pm', pm);
+  document.body.classList.toggle('role-viewer', viewer);
+  if (viewer && !_viewerWatch) {
+    _viewerWatch = new MutationObserver(viewerTidy);
+    _viewerWatch.observe(document.body, { childList: true, subtree: true });
+    viewerTidy();
+  }
   document.querySelectorAll('.pm-only').forEach(el => { el.style.display = pm ? '' : 'none'; });
 }
 
@@ -13178,7 +13227,8 @@ async function renderUsers() {
   <div class="card" style="margin-bottom:14px;padding:12px 16px;font-size:12px;color:var(--gray600)">
     To add someone: Supabase → Authentication → Users → <b>Invite user</b>. They show up here as an inactive PM —
     tick <b>Active</b> and their jobs. PMs only see assigned jobs; they can't see checks, company dashboards,
-    profit, or delete anything.
+    profit, or delete anything. <b>View only</b> is for owners: they see every job and every number and can print,
+    but can't change anything.
   </div>
   <div class="card" style="margin-bottom:14px">
     <div class="card-hd"><div class="card-title">PO settings</div></div>
@@ -13201,9 +13251,9 @@ async function renderUsers() {
           <td style="font-size:12px">${esc(u.email||'')}${self ? ' <span style="color:var(--gray600)">(you)</span>' : ''}</td>
           <td><input class="finp" style="font-size:12px;padding:3px 6px;width:140px" value="${esc(u.full_name||'')}" onchange="updateAppUser('${u.user_id}',{full_name:this.value})"></td>
           <td><select class="finp" style="font-size:12px;padding:3px 6px;width:auto" ${self?'disabled':''} onchange="updateAppUser('${u.user_id}',{role:this.value})">
-            <option value="pm" ${u.role==='pm'?'selected':''}>PM</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select></td>
+            <option value="pm" ${u.role==='pm'?'selected':''}>PM</option><option value="viewer" ${u.role==='viewer'?'selected':''}>View only</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select></td>
           <td><input type="checkbox" ${u.active?'checked':''} ${self?'disabled':''} onchange="updateAppUser('${u.user_id}',{active:this.checked})"></td>
-          <td>${u.role === 'admin' ? '<span style="font-size:12px;color:var(--gray600)">All jobs</span>' :
+          <td>${u.role === 'admin' || u.role === 'viewer' ? `<span style="font-size:12px;color:var(--gray600)">${u.role === 'viewer' ? "All jobs, can't change anything" : 'All jobs'}</span>` :
             `<div style="display:flex;flex-wrap:wrap;gap:4px 12px">${jobs.map(p => `
               <label style="font-size:12px;white-space:nowrap;cursor:pointer">
                 <input type="checkbox" ${assigned.has(u.user_id+'|'+p.id)?'checked':''} onchange="toggleProjectMember('${u.user_id}','${p.id}',this.checked)">
@@ -13280,8 +13330,8 @@ async function init() {
   renderSidebarProjects();
   renderCompanySwitcher();
   ensureSignature();   // warm up; documents wait for it if it isn't back yet
-  history.replaceState({ view: isAdmin() ? 'dashboard' : 'my-jobs', project: null, module: null }, '');
-  if (isAdmin()) await renderDashboard();
+  history.replaceState({ view: seesAll() ? 'dashboard' : 'my-jobs', project: null, module: null }, '');
+  if (seesAll()) await renderDashboard();
   else navigate('my-jobs');
 }
 
@@ -13353,7 +13403,7 @@ async function switchCompany(companyId) {
   // Leaving any open project (it belongs to the prior company) and go to dashboard.
   state.activeProject = null;
   state.activeModule = null;
-  state.view = isAdmin() ? 'dashboard' : 'my-jobs';
+  state.view = seesAll() ? 'dashboard' : 'my-jobs';
   // Reload the project list for the new company.
   const { data: projects } = await withCompany(db.from('projects').select('*').is('deleted_at',null)).order('created_at');
   state.projects = projects || [];

@@ -461,6 +461,18 @@ Parked pending a real first user/hire:
 
 <!-- newest first; one block per code-changing session -->
 
+### 2026-12-29 (3) — View only login; PO totals counted twice
+- **SQL**: `migrations/2026-12-29_view_only_login.sql` adds role `viewer` (shown as "View only" on the
+  Users page). `tetra_is_viewer()` gives read on every table; RESTRICTIVE policies refuse every insert,
+  update and delete, on files too. A NEW TABLE needs the same four policies: re-run the migration.
+- **App**: `isAdmin()` = may change it, `seesAll()` = may look at it, `isViewer()`. `viewerTidy()` hides any
+  button that calls a function not in `VIEWER_OK`, so a new "look at this" button must be added there.
+  Viewers don't get Users, Trash, Invoice Inbox or Joe's signature (their printouts are unsigned).
+- **PO totals**: the trigger `tetra_purchases_totals` re-adds a PO's billed and paid from its bills on
+  every change. `adjustPOForBill()` also added them, so a new bill would have counted twice. It now only
+  sets the status. Never write `invoiced_amount` or `paid_amount` from the app after a bill changes.
+- `tetra_delete_pay_app` and `tetra_next_po_number` can no longer be called without a login.
+
 ### 2026-12-29 (2) — Phone layout and installable app
 - `manifest.json` and `icon-*.png` (cropped from the Tetra logo) make the site installable. There is
   no service worker, so everyone always runs the live version. "Get the App" in the menu shows the steps.

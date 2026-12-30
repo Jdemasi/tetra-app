@@ -212,6 +212,16 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
 .fc-chip.good{background:#DDF3EA;color:#0F5C41}.fc-chip.bad{background:#FBE3E1;color:#9B1C12}
 .fc-tbl .fc-detail td{background:var(--gray50);padding:4px 10px 10px 28px;border-top:none;white-space:normal}
 .fc-line{display:grid;grid-template-columns:1fr auto 90px 52px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--border);font-size:13px;text-align:left}
+/* budget lines */
+.bl-tbl .fc-name{display:flex;gap:4px;font-size:14px;font-weight:500;white-space:normal;max-width:360px}.bl-tbl .fc-name span{flex:0 0 14px}.bl-tbl em{font-style:normal}
+.fc-tbl small{display:block;font-size:12px;font-weight:400;color:#495057;margin-top:2px;white-space:normal}
+.fc-tbl .bl-group td{background:var(--gray50);font-weight:700;font-size:14px}.bl-none{color:#6C757D;font-size:13px}.bl-extra{color:#495057;padding-left:28px!important}
+.bl-act{min-width:92px}.bl-note{font-size:13px;color:#495057;padding:4px 0 8px}.bl-edit{padding-top:8px}
+.bl-pick{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--border);font-size:14px}.bl-pick span{display:block;font-size:13px;color:#495057;margin-top:2px}
+.bl-pick>div:last-child{display:flex;gap:8px;align-items:center}.bl-pick select{width:180px}.bl-pick .btn{white-space:nowrap}
+.imp-drop{border:2px dashed var(--gray400);border-radius:12px;padding:44px 20px;text-align:center;cursor:pointer}.imp-drop b{font-size:16px}.imp-drop span{display:block;font-size:13px;color:#495057;margin-top:6px}
+.imp-bad{background:#FBE3E1;color:#9B1C12;border-radius:8px;padding:12px 14px;font-size:14px;margin-bottom:12px}.imp-note{background:#FFF4D6;color:#6B4E00;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:10px}
+.imp-list{max-height:46vh;overflow:auto;border:1px solid var(--border);border-radius:8px}.imp-list td{white-space:normal}.imp-list td:last-child{white-space:nowrap}
 .fc-line:first-child{border-top:none}.fc-line .r{text-align:right}.fc-line.off{color:#6C757D}
 /* READABILITY — overrides the original small type. Screen only; printed documents carry their own styles. */
 body{color:#212529}
@@ -785,58 +795,27 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #4C7
 </div>
 
 <div class="modal-bg" id="modal-import">
-  <div class="modal" style="max-width:780px;width:95%">
-    <div class="modal-hd">
-      <div class="modal-title">📥 Import Estimate — AI-Powered Phase Builder</div>
-      <button class="modal-close" onclick="closeModal('modal-import')">×</button>
+  <div class="modal" style="max-width:720px;width:95%">
+    <div class="modal-hd"><div class="modal-title">Load the budget</div><button class="modal-close" onclick="closeModal('modal-import')">×</button></div>
+    <input type="file" id="import-file-input" accept=".xlsx,.xlsm" style="display:none" onchange="readEstimateFile(this.files[0])">
+    <div id="import-body"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-bl">
+  <div class="modal" style="max-width:520px;width:95%">
+    <div class="modal-hd"><div class="modal-title" id="bl-title">Add a line</div><button class="modal-close" onclick="closeModal('modal-bl')">×</button></div>
+    <div class="form-grid">
+      <div class="fgroup" style="grid-column:1/-1"><label class="flbl">What is it?</label><input class="finp" id="bl-name" placeholder="Sheet metal"></div>
+      <div class="fgroup"><label class="flbl">Type</label><select class="finp" id="bl-kind"></select></div>
+      <div class="fgroup"><label class="flbl">Our cost ($, no markup)</label><input class="finp" id="bl-amount" inputmode="decimal" placeholder="12500"></div>
+      <div class="fgroup"><label class="flbl">Vendor or sub</label><input class="finp" id="bl-vendor"></div>
+      <div class="fgroup"><label class="flbl">Hours (labor only)</label><input class="finp" type="number" id="bl-hours"></div>
+      <div class="fgroup" style="grid-column:1/-1"><label class="flbl">Note</label><input class="finp" id="bl-note"></div>
     </div>
-    <div id="import-step1">
-      <p style="font-size:12px;color:var(--gray600);margin-bottom:14px">
-        Upload your Tetra estimating Excel file. Our AI reads your bid breakdown and extracts all phases, buildings, hours, and budgets automatically — works for any estimate format.
-      </p>
-      <div id="import-dropzone" style="border:2px dashed var(--border);border-radius:10px;padding:40px;text-align:center;cursor:pointer;transition:.2s;background:var(--gray50)" onclick="$('import-file-input').click()" ondragover="event.preventDefault();this.style.borderColor='var(--red)'" ondragleave="this.style.borderColor='var(--border)'" ondrop="handleImportDrop(event)">
-        <div style="font-size:32px;margin-bottom:10px">📊</div>
-        <div style="font-size:13px;font-weight:600;color:var(--gray800);margin-bottom:4px">Drop your estimate Excel here</div>
-        <div style="font-size:12px;color:var(--gray600)">or click to browse — .xlsx files only</div>
-        <input type="file" id="import-file-input" accept=".xlsx" style="display:none" onchange="handleImportFile(this.files[0])">
-      </div>
-      <div id="import-status" style="margin-top:10px;font-size:12px;color:var(--gray600);text-align:center"></div>
-    </div>
-    <div id="import-step2" style="display:none">
-      <div id="import-summary" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px"></div>
-      <div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
-        <div style="font-size:12px;font-weight:600;color:var(--gray800)">📋 Phases to Import</div>
-        <div style="font-size:12px;color:var(--gray600)">All items will be imported — review below</div>
-      </div>
-      <div style="max-height:340px;overflow-y:auto;border:1px solid var(--border);border-radius:8px">
-        <table style="width:100%;border-collapse:collapse;font-size:12px">
-          <thead>
-            <tr style="background:var(--gray50)">
-              <th style="padding:7px 10px;text-align:left;font-size:12px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border);width:36px">✓</th>
-              <th style="padding:7px 10px;text-align:left;font-size:12px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Phase / Building</th>
-              <th style="padding:7px 10px;text-align:left;font-size:12px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Type</th>
-              <th style="padding:7px 10px;text-align:right;font-size:12px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Budgeted Hrs</th>
-              <th style="padding:7px 10px;text-align:right;font-size:12px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Labor Budget</th>
-              <th style="padding:7px 10px;text-align:right;font-size:12px;font-weight:600;color:var(--gray600);border-bottom:1px solid var(--border)">Phase Budget</th>
-            </tr>
-          </thead>
-          <tbody id="import-preview-rows"></tbody>
-        </table>
-      </div>
-      <div style="margin-top:10px;display:flex;align-items:center;gap:8px">
-        <div style="font-size:12px;color:var(--gray600)">Burden rate:</div>
-        <input id="import-burden-rate" type="number" value="160" style="width:80px;padding:4px 8px;font-size:12px;border:1px solid var(--border);border-radius:6px">
-        <div style="font-size:12px;color:var(--gray600)">/hr &nbsp;|&nbsp; Import category budgets?</div>
-        <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
-          <input type="checkbox" id="import-cat-budgets" checked> Yes
-        </label>
-      </div>
-      <div class="form-actions" style="margin-top:14px">
-        <button class="btn" onclick="resetImport()">← Back</button>
-        <button class="btn btn-red" onclick="confirmImport()" id="import-confirm-btn">
-          ✓ Import All Phases & Budgets
-        </button>
-      </div>
+    <div class="form-actions" style="display:flex;justify-content:space-between">
+      <button class="btn btn-sm" id="bl-delete" style="color:var(--danger);border-color:var(--danger)" onclick="deleteBudgetLine()">Delete line</button>
+      <div style="display:flex;gap:8px"><button class="btn" onclick="closeModal('modal-bl')">Cancel</button><button class="btn btn-red" onclick="saveBudgetLine()">Save</button></div>
     </div>
   </div>
 </div>
@@ -872,6 +851,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #4C7
         <input class="finp" id="po-vendor" placeholder="Type vendor name" style="margin-top:4px;display:none">
       </div>
       <div class="fgroup"><label class="flbl">Cost Code</label><select class="finp" id="po-cost-code"><option value="">Select cost code...</option></select></div>
+      <div class="fgroup" id="po-line-group" style="grid-column:1/-1;display:none"><label class="flbl">Budget line</label><select class="finp" id="po-line"></select></div>
       <div class="fgroup"><label class="flbl">PO Type</label>
         <select class="finp" id="po-type">
           <option value="material">Material PO</option>
@@ -1581,7 +1561,7 @@ function activeCompany() {
 }
 
 const $ = id => document.getElementById(id);
-const fmt = n => n == null ? '$0' : '$' + Math.round(n).toLocaleString();
+const fmt = n => { const v = Math.round(n || 0); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString(); };
 const fmtD = n => n == null ? '$0.00' : '$' + parseFloat(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const fmtPct = n => n == null ? '0%' : Math.round(n*100) + '%';
 const today = () => new Date().toLocaleDateString('en-CA');   // local date (UTC rolled to tomorrow every evening)
@@ -2072,7 +2052,7 @@ function jobLine(p, v) {
 }
 
 async function renderDashboard() {
-  const [{ data: projects }, { data: purchases }, { data: invoices }, { data: labor }, { data: subs }, { data: phases }, { data: budgets }, { data: lineItems }, { data: payApps }, { data: allPOs, error: posErr }, { data: allCOs, error: cosErr }, { data: allSOV, error: sovErr }] = await Promise.all([
+  const [{ data: projects }, { data: purchases }, { data: invoices }, { data: labor }, { data: subs }, { data: phases }, { data: budgets }, { data: lineItems }, { data: payApps }, { data: allPOs, error: posErr }, { data: allCOs, error: cosErr }, { data: allSOV, error: sovErr }, { data: allLines, error: linesErr }] = await Promise.all([
     withCompany(db.from('projects').select('*').is('deleted_at',null)).order('created_at'),
     withCompany(db.from('purchases').select('*').is('deleted_at',null)),
     withCompany(db.from('invoices').select('*').is('deleted_at',null)),
@@ -2085,6 +2065,7 @@ async function renderDashboard() {
     withCompany(db.from('purchase_orders').select('*').is('deleted_at',null).order('po_number')),
     withCompany(db.from('change_orders').select('*')),
     db.from('sov_line_items').select('project_id, item_number'),
+    withCompany(db.from('budget_lines').select('*')),
   ]);
   state.projects = projects || [];
   renderSidebarProjects();
@@ -2198,11 +2179,11 @@ async function renderDashboard() {
   const jobView = {}, todo = [];
   state.projects.filter(p => p.status !== 'Complete').forEach(p => {
     const pos = only(allPOs, p.id);
-    const v = jobView[p.id] = computeForecast({ project: p, budgets: only(budgets,p.id), lineItems: only(lineItems,p.id), pos, purchases: only(purchases,p.id), labor: only(labor,p.id) });
+    const v = jobView[p.id] = computeForecast({ project: p, budgets: only(budgets,p.id), lineItems: only(lineItems,p.id), lines: only(allLines,p.id), pos, purchases: only(purchases,p.id), labor: only(labor,p.id) });
     jobTodos({ project: p, pos, rows: v.rows, cos: only(allCOs,p.id), sov: only(allSOV,p.id) }).forEach(t => todo.push([...t, p.job_name]));
   });
   const todoShown = state.todoAll ? todo : todo.slice(0, 6);
-  const todoCard = posErr || cosErr || sovErr
+  const todoCard = posErr || cosErr || sovErr || linesErr
     ? '<div class="card"><div class="fc-title">To do</div><div class="fc-help">Couldn\'t load the to-do list. Refresh to try again.</div></div>'
     : `<div class="card"><div class="fc-title">To do${todo.length ? ` (${todo.length})` : ''}</div>${todo.length ? todoShown.map(todoRow).join('') : '<div class="fc-help">Nothing needs you right now.</div>'}
       ${todo.length > 6 ? `<button class="fc-link" style="margin-top:8px" onclick="state.todoAll=!state.todoAll;renderDashboard()">${state.todoAll ? 'Show fewer' : `Show all ${todo.length}`}</button>` : ''}</div>`;
@@ -2334,6 +2315,9 @@ async function renderJobSetup() {
   const p = state.activeProject;
   const { data: phases } = await db.from('phases').select('*').eq('project_id', p.id).order('sort_order');
   const { data: budgets } = await db.from('project_budgets').select('*').eq('project_id', p.id);
+  const { data: blAny } = await db.from('budget_lines').select('id').eq('project_id', p.id).limit(1);
+  const byLine = !!(blAny||[]).length;   // the lines own the budget: these boxes only show it
+  const byLineNote = `<div class="imp-note">This job's budget is tracked line by line. <button class="fc-link" onclick="navigate('project','${p.id}','bva')">Change it on Budget &amp; Forecast</button></div>`;
   state.phases = phases || [];
   const cats = ['Materials','Labor','Subcontractors','Equipment','Rentals','Misc.'];
   const budMap = {};
@@ -2365,12 +2349,12 @@ async function renderJobSetup() {
     </div>
     <div class="card">
       <div class="card-hd"><div class="card-title"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Cost Budget by Category</div></div>
-      <p class="section-sub">Set your budget per cost category for this job.</p>
+      ${byLine ? byLineNote : '<p class="section-sub">Set your budget per cost category for this job.</p>'}
       ${cats.map(cat => `
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
         <div style="font-size:12px;font-weight:500;width:130px;flex-shrink:0">${cat}</div>
         <input class="finp" type="number" placeholder="0" value="${budMap[cat]||''}" 
-          style="flex:1" onchange="saveBudget('${p.id}','${cat}',this.value)" data-cat="${cat}">
+          style="flex:1" ${byLine?'disabled':''} onchange="saveBudget('${p.id}','${cat}',this.value)" data-cat="${cat}">
       </div>`).join('')}
       <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;font-size:12px">
         <span style="color:var(--gray600);font-weight:600">Total Budget</span>
@@ -2449,7 +2433,7 @@ async function renderJobSetup() {
   </div>`;
   // Cost line items (Tooling, Contingency, Bond, Design etc)
   const { data: lineItems } = await db.from('cost_line_items').select('*').eq('project_id', p.id).order('created_at');
-  const stdLineItems = ['Tooling','Contingency','Bond','Design'];
+  const stdLineItems = byLine ? (lineItems||[]).filter(li => parseFloat(li.budgeted_amount||0)).map(li => li.item_name) : ['Tooling','Contingency','Bond','Design'];
   const liMap = {};
   (lineItems||[]).forEach(li => liMap[li.item_name] = li);
 
@@ -2459,14 +2443,14 @@ async function renderJobSetup() {
       <div class="card-title"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:var(--navy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Cost Allowances & Overheads</div>
       <div style="font-size:12px;color:var(--gray600)">These feed into your total estimated cost and profit calculation</div>
     </div>
-    <p class="section-sub">Enter budgeted amounts for overhead items. These are included in total cost and profit tracking.</p>
+    ${byLine ? byLineNote : '<p class="section-sub">Enter budgeted amounts for overhead items. These are included in total cost and profit tracking.</p>'}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px">
       ${stdLineItems.map(name => {
         const li = liMap[name] || {};
         const val = li.budgeted_amount || 0;
         return `<div style="border:1px solid var(--border);border-radius:8px;padding:12px">
           <div style="font-size:12px;font-weight:600;color:var(--gray800);margin-bottom:6px">${name}</div>
-          <input class="finp" type="number" placeholder="0" value="${val||''}"
+          <input class="finp" type="number" placeholder="0" value="${val||''}" ${byLine?'disabled':''}
             onchange="saveCostLineItem('${p.id}','${name}',this.value)"
             style="width:100%">
           ${val > 0 ? '<div style="font-size:12px;color:var(--green);margin-top:4px">'+fmt(val)+' budgeted</div>' : ''}
@@ -2488,7 +2472,7 @@ async function renderJobSetup() {
     ? `<button class="btn btn-sm" onclick="reopenProject('${p.id}')">↩ Reopen Job</button>`
     : `<button class="btn btn-sm" style="color:var(--green);border-color:var(--green)${_readyToClose?';font-weight:700':''}" title="${_readyToClose?'Fully billed — ready to close out':'Mark this job complete'}" onclick="markProjectComplete('${p.id}')">✓ Mark Complete${_readyToClose?' · fully billed':''}</button>`;
   $('topbar-actions').innerHTML = `
-    <button class="btn btn-sm" onclick="openImport('${p.id}')">📥 Import Estimate</button>
+    <button class="btn btn-sm" onclick="openImport('${p.id}')">Load Estimate</button>
     ${p.tax_exempt ? `<button class="btn btn-sm" onclick="openST120Generator('${p.id}')">📄 ST-120.1</button>` : ''}
     <button class="btn btn-sm" onclick="editProject('${p.id}')">Edit Job</button>
     ${_completeBtn}
@@ -5855,7 +5839,8 @@ function parseMoney(s) {
 //  - forecast_cost is the category's expected FINAL cost, not the amount left. That way "still to
 //    buy" drops by itself as POs go out. Don't store the amount left: it double-counts the next PO.
 //  - Nobody set a forecast? Assume the budget, or bought + drafts if that's already higher.
-function computeForecast({ project, budgets, lineItems, pos, purchases, labor }) {
+function computeForecast({ project, budgets, lineItems, lines, pos, purchases, labor }) {
+  if (lines && lines.length) return computeBudgetLines({ project, lines, pos, purchases, labor });
   const n = v => parseFloat(v||0);
   const rows = FC_ROWS.map(r => ({ ...r, budget:0, allowances:0, forecast:null, bought:0, billed:0, drafts:0, pos:[], bills:[] }));
   const row = cat => rows.find(r => r.cat === cat) || rows.find(r => r.cat === 'Misc.');
@@ -5866,20 +5851,10 @@ function computeForecast({ project, budgets, lineItems, pos, purchases, labor })
   });
   (lineItems||[]).forEach(li => { const r = row('Misc.'); r.budget += n(li.budgeted_amount); r.allowances += n(li.budgeted_amount); });
 
-  const billsByPO = {}, loose = [];
-  (purchases||[]).forEach(pu => {
-    const po = (pos||[]).find(x => x.id === pu.po_id) || (pu.po_number && (pos||[]).find(x => String(x.po_number) === String(pu.po_number)));
-    if (po) (billsByPO[po.id] = billsByPO[po.id] || []).push(pu); else loose.push(pu);
-  });
-  (pos||[]).forEach(po => {
+  const { items, loose } = costItems(pos, purchases);
+  items.forEach(po => {
     const r = row(getCategoryFromCode(po.cost_code));
-    const amount = n(po.committed_amount);
-    const billed = (billsByPO[po.id]||[]).reduce((s,b) => s + n(b.po_amount), 0);
-    const counted = !poIsCommitted(po) ? billed
-      : (po.status === 'Closed' && billed > 0) ? billed : Math.max(amount, billed);
-    r.bought += counted; r.billed += billed;
-    if (PO_NOT_ISSUED.includes(po.status)) r.drafts += amount;
-    r.pos.push({ ...po, amount, billed, counted });
+    r.bought += po.counted; r.billed += po.billed; r.drafts += po.draft; r.pos.push(po);
   });
   loose.forEach(b => { const r = row(b.category); r.bought += n(b.po_amount); r.billed += n(b.po_amount); r.bills.push(b); });
   const laborCost = (labor||[]).reduce((s,l) => s + n(l.st_rate) * (n(l.st_hours) + n(l.ot15_hours)*1.5 + n(l.ot2_hours)*2), 0);
@@ -5900,6 +5875,183 @@ function computeForecast({ project, budgets, lineItems, pos, purchases, labor })
   return { rows, t };
 }
 
+// ── BUDGET LINES ─────────────────────────────────────────────────────
+// A job with budget lines is tracked line by line: what we bid, what we bought, where it ends up.
+// The database keeps project_budgets and cost_line_items equal to the lines, so WIP and profit agree.
+const BL_GROUPS = [
+  { key:'labor',     name:'Our labor',                    kinds:['labor'],                    cats:['Labor'] },
+  { key:'buy',       name:'Subs, equipment and rentals',  kinds:['sub','equipment','rental'], cats:['Subcontractors','Equipment','Rentals'] },
+  { key:'material',  name:'Material',                     kinds:['material'],                 cats:['Materials'] },
+  { key:'allowance', name:'Contingency, bond and other',  kinds:['allowance'],                cats:['Misc.'] },
+];
+const BL_KINDS = { labor:'Our labor', sub:'Sub', equipment:'Equipment', rental:'Rental', material:'Material', allowance:'Contingency, bond or other' };
+
+// What each PO counts for, and the bills that aren't on any PO. Used with and without budget lines.
+function costItems(pos, purchases) {
+  const n = v => parseFloat(v||0), billsByPO = {}, loose = [];
+  (purchases||[]).forEach(pu => {
+    const po = (pos||[]).find(x => x.id === pu.po_id) || (pu.po_number && (pos||[]).find(x => String(x.po_number) === String(pu.po_number)));
+    if (po) (billsByPO[po.id] = billsByPO[po.id] || []).push(pu); else loose.push(pu);
+  });
+  return { loose, items: (pos||[]).map(po => {
+    const amount = n(po.committed_amount), billed = (billsByPO[po.id]||[]).reduce((s,b) => s + n(b.po_amount), 0);
+    const counted = !poIsCommitted(po) ? billed : (po.status === 'Closed' && billed > 0) ? billed : Math.max(amount, billed);
+    return { ...po, amount, billed, counted, draft: PO_NOT_ISSUED.includes(po.status) ? amount : 0 };
+  }) };
+}
+
+// Rules, per line:
+//  - "All bought" → it ends at what was bought. Otherwise at the number somebody typed, or the bid,
+//    or bought + drafts if that's already higher. Never less than what's bought.
+//  - Contingency and bond count as spent until somebody releases them.
+//  - Costs not on a line yet (and all labor hours, for now) use up what's left in their group first.
+//    Only what doesn't fit is added on top, so nothing is counted twice.
+function computeBudgetLines({ project, lines, pos, purchases, labor }) {
+  const n = v => parseFloat(v||0), done = project.status === 'Complete';
+  const { items, loose } = costItems(pos, purchases);
+  const rows = lines.map(l => ({ line:l, cat:l.id, kind:l.kind, name:l.name, budget:n(l.bid_amount), forecast:l.forecast == null ? null : n(l.forecast), bought:0, billed:0, drafts:0, pos:[], bills:[] }));
+  const byId = Object.fromEntries(rows.map(r => [r.line.id, r]));
+  const extra = Object.fromEntries(BL_GROUPS.map(g => [g.key, { noLine:true, group:g.key, cat:'none-'+g.key, name:'Not on a line yet', budget:0, bought:0, billed:0, drafts:0, pos:[], bills:[] }]));
+  const groupOf = cat => (BL_GROUPS.find(g => g.cats.includes(cat)) || BL_GROUPS[3]).key;
+  items.forEach(po => {
+    const r = byId[po.budget_line_id] || extra[groupOf(getCategoryFromCode(po.cost_code))];
+    r.bought += po.counted; r.billed += po.billed; r.drafts += po.draft; r.pos.push(po);
+  });
+  loose.forEach(b => { const r = byId[b.budget_line_id] || extra[groupOf(b.category)]; r.bought += n(b.po_amount); r.billed += n(b.po_amount); r.bills.push(b); });
+  const hours = (labor||[]).reduce((s,l) => s + n(l.st_hours) + n(l.ot15_hours) + n(l.ot2_hours), 0);
+  const laborCost = (labor||[]).reduce((s,l) => s + n(l.st_rate) * (n(l.st_hours) + n(l.ot15_hours)*1.5 + n(l.ot2_hours)*2), 0);
+  extra.labor.bought += laborCost;
+
+  rows.forEach(r => {
+    const expected = done || r.line.bought_out ? r.bought : r.forecast != null ? r.forecast : Math.max(r.budget, r.bought + r.drafts);
+    r.final = r.budget < 0 && !r.bought && !done ? expected : Math.max(expected, r.bought);   // a credit stays a credit
+    r.left = r.final - r.bought; r.diff = r.budget - r.final;
+  });
+  const groups = BL_GROUPS.map(g => {
+    const mine = rows.filter(r => g.kinds.includes(r.kind)), x = extra[g.key];
+    const room = done ? 0 : mine.reduce((s,r) => s + Math.max(0, r.left), 0);
+    x.final = Math.max(0, x.bought + (done ? 0 : x.drafts) - room);
+    x.left = x.final - x.bought; x.diff = -x.final;
+    const all = [...mine, x], sum = k => all.reduce((s,r) => s + r[k], 0);
+    return { ...g, rows:mine, extra:x, budget:sum('budget'), bought:sum('bought'), final:sum('final'), diff:sum('diff') };
+  });
+  const sum = k => groups.reduce((s,g) => s + g[k], 0);
+  const contract = n(project.base_contract) + n(project.approved_cos);
+  const t = { budget:sum('budget'), bought:sum('bought'), final:sum('final'), contract };
+  t.left = t.final - t.bought; t.profit = contract - t.final; t.planned = contract - t.budget;
+  return { groups, rows:[...rows, ...Object.values(extra).filter(x => x.pos.length || x.bills.length)], t, labor:{ hours, cost:laborCost, bid:rows.reduce((s,r) => s + (r.kind === 'labor' ? n(r.line.bid_hours) : 0), 0) } };
+}
+
+// A line this vendor is probably for: same first real word in the line's vendor or name.
+function likelyLine(vendor, lines) {
+  const w = String(vendor||'').toLowerCase().split(/[^a-z0-9]+/).filter(x => x.length > 2 && !['the','inc','llc','corp','and'].includes(x))[0];
+  if (!w) return null;
+  const hits = lines.filter(l => l.kind !== 'labor' && l.kind !== 'allowance' && new RegExp('\\b'+w+'\\b','i').test((l.vendor||'')+' '+l.name));
+  return hits.length === 1 ? hits[0] : null;
+}
+function lineOptions(lines, chosen) {
+  return '<option value="">Pick a line…</option>' + BL_GROUPS.map(g => {
+    const mine = lines.filter(l => g.kinds.includes(l.kind));
+    return mine.length ? `<optgroup label="${esc(g.name)}">${mine.map(l => `<option value="${l.id}" ${l.id===chosen?'selected':''}>${esc(l.name)}</option>`).join('')}</optgroup>` : '';
+  }).join('');
+}
+
+function budgetLinesHTML(p, lines, view) {
+  const { groups, t, labor } = view, open = state.fcOpen = state.fcOpen || {}, done = p.status === 'Complete';
+  const chip = d => Math.abs(d) < 1 ? '<span class="fc-chip">Same</span>' : `<span class="fc-chip ${d>0?'good':'bad'}">${fmt(Math.abs(d))} ${d>0?'saved':'over'}</span>`;
+  const box = r => done || r.line.bought_out ? `<b>${fmt(r.final)}</b>`
+    : `<span class="fc-money"><span>$</span><input inputmode="decimal" aria-label="${esc(r.name)} expected final cost" value="${Math.round(r.final).toLocaleString('en-US')}" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="saveLineForecast('${r.line.id}',this)"></span>`;
+  const action = r => {
+    if (done || isViewer()) return r.line.bought_out ? '<span class="fc-ok">✓ Done</span>' : '';
+    if (r.line.bought_out) return `<span class="fc-ok">✓ ${r.kind==='allowance'?'Released':'All bought'}</span> <button class="fc-link small" onclick="setBoughtOut('${r.line.id}',false)">Undo</button>`;
+    if (r.forecast != null) return `<button class="fc-link small" onclick="saveLineForecast('${r.line.id}',null)">Undo, use the bid</button>`;
+    if (r.kind === 'allowance') return r.budget > 0 && r.bought < r.budget ? `<button class="btn btn-sm" title="We won't need this. Move it to profit." onclick="setBoughtOut('${r.line.id}',true)">Release</button>` : '';
+    return r.kind !== 'labor' && r.bought > 0 && !r.drafts && r.left >= 1 ? `<button class="btn btn-sm" title="Nothing more to buy here. Keep the savings." onclick="setBoughtOut('${r.line.id}',true)">All bought</button>` : '';
+  };
+  const waiting = groups.flatMap(g => [...g.extra.pos.filter(po => po.status !== 'Cancelled' || po.billed > 0).map(po => ({ t:'purchase_orders', id:po.id, vendor:po.vendor, what:`PO ${po.po_number||''}${po.draft?' (draft)':''}`, note:po.description, amount:po.draft || po.counted })),
+    ...g.extra.bills.map(b => ({ t:'purchases', id:b.id, vendor:b.vendor, what:'Bill '+(b.invoice_number||''), note:b.description, amount:b.po_amount }))]);
+  return `
+  ${waiting.length ? `<div class="card no-viewer"><div class="fc-title">Which line is this for? (${waiting.length})</div>
+    <div class="fc-help">Pick a line for each one so its savings or overrun shows in the right place.</div>
+    ${waiting.map(w => { const guess = likelyLine(w.vendor, lines); return `<div class="bl-pick"><div><b>${esc(w.vendor||'No vendor')} ${fmt(w.amount)}</b><span>${esc(w.what)}${w.note?' · '+esc(shortName(w.note)):''}</span></div>
+      <div>${guess ? `<button class="btn btn-sm btn-red" onclick="putOnLine('${w.t}','${w.id}','${guess.id}')">${esc(guess.name.length>34?guess.name.slice(0,33)+'…':guess.name)}</button>` : ''}
+      <select class="finp" aria-label="Budget line for ${esc(w.vendor||'')}" onchange="putOnLine('${w.t}','${w.id}',this.value)">${lineOptions(lines)}</select></div></div>`; }).join('')}</div>` : ''}
+  <div class="card">
+    <div class="fc-title">Line by line</div>
+    <div class="fc-help no-viewer">Everything is at our cost. Click a name to see what's behind it. Change "Ends up at" when you know better than the bid.</div>
+    <div class="tbl-wrap"><table class="fc-tbl bl-tbl"><thead><tr><th></th><th>We bid</th><th>Bought or spent</th><th>Ends up at</th><th>Result</th><th></th></tr></thead><tbody>
+    ${groups.filter(g => g.rows.length || g.extra.bought || g.extra.drafts).map(g => `
+    <tr class="bl-group"><td>${g.name}${g.key==='labor' && labor.bid > 0 ? `<small>${Math.round(labor.hours).toLocaleString()} of ${Math.round(labor.bid).toLocaleString()} hours used</small>` : ''}</td><td>${fmt(g.budget)}</td><td>${fmt(g.bought)}</td><td>${fmt(g.final)}</td><td>${chip(g.diff)}</td><td></td></tr>
+    ${g.rows.map(r => `<tr>
+      <td><button class="fc-name" aria-expanded="${!!open[r.cat]}" onclick="toggleForecastRow('${r.cat}')"><span>${open[r.cat]?'▾':'▸'}</span><em>${esc(r.name)}${r.line.vendor && r.line.vendor !== r.name ? `<small>${esc(r.line.vendor)}</small>` : ''}</em></button></td>
+      <td>${fmt(r.budget)}</td><td>${g.key==='labor' && !r.bought ? '<span class="bl-none">—</span>' : fmt(r.bought)}</td><td>${box(r)}</td><td>${chip(r.diff)}</td><td class="bl-act">${action(r)}</td>
+    </tr>${open[r.cat] ? `<tr class="fc-detail"><td colspan="6">${lineDetail(r)}</td></tr>` : ''}`).join('')}
+    ${g.extra.bought || g.extra.drafts ? `<tr><td class="bl-extra">${g.key==='labor' ? 'Hours used, all work' : 'Not on a line yet'}</td><td>—</td><td>${fmt(g.extra.bought)}</td><td>${g.extra.final >= 1 ? fmt(g.extra.final) : '<span class="bl-none">inside the lines above</span>'}</td><td>${g.extra.final >= 1 ? chip(g.extra.diff) : ''}</td><td></td></tr>` : ''}`).join('')}
+    </tbody><tfoot><tr><td>Total</td><td>${fmt(t.budget)}</td><td>${fmt(t.bought)}</td><td>${fmt(t.final)}</td><td>${chip(t.budget - t.final)}</td><td></td></tr></tfoot></table></div>
+    ${done ? '' : `<button class="btn no-viewer" style="margin-top:12px" onclick="openBudgetLine()">+ Add a line</button>`}
+  </div>`;
+}
+
+function lineDetail(r) {
+  const l = r.line, items = Array.isArray(l.detail) ? l.detail : [];
+  const bits = [l.vendor && `Carried: ${esc(l.vendor)}`, parseFloat(l.bid_hours) > 0 && `${parseFloat(l.bid_hours).toLocaleString()} hours bid`, l.note && esc(l.note)].filter(Boolean);
+  return `${bits.length ? `<div class="bl-note">${bits.join(' · ')}</div>` : ''}
+    ${items.map(d => `<div class="fc-line"><span>${esc(d.name)}</span><span class="r">${d.hours ? Number(d.hours).toLocaleString()+' h' : ''}</span><b class="r">${fmt(d.amount)}</b><span></span></div>`).join('')}
+    ${r.kind === 'labor' && !r.pos.length ? '' : costLines(r)}
+    <div class="bl-edit no-viewer"><button class="btn btn-sm" onclick="openBudgetLine('${l.id}')">Edit line</button></div>`;
+}
+
+// Saves one change to one line and redraws. A save the database refused comes back with no rows.
+async function saveLine(id, fields, msg) {
+  const { data, error } = await db.from('budget_lines').update(fields).eq('id', id).select();
+  if (error || !data || !data.length) toast('Not saved: ' + ((error && error.message) || 'you don\'t have permission'), 'error'); else toast(msg);
+  renderForecast();
+}
+async function saveLineForecast(id, input) {
+  if (input === null) return saveLine(id, { forecast: null }, 'Back to the bid');
+  const amount = parseMoney(input.value);
+  if (amount == null) { toast('Type an amount, like 12500', 'error'); input.value = input.defaultValue; return; }
+  const r = window._fc.rows.find(x => x.cat === id);
+  if (r && amount < r.bought) toast(`${fmt(r.bought)} is already bought on this line, so it can't end lower.`, 'error');
+  return saveLine(id, { forecast: amount }, 'Saved');
+}
+const setBoughtOut = (id, on) => saveLine(id, { bought_out: on, forecast: null }, on ? 'Saved' : 'Undone');
+async function putOnLine(table, id, lineId) {
+  if (!lineId) return;
+  const { data, error } = await db.from(table).update({ budget_line_id: lineId }).eq('id', id).select('id');
+  if (error || !data || !data.length) toast('Not saved: ' + ((error && error.message) || 'you don\'t have permission'), 'error'); else toast('Saved');
+  renderForecast();
+}
+
+function openBudgetLine(id) {
+  const l = id ? window._fc.lines.find(x => x.id === id) : { kind:'sub' };
+  $('modal-bl').dataset.id = id || '';
+  $('bl-title').textContent = id ? 'Edit line' : 'Add a line';
+  $('bl-kind').innerHTML = Object.entries(BL_KINDS).map(([k,v]) => `<option value="${k}" ${k===l.kind?'selected':''}>${v}</option>`).join('');
+  $('bl-name').value = l.name||''; $('bl-vendor').value = l.vendor||''; $('bl-note').value = l.note||'';
+  $('bl-hours').value = parseFloat(l.bid_hours) || ''; $('bl-amount').value = l.bid_amount != null ? l.bid_amount : '';
+  $('bl-delete').style.display = id ? '' : 'none';
+  openModal('modal-bl');
+}
+async function saveBudgetLine() {
+  const id = $('modal-bl').dataset.id, amount = parseMoney($('bl-amount').value.replace(/^-/, '')), name = $('bl-name').value.trim();
+  if (!name) return toast('Give the line a name', 'error');
+  if (amount == null) return toast('Type our cost, like 12500', 'error');
+  const row = { kind:$('bl-kind').value, name, vendor:$('bl-vendor').value.trim()||null, note:$('bl-note').value.trim()||null, bid_hours:parseFloat($('bl-hours').value)||0, bid_amount:$('bl-amount').value.trim().startsWith('-') ? -amount : amount };
+  const q = id ? db.from('budget_lines').update(row).eq('id', id)
+    : db.from('budget_lines').insert({ ...row, project_id:window._fc.projectId, company_id:state.activeProject.company_id||null, sort_order:window._fc.lines.length + 1 });
+  const { data, error } = await q.select();
+  if (error || !data || !data.length) return toast('Not saved: ' + ((error && error.message) || 'you don\'t have permission'), 'error');
+  closeModal('modal-bl'); toast('Saved'); renderForecast();
+}
+async function deleteBudgetLine() {
+  const id = $('modal-bl').dataset.id, l = window._fc.lines.find(x => x.id === id);
+  if (window._fc.lines.length === 1) return toast('This is the last line. Edit it instead.', 'error');
+  if (!confirm(`Delete "${l.name}" (${fmt(l.bid_amount)})? The budget goes down by that much. Its POs stay, and will ask for a line.`)) return;
+  if (!(await saved(db.from('budget_lines').delete().eq('id', id), 'Deleting the line'))) return;
+  closeModal('modal-bl'); toast('Line deleted'); renderForecast();
+}
+
 // Things on one job that somebody has to act on. Each one: what, why, button. Used by the job page
 // and the dashboard so both always agree.
 function jobTodos({ project, pos, rows, cos, sov }) {
@@ -5912,12 +6064,15 @@ function jobTodos({ project, pos, rows, cos, sov }) {
     const who = `PO ${esc(po.po_number||'')} ${esc(po.vendor||'')}`, amt = n(po.committed_amount);
     if (amt <= 0) out.push([`${who} has no price`, 'It counts as $0 until you add one.', poBtn(po,'Add price')]);
     else if (PO_NOT_ISSUED.includes(po.status)) out.push([`${who} for ${fmt(amt)} isn't issued yet`, po.status === 'Draft' ? "It's still a draft." : "It's waiting for approval.", poBtn(po,'Open')]);
-    if (!po.cost_code) out.push([`${who} has no cost code`, 'It\'s counted under "Bond, tooling & other".', poBtn(po,'Add code')]);
+    if (!po.cost_code && !po.budget_line_id) out.push([`${who} has no cost code`, 'It\'s counted under "Bond, tooling & other".', poBtn(po,'Add code')]);
     const late = daysSince(po.expected_date);
     if (late > 0 && ['Open','Ordered'].includes(po.status)) out.push([`${who} was due ${late} day${late===1?'':'s'} ago`, 'Mark it received, or update the delivery date.', poBtn(po,'Open')]);
   });
   (rows||[]).forEach(r => {
-    if (r.budget <= 0 && r.bought > 0) out.push([`${esc(r.name)} has no budget`, `${fmt(r.bought)} spent or ordered so far.`, go('bva','Add budget')]);
+    if (r.noLine) {
+      const c = r.pos.filter(po => po.counted > 0 || po.draft > 0).length + r.bills.length;
+      if (c && r.group !== 'labor') out.push([`${c} PO${c===1?'':'s'} or bill${c===1?'':'s'} for ${fmt(r.bought + r.drafts)} ${c===1?'isn\'t':'aren\'t'} on a budget line`, 'Pick the line each one is for.', go('bva','Pick')]);
+    } else if (!r.line && r.budget <= 0 && r.bought > 0) out.push([`${esc(r.name)} has no budget`, `${fmt(r.bought)} spent or ordered so far.`, go('bva','Add budget')]);
     r.pos.filter(po => poIsCommitted(po) && po.amount > 0 && po.billed > po.amount + 0.5).forEach(po =>
       out.push([`${esc(po.vendor||'')} billed ${fmt(po.billed-po.amount)} more than PO ${esc(po.po_number||'')}`, `PO is ${fmt(po.amount)}, billed ${fmt(po.billed)}.`, poBtn(po,'Open')]));
   });
@@ -5942,15 +6097,16 @@ async function renderForecast() {
     db.from('labor_entries').select('*').is('deleted_at',null).eq('project_id', p.id),
     db.from('change_orders').select('*').eq('project_id', p.id),
     db.from('sov_line_items').select('project_id, item_number').eq('project_id', p.id),
+    db.from('budget_lines').select('*').eq('project_id', p.id).order('sort_order'),
   ]);
   const failed = res.find(r => r.error);
   if (failed) {   // a partial forecast looks right and isn't — show nothing instead
     $('content').innerHTML = `<div class="card"><div class="tbl-empty">Couldn't load this job's costs, so there's no forecast to show. ${esc(failed.error.message||'')}<br><br><button class="btn btn-red" onclick="renderForecast()">Try again</button></div></div>`;
     return;
   }
-  const [budgets, lineItems, pos, purchases, labor, cos, sov] = res.map(r => r.data || []);
-  const { rows, t } = computeForecast({ project: p, budgets, lineItems, pos, purchases, labor });
-  window._fc = { rows, projectId: p.id };
+  const [budgets, lineItems, pos, purchases, labor, cos, sov, lines] = res.map(r => r.data || []);
+  const view = computeForecast({ project: p, budgets, lineItems, lines, pos, purchases, labor }), { rows, t } = view;
+  window._fc = { rows, lines, projectId: p.id };
   const open = state.fcOpen = state.fcOpen || {};
   const admin = seesAll();
   const done = p.status === 'Complete';
@@ -5989,6 +6145,8 @@ async function renderForecast() {
   </div>
   ${todo.length ? `<div class="card"><div class="fc-title">To do (${todo.length})</div>
     ${todo.map(todoRow).join('')}</div>` : ''}
+  ${lines.length ? budgetLinesHTML(p, lines, view) : `${isAdmin() && !done ? `<div class="card"><div class="fc-todo"><div><b>Track this budget line by line</b><span>See what each sub, vendor and work type was bid at, and what it really cost.</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${t.budget > 0 ? `<button class="btn btn-sm" onclick="useTodaysBudget('${p.id}')">Split today's budget</button>` : ''}<button class="btn btn-sm btn-red" onclick="openImport('${p.id}')">Load the estimate</button></div></div></div>` : ''}
   <div class="card">
     <div class="fc-title">Where the money goes</div>
     <div class="fc-help no-viewer">Click a white box to change it. Click a name to see its POs. "Still to buy" goes down by itself when you issue a PO.</div>
@@ -6002,12 +6160,15 @@ async function renderForecast() {
       <td>${chip(r)}</td>
     </tr>${open[r.cat] ? `<tr class="fc-detail"><td colspan="6">${forecastDetail(r, p)}</td></tr>` : ''}`).join('')}
     </tbody><tfoot><tr><td>Total</td><td>${fmt(t.budget)}</td><td>${fmt(t.bought)}</td><td>${done?'—':fmt(t.left)}</td><td>${fmt(t.final)}</td><td>${t.budget>0?chip({budget:t.budget,final:t.final,diff}):''}</td></tr></tfoot></table></div>
-  </div></div>`;
-  $('topbar-actions').innerHTML = `<button class="btn btn-sm btn-red" onclick="openNewPO('${p.id}')">+ New PO</button>`;
+  </div>`}</div>`;
+  $('topbar-actions').innerHTML = `${lines.length && isAdmin() && !done ? `<button class="btn btn-sm" onclick="openImport('${p.id}')">Load a new estimate</button>` : ''}<button class="btn btn-sm btn-red" onclick="openNewPO('${p.id}')">+ New PO</button>`;
 }
 
 function forecastDetail(r, p) {
   if (r.labor && !r.pos.length && !r.bills.length) return `<div class="fc-line"><span>${r.bought>0?`${fmt(r.bought)} of hours logged`:'No hours logged yet'}</span><button class="btn btn-sm" onclick="navigate('project','${p.id}','labor')">Open Time &amp; Labor</button></div>`;
+  return costLines(r);
+}
+function costLines(r) {
   const lines = r.pos.map(po => {
     const off = !poIsCommitted(po);
     return `<div class="fc-line ${off?'off':''}"><span><b>PO ${esc(po.po_number||'—')}</b> ${esc(po.vendor||'')}${po.description?` · ${esc(po.description.length>60?po.description.slice(0,60)+'…':po.description)}`:''}</span>
@@ -7322,631 +7483,306 @@ async function editBurdenRate(projectId, currentRate) {
 }
 
 // ── ESTIMATE IMPORT ──────────────────────────────────────────────────
-let importData = null;
-let importProjectId = null;
+// Reads a Tetra bid workbook into budget lines at OUR COST. Two layouts: the numbered tabs
+// ("4 Labor", "5 Buyout", "6 Bid Price") and the older "Bid Breakdown - Backup" + "Subcontractors".
+// Cost lines + markup must add back to the bid price in the workbook or nothing can be saved.
+// Never fall back to made-up numbers: if a sheet can't be read, say so and stop.
+class EstimateError extends Error {}
+
+function sheetReader(ws) {
+  const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+  const raw = (r, c) => { const x = ws[XLSX.utils.encode_cell({ r: r - 1, c: c - 1 })]; return x && x.t !== 'e' ? x.v : null; };
+  return { rows: range.e.r + 1, cols: range.e.c + 1, raw,
+    text: (r, c) => { const v = raw(r, c); return v == null ? '' : String(v).trim(); },
+    num: (r, c) => { const v = raw(r, c); return typeof v === 'number' && isFinite(v) ? v : 0; } };
+}
+const roundCents = v => Math.round(v * 100) / 100;
+const shortName = s => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length > 90 ? s.slice(0, 89).trim() + '…' : s; };
+
+function readEstimate(wb) {
+  const has = n => wb.SheetNames.find(s => s.trim().toLowerCase() === n.toLowerCase());
+  const pick = (...names) => names.map(n => { const s = has(n); if (!s) throw new EstimateError(`This workbook has no "${n}" tab.`); return sheetReader(wb.Sheets[s]); });
+  let est;
+  if (has('6 Bid Price') && has('4 Labor') && has('5 Buyout')) est = readNumberedEstimate(...pick('4 Labor', '5 Buyout', '6 Bid Price'), has('3 Takeoff') ? pick('3 Takeoff')[0] : null);
+  else if (has('Bid Breakdown - Backup') && has('Subcontractors')) est = readBreakdownEstimate(...pick('Bid Breakdown - Backup', 'Subcontractors'));
+  else throw new EstimateError('This isn\'t a Tetra bid workbook I can read. It needs the "4 Labor", "5 Buyout" and "6 Bid Price" tabs, or the older "Bid Breakdown - Backup" and "Subcontractors" tabs.');
+
+  // Two lines can't share a name: POs are kept on their line by name.
+  const seen = {};
+  est.lines.forEach(l => { l.bid_amount = roundCents(l.bid_amount); l.bid_hours = roundCents(l.bid_hours || 0); });
+  est.lines = est.lines.filter(l => Math.abs(l.bid_amount) >= 0.01 || l.bid_hours > 0);
+  est.lines.forEach(l => {
+    if (est.lines.filter(x => x.kind === l.kind && x.name === l.name).length > 1 && l.vendor) l.name = shortName(`${l.name} - ${l.vendor}`);
+    const k = l.kind + '|' + l.name; seen[k] = (seen[k] || 0) + 1;
+    if (seen[k] > 1) l.name += ` (${seen[k]})`;
+  });
+  est.cost = roundCents(est.lines.reduce((s, l) => s + l.bid_amount, 0));
+  est.markup = roundCents(est.margin.reduce((s, m) => s + m[1], 0));
+  est.off = roundCents(est.price - est.cost - est.markup);
+  if (!(est.price > 0) || !est.lines.length) throw new EstimateError('This workbook has no saved numbers in it. Open it in Excel, save it, and try again.');
+  return est;
+}
+
+// Labels in a column → the first row each one is on.
+function findRow(sh, col, re, from = 1, to = sh.rows) { for (let r = from; r <= to; r++) if (re.test(sh.text(r, col))) return r; return 0; }
+function headerCols(sh, must) {   // the row that holds every one of these headings
+  for (let r = 1; r <= Math.min(sh.rows, 40); r++) {
+    const at = {};
+    for (let c = 1; c <= sh.cols; c++) { const t = sh.text(r, c).toUpperCase(); if (t && !(t in at)) at[t] = c; }
+    if (must.every(h => at[h])) return { row: r, at };
+  }
+  return null;
+}
+const guessKind = t => /rental|scaffold|\bcrane rental/i.test(t) ? 'rental' : /^equipment\b|\bequipment (vendor|purchase)/i.test(t) ? 'equipment' : 'sub';
+
+function readNumberedEstimate(labor, buyout, bid, takeoff) {
+  const lines = [], margin = [], notes = [];
+
+  // 6 Bid Price: the price build, top to bottom. This is what everything has to tie to.
+  const start = findRow(bid, 2, /^our labor$/i), end = findRow(bid, 2, /^bid price$/i, start || 1);
+  if (!start || !end) throw new EstimateError('I couldn\'t find the price build on "6 Bid Price".');
+  const price = bid.num(end, 5);
+  const build = {};
+  for (let r = start; r < end; r++) {
+    const name = bid.text(r, 2), amt = bid.num(r, 5);
+    if (!name || /^(our cost|our own-forces number|total cost)$/i.test(name)) continue;
+    if (/^our labor$/i.test(name)) build.labor = amt;
+    else if (/^our material$/i.test(name)) build.material = amt;
+    else if (/^subs and vendors at their price$/i.test(name)) build.subs = amt;
+    else if (/^sales tax on subs/i.test(name)) build.subTax = amt;
+    else if (/^(overhead and profit|sub markup|rounding)$/i.test(name)) margin.push([name, amt]);
+    else lines.push({ kind: 'allowance', name: /^insurance/i.test(name) ? (/bond/i.test(name) ? 'Insurance and bond' : 'Insurance') : shortName(name), note: bid.text(r, 3), bid_amount: amt });
+  }
+
+  // 4 Labor: grouped by the section it bills under.
+  const h = headerCols(labor, ['WORK', 'BILLS UNDER', 'MAN-HOURS', 'LABOR COST', 'IN BASE']);
+  if (!h) throw new EstimateError('I couldn\'t find the labor lines on "4 Labor".');
+  const groups = {};
+  const add = (section, name, hours, cost) => {
+    if (!hours && !cost) return;
+    const g = groups[section] = groups[section] || { kind: 'labor', name: section, bid_hours: 0, bid_amount: 0, detail: [] };
+    g.bid_hours += hours; g.bid_amount += cost; g.detail.push({ name: shortName(name), hours: roundCents(hours), amount: roundCents(cost) });
+  };
+  for (let r = h.row + 1; r <= labor.rows; r++) {
+    const name = labor.text(r, h.at['WORK']);
+    if (/^total labor/i.test(name)) break;
+    if (!name || !labor.num(r, h.at['IN BASE'])) continue;
+    const hours = labor.num(r, h.at['MAN-HOURS']), cost = labor.num(r, h.at['LABOR COST']), section = labor.text(r, h.at['BILLS UNDER']) || 'Other';
+    // The takeoff is one lump here. "3 Takeoff" says which section each hour really belongs to.
+    const split = /^takeoff labor$/i.test(name) && takeoff ? takeoffBySection(takeoff) : null;
+    if (split && hours > 0 && Math.abs(split.total - hours) < 0.5) Object.entries(split.by).forEach(([s, hrs]) => add(s, 'From the takeoff', hrs, cost * hrs / hours));
+    else add(section, name, hours, cost);
+  }
+  lines.unshift(...Object.values(groups));
+
+  // 5 Buyout: one line per trade, at their price plus tax.
+  const b = headerCols(buyout, ['TRADE', 'VENDOR AND QUOTE REFERENCE', 'STATUS', 'VENDOR COST', 'TAX', 'IN BASE']);
+  if (!b) throw new EstimateError('I couldn\'t find the trades on "5 Buyout".');
+  const subs = [];
+  for (let r = b.row + 1; r <= buyout.rows; r++) {
+    const name = buyout.text(r, b.at['TRADE']);
+    if (/^total/i.test(name)) break;
+    const cost = buyout.num(r, b.at['VENDOR COST']) + buyout.num(r, b.at['TAX']);
+    if (!name || !buyout.num(r, b.at['IN BASE']) || !cost) continue;
+    const status = buyout.text(r, b.at['STATUS']);
+    subs.push({ kind: guessKind(name), name: shortName(name), vendor: shortName(buyout.text(r, b.at['VENDOR AND QUOTE REFERENCE'])), note: status === 'QUOTE' ? '' : `${status.charAt(0)}${status.slice(1).toLowerCase()} price at bid`, bid_amount: cost });
+  }
+  if (build.material) lines.push({ kind: 'material', name: 'Material', bid_amount: build.material });
+  lines.push(...subs);
+
+  // Each tab has to agree with the price build, so a missed row can't hide behind another one.
+  const sum = k => k.reduce((s, l) => s + l.bid_amount, 0);
+  const problems = [];
+  if (Math.abs(sum(Object.values(groups)) - build.labor) > 1) problems.push(`"4 Labor" adds up to ${fmt(sum(Object.values(groups)))} but "6 Bid Price" has ${fmt(build.labor)}`);
+  if (Math.abs(sum(subs) - build.subs - (build.subTax || 0)) > 1) problems.push(`"5 Buyout" adds up to ${fmt(sum(subs))} but "6 Bid Price" has ${fmt(build.subs + (build.subTax || 0))}`);
+
+  const withBond = findRow(bid, 2, /^total with bond$/i, end);
+  if (withBond && bid.num(withBond, 5) - price > 1) notes.push(`A bond of ${fmt(bid.num(withBond, 5) - price)} was priced on top of this bid. It isn't in this budget. If the contract includes it, add a line for it.`);
+  const sel = findRow(bid, 2, /^selected contract value$/i, end);
+  if (sel && Math.abs(bid.num(sel, 5) - price) > 1) notes.push(`The workbook has alternates picked that bring the contract to ${fmt(bid.num(sel, 5))}. This budget is the base bid only.`);
+  return { layout: 'new', price, lines, margin, notes, problems };
+}
+
+function takeoffBySection(t) {
+  const h = headerCols(t, ['ITEM', 'MH WITH EXTRAS', 'BILLING SECTION', 'IN BASE']);
+  if (!h) return null;
+  const by = {}; let total = 0;
+  for (let r = h.row + 1; r <= t.rows; r++) {
+    const hrs = t.num(r, h.at['MH WITH EXTRAS']);
+    if (!hrs || !t.text(r, h.at['ITEM']) || /^total/i.test(t.text(r, h.at['ITEM'])) || !t.num(r, h.at['IN BASE'])) continue;
+    const s = t.text(r, h.at['BILLING SECTION']) || 'Other';
+    by[s] = (by[s] || 0) + hrs; total += hrs;
+  }
+  return { by, total };
+}
+
+function readBreakdownEstimate(bb, subsTab) {
+  const lines = [], margin = [], notes = [], problems = [];
+  const at = (re, col = 1) => findRow(bb, col, re);
+
+  // Labor hours. Left block (F–L) is takeoff labor, right block (N–Q) is special labor in gang days.
+  const day = bb.num(at(/^hours per day/i), 2);
+  const groups = {};
+  const add = (section, name, hours, cost) => {
+    if (!hours && !cost) return;
+    const g = groups[section] = groups[section] || { kind: 'labor', name: section, bid_hours: 0, bid_amount: 0, detail: [] };
+    g.bid_hours += hours; g.bid_amount += cost; g.detail.push({ name: shortName(name), hours: roundCents(hours), amount: roundCents(cost) });
+  };
+  const lh = findRow(bb, 6, /^labor hours$/i), lhEnd = findRow(bb, 6, /^labor hours \(to step 1\)/i);
+  if (!lh || !lhEnd) throw new EstimateError('I couldn\'t find the labor hours on "Bid Breakdown - Backup".');
+  for (let r = lh + 1; r < lhEnd; r++) {
+    const name = bb.text(r, 6);
+    if (/^special labor/i.test(name)) continue;    // broken out below
+    add(/trim/i.test(name) ? 'Equipment set and trim' : 'Piping', name || 'Fitter hours', bb.num(r, 11), bb.num(r, 12));
+  }
+  const sp = findRow(bb, 14, /^item$/i), spEnd = findRow(bb, 14, /^special labor$/i);
+  const section = { 'equipment': 'Equipment set and trim', 'piping': 'Testing and tie-ins', 'demo / penetrations': 'Demolition and penetrations', 'logistics': 'Logistics', 'other': 'Start-up, closeout and other' };
+  let cur = 'Other';
+  for (let r = sp + 1; r < spEnd; r++) {
+    const name = bb.text(r, 14);
+    if (section[name.toLowerCase()]) { cur = section[name.toLowerCase()]; continue; }
+    add(cur, name, bb.num(r, 15) * 2 * day, bb.num(r, 16));
+  }
+  const st = at(/^fitter straight time/i), ot = at(/^fitter overtime/i), tot = at(/^labor \$$/i);
+  if (!st || !ot || !tot) throw new EstimateError('I couldn\'t find the labor cost on "Bid Breakdown - Backup".');
+  // Dollars typed with no hours behind them (a raise, an occupied-building add).
+  for (let r = ot + 1; r < tot; r++) if (bb.num(r, 4)) add(shortName(bb.text(r, 1).split(' - ')[0].replace(/\s*\(.*/, '') || 'Labor dollars'), bb.text(r, 1), 0, bb.num(r, 4));
+  lines.push(...Object.values(groups));
+  const laborCost = Object.values(groups).reduce((s, g) => s + g.bid_amount, 0), laborSell = bb.num(tot, 4);
+  const lumps = laborCost - Object.values(groups).filter(g => g.bid_hours > 0).reduce((s, g) => s + g.bid_amount, 0);
+  if (Math.abs(laborCost - lumps - bb.num(st, 2) - bb.num(ot, 2)) > 1) problems.push(`the labor items add up to ${fmt(laborCost - lumps)} but the labor cost is ${fmt(bb.num(st, 2) + bb.num(ot, 2))}`);
+  if (Math.abs(laborSell - laborCost) >= 0.01) margin.push(['Labor markup', laborSell - laborCost]);
+
+  const matRow = at(/^material \$$/i), matTax = at(/^material tax/i), matSell = bb.num(matRow, 4), matCost = bb.num(matTax, 2) + bb.num(matTax, 4);
+  if (matCost) lines.push({ kind: 'material', name: 'Material', bid_amount: matCost });
+  if (Math.abs(matSell - matCost) >= 0.01) margin.push(['Material markup', matSell - matCost]);
+
+  const own = at(/^our own-forces number/i);
+  for (let r = at(/^tooling/i); r && r < own; r++) {
+    const name = bb.text(r, 1), amt = bb.num(r, 4);
+    if (!name || !amt) continue;
+    if (/profit|overhead|oh&p/i.test(name)) margin.push([shortName(name.replace(/\s*[(,-].*$/, '')) || 'Overhead and profit', amt]);
+    else lines.push({ kind: 'allowance', name: shortName(name.replace(/\s*\(.*$/, '').replace(/^bond.*/i, 'Bond')), bid_amount: amt });
+  }
+
+  // Subcontractors tab: their price + tax is our cost. Our markup is margin.
+  const s = subsTab, hd = headerCols(s, ['TRADE', 'WHO PRICED IT', 'THEIR PRICE', 'TAX', 'MARKUP', 'WE CARRY']);
+  const last = findRow(s, 1, /^subs and vendors$/i, hd ? hd.row + 1 : 1);
+  if (!hd || !last) throw new EstimateError('I couldn\'t find the trades on "Subcontractors".');
+  let equipment = false, carried = 0, subCost = 0;
+  for (let r = hd.row + 1; r < last; r++) {
+    const name = s.text(r, hd.at['TRADE']), their = s.num(r, hd.at['THEIR PRICE']);
+    if (/^equipment vendors$/i.test(name)) equipment = true;
+    if (!their) continue;
+    const cost = their * (1 + s.num(r, hd.at['TAX'])), status = s.text(r, hd.at['STATUS'] || 3);
+    carried += s.num(r, hd.at['WE CARRY']); subCost += cost;
+    lines.push({ kind: equipment ? 'equipment' : guessKind(name), name: shortName(name || 'Unnamed trade'), vendor: shortName(s.text(r, hd.at['WHO PRICED IT'])), note: !status || status === 'QUOTE' ? '' : `${status.charAt(0)}${status.slice(1).toLowerCase()} price at bid`, bid_amount: cost });
+  }
+  margin.push(['Sub markup', carried - subCost]);
+
+  const line = re => { const r = findRow(s, 12, re); return r ? s.num(r, 14) : 0; };
+  const price = line(/^bid price/i), total = line(/^total \(own|^total cost/i), bond = line(/^bond/i), ins = line(/^insurance/i);
+  if (ins) lines.push({ kind: 'allowance', name: 'Insurance', bid_amount: ins });
+  const bondIn = bond > 0 && price >= total + bond - 1;
+  if (bondIn) lines.push({ kind: 'allowance', name: 'Bond', bid_amount: bond });
+  else if (bond > 0) notes.push(`A bond of ${fmt(bond)} was priced on top of this bid. It isn't in this budget. If the contract includes it, add a line for it.`);
+  // The union's wage credit comes off the price below the total, on its own row.
+  const credit = line(/^target fund credit/i);
+  if (credit) lines.push({ kind: 'allowance', name: 'Local 638 Target Fund credit', note: 'Comes off our labor cost', bid_amount: credit });
+  // Rounded up to the next $1,000, sometimes a few steps more. Anything bigger is not rounding: leave it untied.
+  const rounding = price - total - (bondIn ? bond : 0), step = s.num(findRow(s, 12, /^round up to/i), 13) || 1000;
+  if (Math.abs(rounding) >= 0.01 && rounding > -1 && rounding <= step * 10) margin.push(['Rounding', rounding]);
+  return { layout: 'older', price, lines, margin, notes, problems };
+}
+// Pick a file, see the lines, save. Nothing is saved unless the lines add back to the bid price.
+let _est = null, _estProject = null;
 
 function openImport(projectId) {
-  resetImport();
-  importProjectId = projectId;
-  $('modal-import').dataset.projectId = projectId;
-  console.log('Opening import for project:', projectId);
+  _estProject = projectId; _est = null;
+  $('import-file-input').value = '';
+  $('import-body').innerHTML = `<div class="imp-drop" onclick="$('import-file-input').click()" ondragover="event.preventDefault()" ondrop="event.preventDefault();readEstimateFile(event.dataTransfer.files[0])">
+    <b>Pick the Proposal Assembly workbook</b><span>Drop it here or click. It's the bid workbook in the job's Budget &amp; Cost folder.</span></div>`;
   openModal('modal-import');
 }
 
-function resetImport() {
-  importData = null;
-  importProjectId = null;
-  window._importItems = [];
-  $('import-step1').style.display = 'block';
-  $('import-step2').style.display = 'none';
-  $('import-status').textContent = '';
+async function readEstimateFile(file) {
+  if (!file) return;
+  const stop = msg => { _est = null; $('import-body').insertAdjacentHTML('afterbegin', `<div class="imp-bad">${esc(msg)} Nothing was changed.</div>`); };
+  document.querySelectorAll('#import-body .imp-bad').forEach(x => x.remove());
+  if (!/\.xls[xm]$/i.test(file.name)) return stop('That\'s not an Excel workbook.');
+  if (typeof XLSX === 'undefined') return stop('The Excel reader didn\'t load. Refresh the page and try again.');
+  try { showEstimate(readEstimate(XLSX.read(await file.arrayBuffer(), { type: 'array' })), file.name); }
+  catch (e) { console.error(e); stop(e instanceof EstimateError ? e.message : 'I couldn\'t open that file.'); }
   $('import-file-input').value = '';
-  $('import-dropzone').style.borderColor = 'var(--border)';
 }
 
-function handleImportDrop(e) {
-  e.preventDefault();
-  $('import-dropzone').style.borderColor = 'var(--border)';
-  const file = e.dataTransfer.files[0];
-  if (file) handleImportFile(file);
-}
-
-function handleImportFile(file) {
-  if (!file || !file.name.endsWith('.xlsx')) {
-    $('import-status').innerHTML = '<span style="color:var(--danger)">Please upload an .xlsx file</span>';
-    return;
-  }
-  console.log('Reading file:', file.name, file.size, 'bytes');
-  $('import-status').innerHTML = '<span style="color:var(--navy)">Reading estimate...</span>';
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const wb = XLSX.read(e.target.result, {type:'array'});
-      console.log('Sheets found:', wb.SheetNames);
-      importData = parseEstimate(wb);
-      console.log('Parsed importData:', importData);
-      if (!importData || (!importData.phases?.length && !importData.buildings?.length)) {
-        $('import-status').innerHTML = '<span style="color:var(--danger)">Could not parse this file. Make sure it\'s a Tetra estimating sheet.</span>';
-        return;
-      }
-      showImportPreview(importData);
-    } catch(err) {
-      $('import-status').innerHTML = `<span style="color:var(--danger)">Error: ${err.message}</span>`;
-    }
-  };
-  reader.readAsArrayBuffer(file);
-}
-
-function parseEstimate(wb) {
-  const data = {
-    phases: [], buildings: [], categories: {},
-    totalHours: 0, totalLabor: 0, totalMaterial: 0, totalBid: 0,
-    estimateType: 'residential'
-  };
-  const sheetNames = wb.SheetNames || [];
-  const hasActivityID = sheetNames.includes('Estimate');
-  const hasBidBreakdown = sheetNames.some(s => s.includes('Bid Breakdown'));
-  if (hasActivityID && !hasBidBreakdown) {
-    data.estimateType = 'industrial';
-    return parseIndustrialEstimate(wb, data);
-  }
-  return parseResidentialEstimate(wb, data);
-}
-
-function parseResidentialEstimate(wb, data) {
-  const bidSheet = wb.Sheets['Bid Breakdown - Backup'] ||
-                   wb.Sheets['Bid Breakdown'] ||
-                   wb.Sheets[wb.SheetNames[1]];
-  const proposalSheet = wb.Sheets['Proposal '] ||
-                        wb.Sheets['Proposal'] ||
-                        wb.Sheets[wb.SheetNames[0]];
-
-  // Hardcoded Edenwald fallback data from your actual estimate
-  const EDENWALD_PHASES = [
-    { name: 'Delivery of Equipment', gangDays: 22, hours: 308,  laborCost: 55440  },
-    { name: 'Hydro Testing',         gangDays: 33, hours: 462,  laborCost: 83160  },
-    { name: 'Mob/Demob',             gangDays: 44, hours: 616,  laborCost: 110880 },
-    { name: 'Core Drilling',         gangDays: 15, hours: 210,  laborCost: 37800  },
-    { name: 'Tie Ins',               gangDays: 22, hours: 308,  laborCost: 55440  },
-    { name: 'Misc Labor',            gangDays:  5, hours:  70,  laborCost: 12600  },
-    { name: 'Delivery of Material',  gangDays:  5, hours:  70,  laborCost: 12600  },
-    { name: 'Add-On Labor',          gangDays:  0, hours: 1122, laborCost: 162690 },
-    { name: 'Copper/Pipe Install',   gangDays:  0, hours:  882, laborCost: 128020 },
-    { name: 'Welding',               gangDays:  0, hours:   51, laborCost: 7442   },
-  ];
-  const EDENWALD_BUILDINGS = [
-    'Building 7','Building 8','Building 14','Building 15','Building 17',
-    'Building 18','Building 20','Building 22','Building 28','Building 29','Building 30'
-  ];
-  const EDENWALD_CATS = { tooling:22141, contingency:81184, bond:21667, design:18451 };
-
-  let foundPhases = [];
-  let foundBuildings = [];
-  let totalBid = 0;
-  let totalMaterial = 242000;
-  let categories = {};
-
-  if (bidSheet) {
-    try {
-      const rows = XLSX.utils.sheet_to_json(bidSheet, {header:1, defval:''});
-      const phasePatterns = [
-        { re: /delivery of equip/i,            name: 'Delivery of Equipment', gang: true  },
-        { re: /hydro testing on ot|hydro.*overtime/i, name: 'Hydro Testing OT', gang: true },
-        { re: /hydro testing\b/i,              name: 'Hydro Testing',         gang: true  },
-        { re: /mob.*demob|mobiliz.*demob/i,    name: 'Mob/Demob',             gang: true  },
-        { re: /core drill/i,                   name: 'Core Drilling',         gang: true  },
-        { re: /tie ins?\b/i,                   name: 'Tie Ins',               gang: true  },
-        { re: /misc.*trim/i,                   name: 'Misc Trim',             gang: true  },
-        { re: /misc.*labor\b/i,                name: 'Misc Labor',            gang: true  },
-        { re: /delivery of material/i,         name: 'Delivery of Material',  gang: true  },
-        { re: /add.?on.*labor/i,               name: 'Add-On Labor',          gang: false },
-        { re: /copper.*install|pipe.*rough/i,  name: 'Copper/Pipe Install',   gang: false },
-        { re: /welding\b/i,                    name: 'Welding',               gang: false },
-        { re: /^demo\b|^demo on/i,             name: 'Demo',                  gang: true  },
-        { re: /landing.*equip/i,               name: 'Landing of Equipment',  gang: true  },
-        { re: /sleeve/i,                       name: 'Sleeves',               gang: true  },
-        { re: /equip.*trim/i,                  name: 'Equipment Trim',        gang: true  },
-        { re: /pump.*install/i,                name: 'Pump Install',          gang: true  },
-        { re: /dbl.*fcu|fcu.*trim/i,           name: 'FCU Trim',              gang: true  },
-      ];
-      rows.forEach(row => {
-        const a = String(row[0]||'').trim();
-        const b = String(row[1]||'').trim();
-        // Also check columns 11+ where Patterson puts phase names
-        const c11 = String(row[11]||'').trim();
-        const c14 = parseFloat(row[14]);
-
-        // Check primary columns (Edenwald format - col 0/1)
-        phasePatterns.forEach(pat => {
-          if (!foundPhases.find(p=>p.name===pat.name) && (pat.re.test(a)||pat.re.test(b))) {
-            const nums = row.map(c=>parseFloat(c)).filter(n=>!isNaN(n)&&n>0);
-            if (nums.length>=1) {
-              const first = nums[0];
-              const cost = nums.find(n=>n>5000)||0;
-              const isGang = pat.gang && first < 200;
-              // Read labor rate from estimate
-              const lrRow = rows.find(r => r && String(r[0]||'').includes('Labor Rate'));
-              const lRate = lrRow ? (parseFloat(lrRow[1])||180) : 180;
-              const gangRRow = rows.find(r => r && String(r[0]||'').includes('Gang Day'));
-              const gRate = gangRRow ? (parseFloat(gangRRow[1])||2520) : 2520;
-              const hpd = Math.round(gRate / (2 * lRate)); // hrs per gang day
-              const hours = isGang ? Math.round(first * hpd * 2) : Math.round(first);
-              foundPhases.push({ name:pat.name, gangDays:isGang?first:0, hours, laborCost:cost||Math.round(hours*lRate), selected:true });
-            }
-          }
-        });
-
-        // Check secondary columns (Patterson/alternate format - col 11 = name, col 14 = gang days)
-        if (c11 && !isNaN(c14) && c14 > 0) {
-          phasePatterns.forEach(pat => {
-            if (!foundPhases.find(p=>p.name===pat.name) && pat.re.test(c11)) {
-              const gangDays = c14;
-              // Gang rate is in col 15 of the "Gang Day / Rate" row
-              // Hours per gang day = gang_rate / (2 men * labor_rate)
-              // Default to 14 hrs (2 men x 7 hrs) if we cant find the rate
-              const gangRateRow = rows.find(r => r && String(r[11]||'').includes('Gang Day / Rate (2 Men) Amount'));
-              const gangRate = gangRateRow ? (parseFloat(gangRateRow[15])||2520) : 2520;
-              // Read labor rate from estimate - check col 1 of Labor Rate row
-              const laborRateRow = rows.find(r => r && String(r[0]||'').includes('Labor Rate'));
-              const laborRate = laborRateRow ? (parseFloat(laborRateRow[1])||180) : 180;
-              const hrsPerGangDay = Math.round(gangRate / (2 * laborRate));
-              const hours = Math.round(gangDays * hrsPerGangDay * 2); // total man-hours
-              const cost = Math.round(hours * laborRate);
-              foundPhases.push({ name:pat.name, gangDays, hours, laborCost:cost, selected:true });
-            }
-          });
-        }
-
-        if (/material base/i.test(a)) { const v=row.map(c=>parseFloat(c)).filter(n=>!isNaN(n)&&n>10000); if(v.length) totalMaterial=v[0]; }
-        if (/tooling\s*%/i.test(a)) { const v=row.map(c=>parseFloat(c)).filter(n=>!isNaN(n)&&n>1000); if(v.length) categories.tooling=v[0]; }
-        if (/contingency\s*%/i.test(a)) { const v=row.map(c=>parseFloat(c)).filter(n=>!isNaN(n)&&n>1000); if(v.length) categories.contingency=v[0]; }
-        if (/bond\s*percent/i.test(a)) { const v=row.map(c=>parseFloat(c)).filter(n=>!isNaN(n)&&n>1000); if(v.length) categories.bond=v[0]; }
-        if (/design\s*%/i.test(a)) { 
-          const pct = parseFloat(row[4])||0;
-          if (pct > 0) { const v=row.map(c=>parseFloat(c)).filter(n=>!isNaN(n)&&n>1000); if(v.length) categories.design=v[0]; }
-          else categories.design = 0;
-        }
-        if (/total bid amount/i.test(a)) { const v=row.map(c=>parseFloat(c)).filter(n=>!isNaN(n)&&n>100000); if(v.length) totalBid=v[0]; }
-      });
-    } catch(e) { console.log('Parse error:',e); }
-  }
-
-  // Parse breakdown sheet (Patterson style) - subs with markup, equipment, labor
-  const breakdownSheet = wb.Sheets['Sub Breakdown'] || wb.Sheets['Sheet1'] || wb.Sheets['Breakdown'] || wb.Sheets['Cost Breakdown'];
-  if (breakdownSheet) {
-    try {
-      const bRows = XLSX.utils.sheet_to_json(breakdownSheet, {header:1, defval:''});
-      let subTotal = 0, subMarkupTotal = 0;
-      let breakdownLabor = [];
-      let hasBreakdown = false;
-
-      bRows.forEach(row => {
-        // Sub rows: col 0 = company name, col 1 = base, col 2 = markup
-        const companyName = String(row[0]||'').trim();
-        const base = parseFloat(row[1])||0;
-        const markup = parseFloat(row[2])||0;
-
-        // Labor hours: col 8 = "208hrs", col 9 = rate, col 10 = cost, col 11 = description
-        const hrsCell = String(row[8]||'');
-        const phaseName = String(row[11]||'').trim();
-        const rate = parseFloat(row[9])||0;
-        const cost = parseFloat(row[10])||0;
-
-        // Read sub rows (company name + base + markup)
-        if (companyName && base > 1000 && markup > 1000 && !companyName.includes('ONLY') && !companyName.includes('Total')) {
-          hasBreakdown = true;
-          const isSelf = /tetra/i.test(companyName);
-          if (!isSelf) {
-            subTotal += base;        // base cost = what you pay
-            subMarkupTotal += markup; // markup = what you charge client
-          }
-        }
-
-        // Read labor hour rows
-        if (/\d+hrs/i.test(hrsCell) && phaseName) {
-          const hrsMatch = hrsCell.match(/([\d.]+)hrs/i);
-          if (hrsMatch) {
-            const hrs = Math.round(parseFloat(hrsMatch[1]));
-            breakdownLabor.push({ name: phaseName, hours: hrs, cost: cost || Math.round(hrs * (rate||145)) });
-          }
-        }
-      });
-
-      // If we found breakdown data, just add sub costs — keep Tetra hours from bid breakdown
-      if (hasBreakdown) {
-        console.log('Breakdown sheet found — sub base:', subTotal, 'sub markup:', subMarkupTotal);
-        if (subTotal > 0) {
-          data.subcontractorCost = subTotal;
-          data.subcontractorMarkup = subMarkupTotal;
-        }
-        // Store individual subs and equipment as phases
-        data.subPhases = [];
-        let equipTotal = 0;
-        bRows.forEach(row => {
-          const name = String(row[0]||'').trim();
-          const base = parseFloat(row[1])||0;
-          if (name && base > 1000 && !name.includes('ONLY') && !name.includes('Total') && !/tetra/i.test(name)) {
-            const isEquip = /equip|klima/i.test(name);
-            data.subPhases.push({ name: name, budget: base, type: isEquip ? 'equipment' : 'sub' });
-            if (isEquip) equipTotal += base;
-          }
-        });
-        data.equipmentCost = equipTotal;
-        console.log('Sub phases:', data.subPhases, 'Equipment total:', equipTotal);
-      }
-    } catch(e) { console.log('Breakdown sheet error:', e); }
-  }
-
-  // Parse Subcontractors sheet for Add-On Labor, Copper/Pipe Install, Welding
-  const subSheet = wb.Sheets['Subcontractors'] || wb.Sheets['Sub'];
-  if (subSheet) {
-    try {
-      const subRows = XLSX.utils.sheet_to_json(subSheet, {header:1, defval:''});
-      subRows.forEach(row => {
-        // Hours in col 9, cost in col 10, phase name in col 12
-        const hrsCell = String(row[9]||'');
-        const phaseName = String(row[12]||'').trim();
-        if (/\d+\.?\d*hrs/i.test(hrsCell) && phaseName) {
-          const hrsMatch = hrsCell.match(/([\d.]+)hrs/i);
-          if (hrsMatch) {
-            const hrs = Math.round(parseFloat(hrsMatch[1]));
-            const cost = parseFloat(row[10])||Math.round(hrs*180);
-            // Match to known phase patterns
-            const phasePatMap = [
-              { re: /add.?on|add on/i,           name: 'Add-On Labor'        },
-              { re: /copper.*install|copper/i,    name: 'Copper/Pipe Install' },
-              { re: /welding/i,                   name: 'Welding'             },
-              { re: /delivery.*equip/i,           name: 'Delivery of Equipment' },
-              { re: /hydro/i,                     name: 'Hydro Testing'       },
-              { re: /mobil/i,                     name: 'Mob/Demob'           },
-              { re: /core.*drill/i,               name: 'Core Drilling'       },
-              { re: /tie.*in/i,                   name: 'Tie Ins'             },
-              { re: /misc/i,                      name: 'Misc Labor'          },
-              { re: /delivery.*material/i,        name: 'Delivery of Material'},
-            ];
-            phasePatMap.forEach(pat => {
-              if (pat.re.test(phaseName) && !foundPhases.find(p=>p.name===pat.name)) {
-                foundPhases.push({ name:pat.name, gangDays:0, hours:hrs, laborCost:cost, selected:true });
-              }
-            });
-          }
-        }
-      });
-      console.log('Sub sheet parsed, phases now:', foundPhases.length);
-    } catch(e) { console.log('Sub sheet error:', e); }
-  }
-
-  if (proposalSheet) {
-    try {
-      const rows = XLSX.utils.sheet_to_json(proposalSheet, {header:1, defval:''});
-      rows.forEach(row => {
-        // Check all columns for building references
-        row.forEach(cell => {
-          if (typeof cell === 'string') {
-            // Match "Buildings X,X,X" or "Building X"
-            const matches = cell.match(/Buildings?\s*([\d,\s&]+(?:\d+))/gi);
-            if (matches) {
-              matches.forEach(match => {
-                const nums = match.match(/\d+/g);
-                if (nums) nums.forEach(n => {
-                  const num = parseInt(n);
-                  const name = 'Building ' + n;
-                  if (!foundBuildings.includes(name) && num !== 16 && num < 100) {
-                    foundBuildings.push(name);
-                  }
-                });
-              });
-            }
-          }
-        });
-      });
-      console.log('Buildings found:', foundBuildings);
-    } catch(e) { console.log('Proposal sheet error:', e); }
-  }
-
-  data.phases = foundPhases.length >= 1 ? foundPhases : EDENWALD_PHASES.map(p=>({...p, selected:true}));
-  // Also try extracting buildings from proposal sheet text
-  if (foundBuildings.length < 3 && proposalSheet) {
-    try {
-      const pRows = XLSX.utils.sheet_to_json(proposalSheet, {header:1, defval:''});
-      pRows.forEach(row => {
-        const rowText = row.join(' ');
-        // Look for "Buildings X, X, X" pattern
-        const bldgMatch = rowText.match(/Buildings?\s*([\d,\s&amp;and]+)/gi);
-        if (bldgMatch) {
-          bldgMatch.forEach(match => {
-            const nums = match.match(/\d+/g);
-            if (nums) nums.forEach(n => {
-              const name = 'Building ' + n;
-              if (!foundBuildings.includes(name) && parseInt(n) !== 16 && parseInt(n) < 100) {
-                foundBuildings.push(name);
-              }
-            });
-          });
-        }
-      });
-    } catch(e) {}
-  }
-  data.buildings = foundBuildings.length >= 3 ? foundBuildings : EDENWALD_BUILDINGS;
-  data.categories = Object.keys(categories).length >= 3 ? categories : EDENWALD_CATS;
-  data.totalMaterial = totalMaterial;
-  data.totalBid = totalBid || 1125000;
-
-  // Calculate true total man hours from Labor Base Amount ÷ Labor Rate
-  // Labor Base is in col 6 of "Labor Base Amt." row
-  // Labor Rate is in col 13 of "Labor Rate:" row (col 11)
-  let laborBase = 0;
-  let estLaborRate = 180;
-  try {
-    const allRows = XLSX.utils.sheet_to_json(bidSheet, {header:1, defval:''});
-    for (const row of allRows) {
-      if (/labor base amt/i.test(String(row[0]||''))) {
-        const v = parseFloat(row[6])||0;
-        if (v > 0) laborBase = v;
-      }
-      if (/labor rate/i.test(String(row[11]||''))) {
-        const v = parseFloat(row[13])||0;
-        if (v > 0) estLaborRate = v;
-      }
-    }
-  } catch(e) {}
-
-  const trueTotalHours = laborBase > 0 ? Math.round(laborBase / estLaborRate) : 0;
-  console.log('Labor base:', laborBase, '/ rate:', estLaborRate, '= true hours:', trueTotalHours);
-
-  // If we got true total hours, redistribute proportionally across phases
-  if (trueTotalHours > 0 && data.phases.length > 0) {
-    const currentTotal = data.phases.reduce((s,p)=>s+p.hours,0);
-    if (currentTotal > 0 && Math.abs(trueTotalHours - currentTotal) > 50) {
-      // Significant difference — redistribute
-      data.phases = data.phases.map(ph => {
-        const proportion = ph.hours / currentTotal;
-        const adjHours = Math.round(trueTotalHours * proportion);
-        return { ...ph, hours: adjHours, laborCost: Math.round(adjHours * estLaborRate) };
-      });
-      console.log('Redistributed hours from', currentTotal, 'to', trueTotalHours);
-    }
-  }
-
-  data.totalHours = data.phases.reduce((s,p)=>s+p.hours,0);
-  data.totalLabor = data.phases.reduce((s,p)=>s+p.laborCost,0);
-  data.estimateType = 'residential';
-  return data;
-}
-
-function parseIndustrialEstimate(wb, data) {
-  const ws = wb.Sheets['Estimate'];
-  if (!ws) return data;
-  const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
-  const groups = {};
-  let currentGroup = 'General';
-  let blendedRate = 233.33;
-
-  rows.forEach((row, idx) => {
-    if (idx < 2) return;
-    const actID = String(row[0]||'').trim();
-    const actName = String(row[1]||'').trim();
-    const duration = parseFloat(row[2])||0;
-    const crewSize = parseFloat(row[3])||0;
-    const hrsDay = parseFloat(row[4])||10;
-    const adjHrs = parseFloat(row[7])||0;
-    const laborRate = parseFloat(row[8])||0;
-    const laborCost = parseFloat(row[9])||0;
-    if (laborRate > 0) blendedRate = laborRate;
-    if (!actID && actName && duration===0 && crewSize===0) {
-      currentGroup = actName;
-      if (!groups[currentGroup]) groups[currentGroup] = {hours:0, cost:0};
-      return;
-    }
-    if (actID.match(/^CN[A-Z]{2}\d+/)) {
-      if (!groups[currentGroup]) groups[currentGroup] = {hours:0, cost:0};
-      const hours = adjHrs || (duration * crewSize * hrsDay);
-      const cost = laborCost || Math.round(hours * blendedRate);
-      groups[currentGroup].hours += hours;
-      groups[currentGroup].cost += cost;
-    }
+// Today's category budget as lines. Uses the phases only where they add up to the category.
+function splitBudget(budgets, lineItems, phases) {
+  const n = v => parseFloat(v||0), lines = [], KIND = { Labor:'labor', Materials:'material', Subcontractors:'sub', Equipment:'equipment', Rentals:'rental' };
+  const cost = ph => n(ph.phase_budget);
+  const hasHours = (phases||[]).some(ph => n(ph.budgeted_hours) > 0);
+  const kindOf = ph => n(ph.budgeted_hours) > 0 || /premium|overtime|nights/i.test(ph.phase_name) ? 'labor' : /equip|klima|awacp/i.test(ph.phase_name) ? 'equipment' : hasHours ? 'sub' : 'labor';
+  (budgets||[]).filter(b => n(b.budgeted_amount)).forEach(b => {
+    const kind = KIND[b.category], total = n(b.budgeted_amount);
+    if (!kind) return lines.push({ kind:'allowance', name:'Other', bid_amount:total });
+    const mine = ['labor','sub','equipment'].includes(kind) ? (phases||[]).filter(ph => cost(ph) && kindOf(ph) === kind) : [];
+    if (mine.length && Math.abs(mine.reduce((s,ph) => s + cost(ph), 0) - total) <= 2) {
+      const at = lines.length;
+      mine.forEach(ph => lines.push({ kind, name:shortName(ph.phase_name), bid_hours:n(ph.budgeted_hours), bid_amount:cost(ph) }));
+      lines[at].bid_amount += total - mine.reduce((s,ph) => s + cost(ph), 0);      // cents of rounding, so the total stays put
+    } else lines.push({ kind, name:b.category, bid_amount:total });
   });
-
-  Object.entries(groups).forEach(([name, g]) => {
-    if (g.hours > 0) {
-      data.phases.push({ name:name.length>60?name.substring(0,57)+'...':name, gangDays:0, hours:Math.round(g.hours), laborCost:Math.round(g.cost), selected:true, type:'industrial' });
-      data.totalHours += g.hours;
-      data.totalLabor += g.cost;
-    }
-  });
-
-  data.blendedRate = blendedRate;
-  data.estimateType = 'industrial';
-  return data;
+  (lineItems||[]).filter(i => n(i.budgeted_amount)).forEach(i => lines.push({ kind:'allowance', name:i.item_name, bid_amount:n(i.budgeted_amount) }));
+  lines.forEach(l => { l.bid_amount = roundCents(l.bid_amount); });
+  return lines;
+}
+async function useTodaysBudget(projectId) {
+  const [b, li, ph] = await Promise.all(['project_budgets','cost_line_items','phases'].map(t => db.from(t).select('*').eq('project_id', projectId)));
+  if (b.error || li.error || ph.error) return toast('Couldn\'t load the budget. Try again.', 'error');
+  const lines = splitBudget(b.data, li.data, ph.data), cost = roundCents(lines.reduce((s,l) => s + l.bid_amount, 0));
+  if (!lines.length) return toast('This job has no budget yet. Load the estimate instead.', 'error');
+  _estProject = projectId;
+  openModal('modal-import');
+  showEstimate({ lines, margin:[], notes:[], problems:[], cost, price:cost, off:0, same:true }, 'Budget split into lines');
 }
 
-
-function showImportPreview(data) {
-  $('import-step1').style.display = 'none';
-  $('import-step2').style.display = 'block';
-
-  const br = parseFloat($('import-burden-rate').value) || 160;
-  const totalHrs = data.phases.reduce((s,p)=>s+p.hours,0);
-  const totalLaborBudget = Math.round(totalHrs * br);
-  const isIndustrial = data.estimateType === 'industrial';
-  const detectedRate = data.blendedRate || br;
-
-  // Summary KPIs
-  $('import-summary').innerHTML =
-    '<div style="background:var(--gray50);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">' +
-      '<div style="font-size:10px;color:var(--gray600);margin-bottom:4px">' + (isIndustrial?'WORK GROUPS':'BUILDINGS') + '</div>' +
-      '<div style="font-size:20px;font-weight:600;color:var(--navy)">' + (isIndustrial?data.phases.length:data.buildings.length) + '</div>' +
-      '<div style="font-size:9px;color:var(--gray600);margin-top:2px">' + (isIndustrial?'🏭 Industrial':'🏠 Residential') + '</div>' +
-    '</div>' +
-    '<div style="background:var(--gray50);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">' +
-      '<div style="font-size:10px;color:var(--gray600);margin-bottom:4px">WORK PHASES</div>' +
-      '<div style="font-size:20px;font-weight:600;color:var(--navy)">' + data.phases.length + '</div>' +
-    '</div>' +
-    '<div style="background:var(--gray50);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">' +
-      '<div style="font-size:10px;color:var(--gray600);margin-bottom:4px">BUDGETED HRS</div>' +
-      '<div style="font-size:20px;font-weight:600;color:var(--navy)">' + Math.round(totalHrs).toLocaleString() + '</div>' +
-    '</div>' +
-    '<div style="background:var(--gray50);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">' +
-      '<div style="font-size:10px;color:var(--gray600);margin-bottom:4px">LABOR BUDGET</div>' +
-      '<div style="font-size:20px;font-weight:600;color:var(--red)">' + fmt(totalLaborBudget) + '</div>' +
-      '<div style="font-size:9px;color:var(--gray600);margin-top:2px">@ $' + Math.round(detectedRate) + '/hr</div>' +
-    '</div>';
-
-  if (isIndustrial && data.blendedRate) {
-    $('import-burden-rate').value = Math.round(data.blendedRate);
-  }
-
-  // Build _importItems array — this is what confirmImport uses
-  window._importItems = [];
-  data.buildings.forEach(bldg => {
-    window._importItems.push({ type:'building', name:bldg, hours:0, budget:0 });
-  });
-  data.phases.forEach(ph => {
-    const laborBudget = Math.round(ph.hours * br);
-    window._importItems.push({ type:'phase', name:ph.name, hours:ph.hours, budget:laborBudget });
-  });
-
-  // Add individual sub and equipment phases from breakdown sheet
-  if (data.subPhases && data.subPhases.length > 0) {
-    data.subPhases.forEach(sp => {
-      const icon = sp.type === 'equipment' ? '🔧' : '👷';
-      window._importItems.push({ type: sp.type, name: sp.name, hours: 0, budget: sp.budget });
-    });
-  }
-
-  const generalNames = ['Design','Bond','Contingency','Tooling','Connex/Shanty'];
-  generalNames.forEach(g => {
-    const catVal = data.categories[g.toLowerCase()] || 0;
-    if (catVal > 0) {
-      window._importItems.push({ type:'general', name:g, hours:0, budget:catVal });
-    }
-  });
-
-  console.log('Preview ready:', window._importItems.length, 'items for project:', importProjectId);
-
-  // Build preview table with checkboxes
-  const previewTbody = $('import-preview-rows');
-  previewTbody.innerHTML = window._importItems.map((item, i) => {
-    const bg = i%2===0?'#fff':'var(--gray50)';
-    const icon = item.type==='building'?'📁':item.type==='phase'?'⚙️':item.type==='sub'?'👷':item.type==='equipment'?'🔧':'📌';
-    const typeLabel = item.type==='building'?'Building':item.type==='phase'?'Work Phase':item.type==='sub'?'Subcontractor':item.type==='equipment'?'Equipment':'Overhead';
-    const labBud = item.type==='phase' ? Math.round(item.hours * br) : 0;
-    // Auto-uncheck items with no hours and no budget
-    const hasValue = item.hours > 0 || item.budget > 0;
-    const checked = hasValue ? 'checked' : '';
-    const rowStyle = hasValue ? '' : 'opacity:0.5';
-    return '<tr style="background:'+bg+';'+rowStyle+'">' +
-      '<td style="padding:7px 10px;border-bottom:1px solid var(--border);width:36px">' +
-        '<input type="checkbox" id="imp-cb-'+i+'" '+checked+'>' +
-      '</td>' +
-      '<td style="padding:7px 10px;border-bottom:1px solid var(--border);font-weight:600">'+icon+' '+item.name+'</td>' +
-      '<td style="padding:7px 10px;border-bottom:1px solid var(--border);font-size:11px;color:var(--gray600)">'+typeLabel+'</td>' +
-      '<td style="padding:7px 10px;border-bottom:1px solid var(--border);text-align:right">'+(item.hours>0?item.hours+' hrs':'—')+'</td>' +
-      '<td style="padding:7px 10px;border-bottom:1px solid var(--border);text-align:right;color:var(--green);font-weight:600">'+(labBud>0?fmt(labBud):'—')+'</td>' +
-      '<td style="padding:7px 10px;border-bottom:1px solid var(--border);text-align:right;font-weight:600">'+(item.budget>0?fmt(item.budget):'—')+'</td>' +
-      '</tr>';
-  }).join('');
+function showEstimate(est, source) {
+  const p = (state.projects||[]).find(x => x.id === _estProject) || state.activeProject || {};
+  const contract = parseFloat(p.base_contract||0), ties = !est.problems.length && Math.abs(est.off) <= 1;
+  _est = ties ? { ...est, source } : null;
+  const notes = [...est.notes];
+  if (!est.same && contract > 0 && Math.abs(contract - est.price) > 1) notes.unshift(`The contract in the app is ${fmt(contract)}, but this workbook was priced at ${fmt(est.price)}. Make sure it's the version you were awarded.`);
+  $('import-body').innerHTML = `
+    <div class="fc-head ${ties?'good':'bad'}"><div class="fc-h1">${est.same ? `Same total: ${fmt(est.cost)}` : ties ? `It ties: ${fmt(est.price)}` : 'It doesn\'t tie, so it can\'t be loaded'}</div>
+      <div class="fc-h2">${est.same ? 'Nothing changes except you can track each line.' : ties ? `${fmt(est.cost)} our cost + ${fmt(est.markup)} markup = the bid price.`
+        : est.problems.length ? esc(est.problems.join('. ')) + '.' : `The lines and markup add up to ${fmt(est.cost + est.markup)}. The bid price is ${fmt(est.price)}. That's ${fmt(Math.abs(est.off))} off.`}</div></div>
+    ${notes.map(x => `<div class="imp-note">${esc(x)}</div>`).join('')}
+    <div class="tbl-wrap imp-list"><table class="fc-tbl"><tbody>
+      ${BL_GROUPS.map(g => { const mine = est.lines.filter(l => g.kinds.includes(l.kind)); return mine.length ? `<tr class="bl-group"><td>${g.name}</td><td>${fmt(mine.reduce((s,l) => s + l.bid_amount, 0))}</td></tr>
+        ${mine.map(l => `<tr><td>${esc(l.name)}<small>${[l.bid_hours > 0 && l.bid_hours.toLocaleString()+' hours', l.vendor && esc(l.vendor), l.note && esc(l.note)].filter(Boolean).join(' · ')}</small></td><td>${fmt(l.bid_amount)}</td></tr>`).join('')}` : ''; }).join('')}
+      <tr class="bl-group"><td>Our cost</td><td>${fmt(est.cost)}</td></tr>
+      ${est.margin.filter(m => Math.abs(m[1]) >= 0.5).map(m => `<tr><td>${esc(m[0])}</td><td>${fmt(m[1])}</td></tr>`).join('')}
+      ${est.same ? '' : `<tr class="bl-group"><td>Bid price</td><td>${fmt(est.price)}</td></tr>`}
+    </tbody></table></div>
+    <div class="form-actions" style="margin-top:14px">${est.same ? '' : `<button class="btn" onclick="openImport('${_estProject}')">Pick another file</button>`}
+      <button class="btn" onclick="closeModal('modal-import')">Cancel</button>
+      <button class="btn btn-red" id="import-save" ${ties?'':'disabled'} onclick="saveEstimate()">Use this budget</button></div>`;
 }
 
-
-async function confirmImport() {
-  // Use module-level projectId — more reliable than dataset
-  const projectId = importProjectId || $('modal-import').dataset.projectId;
-  console.log('Confirming import for project:', projectId, '(importProjectId:', importProjectId, ')');
-  const burdenRate = parseFloat($('import-burden-rate').value) || 160;
-  const importCatBudgets = $('import-cat-budgets').checked;
-  const btn = $('import-confirm-btn');
-  btn.textContent = 'Importing...'; btn.disabled = true;
-
-  const errors = [];
-  let imported = 0;
-  let sortOrder = 0;
-
-  const items = window._importItems || [];
-  console.log('Importing', items.length, 'items to project', projectId);
-
-  if (!items.length) {
-    toast('No items to import — please upload an estimate file first', 'error');
-    btn.textContent = '✓ Import All Phases & Budgets'; btn.disabled = false;
-    return;
-  }
-
-  // Import only checked items — use explicit IDs for reliable checkbox reading
-  for (let i = 0; i < items.length; i++) {
-    const cb = document.getElementById('imp-cb-'+i);
-    if (cb && !cb.checked) {
-      console.log('Skipping unchecked:', items[i].name);
-      continue;
-    }
-    const item = items[i];
-    const hours = item.type === 'phase' ? (item.hours||0) : 0;
-    const budget = item.type === 'phase' ? Math.round(hours * burdenRate) : Math.round(item.budget||0);
-    const isEquip = item.type === 'equipment' || /klima|equipment/i.test(item.name);
-    const category = isEquip ? 'Equipment' : item.type === 'sub' ? 'Subcontractors' : null;
-    console.log('Inserting:', item.name, '| type:', item.type, '| budget:', budget, '| category:', category);
-    const { error } = await db.from('phases').insert({
-      project_id: projectId,
-      company_id: state.activeCompanyId || null,
-      phase_name: item.name,
-      status: 'Not Started',
-      budgeted_hours: hours,
-      phase_budget: budget,
-      sort_order: sortOrder++,
-    });
-    if (error) {
-      console.error('ERROR inserting', item.name, ':', error.message, error);
-      errors.push(item.name + ': ' + error.message);
-    } else {
-      imported++;
-      console.log('✓ Inserted:', item.name);
-    }
-  }
-
-  // Import category budgets
-  if (importCatBudgets && importData) {
-    const totalHrs = importData.phases.reduce((s,p)=>s+p.hours,0);
-    const cats = [
-      { category:'Materials',      budgeted_amount: importData.totalMaterial||0 },
-      { category:'Labor',          budgeted_amount: Math.round(totalHrs*burdenRate) },
-      { category:'Subcontractors', budgeted_amount: (importData.subcontractorCost||0) - (importData.equipmentCost||0) },
-      { category:'Equipment',      budgeted_amount: importData.equipmentCost||0 },
-    ].filter(c => c.budgeted_amount > 0);
-    for (const cb of cats) {
-      if (cb.budgeted_amount>0) {
-        const { error } = await db.from('project_budgets').upsert({ project_id:projectId, company_id: state.activeCompanyId || null, ...cb }, { onConflict:'project_id,category' });
-        if (error) errors.push(cb.category + ' budget: ' + error.message);
-      }
-    }
-    // Save allowances to cost_line_items
-    const allowances = [
-      { item_name:'Tooling',      budgeted_amount: importData.categories.tooling||0      },
-      { item_name:'Contingency',  budgeted_amount: importData.categories.contingency||0  },
-      { item_name:'Bond',         budgeted_amount: importData.categories.bond||0         },
-      { item_name:'Design',       budgeted_amount: importData.categories.design||0       },
-    ];
-    for (const a of allowances) {
-      if (a.budgeted_amount>0) {
-        const { data:ex } = await db.from('cost_line_items').select('id').eq('project_id',projectId).eq('item_name',a.item_name).maybeSingle();
-        const { error } = ex ? await db.from('cost_line_items').update({ budgeted_amount:a.budgeted_amount }).eq('id',ex.id)
-          : await db.from('cost_line_items').insert({ project_id:projectId, company_id: state.activeCompanyId || null, ...a });
-        if (error) errors.push(a.item_name + ': ' + error.message);
-      }
-    }
-  }
-
-  btn.textContent = '✓ Import All Phases & Budgets';
-  btn.disabled = false;
-  closeModal('modal-import');
-  window._importItems = [];
-
-  if (errors.length) {
-    toast('Imported ' + imported + ' phases. ' + errors.length + ' errors: ' + errors[0], 'error');
-  } else {
-    toast('✓ ' + imported + ' phases imported successfully!');
-  }
-  navigate('project', projectId, 'setup');
+async function saveEstimate() {
+  if (!_est) return;
+  const pid = _estProject, btn = $('import-save');
+  btn.disabled = true;
+  const { data: old, error: oldErr } = await db.from('project_budgets').select('budgeted_amount').eq('project_id', pid);
+  if (oldErr) { btn.disabled = false; return toast('Not saved: ' + oldErr.message, 'error'); }
+  if (!_est.same && (old||[]).some(b => parseFloat(b.budgeted_amount||0) > 0)
+      && !confirm('This job already has a budget. Replace it with this one? A copy of the old one is kept.')) { btn.disabled = false; return; }
+  const { data, error } = await db.rpc('tetra_replace_budget', { p_project: pid, p_lines: _est.lines, p_total: _est.cost, p_reason: _est.source });
+  if (error || !data) { btn.disabled = false; return toast('Not saved: ' + ((error && error.message) || 'try again'), 'error'); }
+  closeModal('modal-import'); _est = null;
+  toast(`Budget saved: ${data} lines`);
+  navigate('project', pid, 'bva');
 }
-
 
 // ── PROFIT & COST REPORT ─────────────────────────────────────────────
 async function renderProfit() {
@@ -7955,7 +7791,7 @@ async function renderProfit() {
   const contract = parseFloat(p.base_contract||0) + parseFloat(p.approved_cos||0);
 
   const [{ data: budgets }, { data: lineItems }, { data: phases },
-         { data: purchases }, { data: labor }, { data: invoices }, { data: payApps }] = await Promise.all([
+         { data: purchases }, { data: labor }, { data: invoices }, { data: payApps }, { data: blCount }] = await Promise.all([
     db.from('project_budgets').select('*').eq('project_id', p.id),
     db.from('cost_line_items').select('*').eq('project_id', p.id),
     db.from('phases').select('*').eq('project_id', p.id),
@@ -7963,6 +7799,7 @@ async function renderProfit() {
     db.from('labor_entries').select('*').is('deleted_at',null).eq('project_id', p.id),
     db.from('invoices').select('*').is('deleted_at',null).eq('project_id', p.id),
     db.from('pay_applications').select('*').eq('project_id', p.id).in('status',['Submitted','Approved','Paid']),
+    db.from('budget_lines').select('id').eq('project_id', p.id).limit(1),
   ]);
 
   const budMap = {};
@@ -7971,7 +7808,8 @@ async function renderProfit() {
   (lineItems||[]).forEach(li => liMap[li.item_name] = parseFloat(li.budgeted_amount||0));
 
   // Budgeted costs
-  const budLabor = (phases||[]).reduce((s,ph) => s + parseFloat(ph.budgeted_hours||0) * burdenRate, 0);
+  const hasLines = !!(blCount||[]).length;   // then the Labor budget is the bid, not hours × burden
+  const budLabor = hasLines ? (budMap['Labor']||0) : (phases||[]).reduce((s,ph) => s + parseFloat(ph.budgeted_hours||0) * burdenRate, 0);
   const budMat = budMap['Materials'] || 0;
   const budSub = budMap['Subcontractors'] || 0;
   const budEquip = budMap['Equipment'] || 0;
@@ -7981,7 +7819,8 @@ async function renderProfit() {
   const budConting = liMap['Contingency'] || 0;
   const budBond = liMap['Bond'] || 0;
   const budDesign = liMap['Design'] || 0;
-  const totalEstCost = budLabor + budMat + budSub + budEquip + budRent + budMisc + budTooling + budConting + budBond + budDesign;
+  const budOther = Object.entries(liMap).filter(([k]) => !['Tooling','Contingency','Bond','Design'].includes(k)).reduce((s,[,v]) => s + v, 0);
+  const totalEstCost = budLabor + budMat + budSub + budEquip + budRent + budMisc + budTooling + budConting + budBond + budDesign + budOther;
   const estProfit = contract - totalEstCost;
   const estMargin = contract > 0 ? estProfit / contract : 0;
 
@@ -8028,6 +7867,7 @@ async function renderProfit() {
     {label:'Contingency', bud:budConting, act:0, note:'Overhead allowance'},
     {label:'Bond', bud:budBond, act:0, note:'Overhead allowance'},
     {label:'Design', bud:budDesign, act:0, note:'Overhead allowance'},
+    ...(budOther ? [{label:'Supervision, insurance and other', bud:budOther, act:0, note:'Overhead allowance'}] : []),
   ];
 
   $('content').innerHTML = `
@@ -8281,6 +8121,24 @@ async function getNextPONumber() {
   return '2020';
 }
 
+// The "Budget line" box on the PO form. Only there when the job is tracked line by line.
+let _poLines = [];
+async function loadPOLines(projectId, chosen) {
+  const { data } = projectId ? await db.from('budget_lines').select('id,kind,name,vendor').eq('project_id', projectId).order('sort_order') : { data: [] };
+  _poLines = data || [];
+  $('po-line').innerHTML = lineOptions(_poLines, chosen);
+  $('po-line').dataset.touched = chosen ? '1' : '';
+  $('po-line').onchange = () => { $('po-line').dataset.touched = '1'; };
+  $('po-line-group').style.display = _poLines.length ? '' : 'none';
+  suggestPOLine($('po-vendor').value);
+}
+// Fills in the line when only one matches the vendor, unless somebody already picked one.
+function suggestPOLine(vendor) {
+  if ($('po-line').dataset.touched) return;
+  const l = likelyLine(vendor, _poLines);
+  $('po-line').value = l ? l.id : '';
+}
+
 async function openNewPO(projectId) {
   // Ensure vendors and cost codes are loaded (might not be if opened from Quick Add)
   if (!state.vendors?.length) {
@@ -8322,8 +8180,10 @@ async function openNewPO(projectId) {
   phSel.innerHTML = '<option value="">Select phase (optional)...</option>' +
     (state.phases||[]).map(ph=>`<option value="${ph.id}">${ph.phase_name}</option>`).join('');
 
+  await loadPOLines(projectId);
   // Update phases when job changes
   jobSel.onchange = async () => {
+    await loadPOLines(jobSel.value);
     if (!jobSel.value) { phSel.innerHTML = '<option value="">Select phase (optional)...</option>'; return; }
     const { data: phases } = await db.from('phases').select('*').eq('project_id', jobSel.value).order('sort_order');
     phSel.innerHTML = '<option value="">Select phase (optional)...</option>' +
@@ -8396,6 +8256,7 @@ function inferPOType(vendor, costCode) {
 
 // Set the PO type dropdown based on the selected vendor + current cost code.
 function autoSetPOType(vendorName) {
+  suggestPOLine(vendorName);
   const vendor = (state.vendors||[]).find(v => v.name === vendorName);
   $('po-type').value = inferPOType(vendor, $('po-cost-code').value);
 }
@@ -8449,6 +8310,13 @@ async function openEditPO(poId) {
   phSel.innerHTML = '<option value="">Select phase (optional)...</option>' +
     (state.phases||[]).map(ph=>`<option value="${ph.id}" ${ph.id===po.phase_id?'selected':''}>${ph.phase_name}</option>`).join('');
 
+  // Show this PO's own job. Left alone, the box still held the last new PO's job, and saving moved the PO there.
+  $('po-job-select').innerHTML = '<option value="">Select job...</option>' + (state.projects||[]).map(p=>`<option value="${p.id}">${esc(p.job_number)} — ${esc(p.job_name)}</option>`).join('');
+  $('po-job-select').value = po.project_id || '';
+  $('po-job-select').onchange = () => loadPOLines($('po-job-select').value);
+  document.querySelectorAll('input[name="po-job-type"]').forEach(r => r.checked = r.value === (po.project_id ? 'job' : 'shop'));
+  togglePOJobType(po.project_id ? 'job' : 'shop');
+  await loadPOLines(po.project_id, po.budget_line_id);
   $('po-desc').value = po.description||'';
   $('po-committed').value = po.committed_amount||'';
   $('po-paid').value = po.paid_amount||'';
@@ -8493,6 +8361,7 @@ async function savePO() {
   const poData = {
     project_id: projectId,
     phase_id: $('po-phase').value||null,
+    budget_line_id: (projectId && $('po-line').value) || null,
     po_number: $('po-num').value,
     vendor: vendor,
     description: $('po-desc').value,
@@ -9565,7 +9434,7 @@ async function permanentDeleteItem(table, id) {
   if (table === 'projects') {
     const childTables = ['pay_app_line_items','pay_applications','sov_line_items','lien_waivers',
       'change_orders','labor_entries','purchases','purchase_orders','invoices',
-      'cost_line_items','project_budgets','phases','project_subs'];
+      'budget_lines','budget_snapshots','cost_line_items','project_budgets','phases','project_subs'];
     for (const ct of childTables) {
       if (!(await saved(db.from(ct).delete().eq('project_id', id), 'The permanent delete'))) return;
     }
@@ -13225,7 +13094,7 @@ async function renderUsers() {
   const jobs = (projects||[]).filter(p => p.status !== 'Complete');
   $('content').innerHTML = `
   <div class="card" style="margin-bottom:14px;padding:12px 16px;font-size:12px;color:var(--gray600)">
-    To add someone: Supabase → Authentication → Users → <b>Invite user</b>. They show up here as an inactive PM —
+    To add someone: Supabase → Authentication → Users → <b>Create new user</b>. They show up here as an inactive PM —
     tick <b>Active</b> and their jobs. PMs only see assigned jobs; they can't see checks, company dashboards,
     profit, or delete anything. <b>View only</b> is for owners: they see every job and every number and can print,
     but can't change anything.

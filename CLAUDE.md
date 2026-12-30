@@ -461,6 +461,12 @@ Parked pending a real first user/hire:
 
 <!-- newest first; one block per code-changing session -->
 
+### 2026-12-30 — Budget line by line
+- **New SQL:** `migrations/2026-12-30_budget_lines.sql` (`budget_lines`, `budget_snapshots`, `budget_line_id` on POs and bills, `tetra_replace_budget`). Triggers keep `project_budgets` and `cost_line_items` equal to the lines. Never write those two for a job that has lines.
+- **Load the estimate** replaces the old importer (`readEstimate`). Reads both Tetra workbook layouts and refuses to save unless cost + markup = the bid price. No fallback numbers, ever.
+- **Budget & Forecast**: jobs with lines show bid / bought / ends up at per line (`computeBudgetLines`, called through `computeForecast`). Jobs without lines keep the category page and can use "Split today's budget".
+- PO form has a Budget line box. Editing a PO now shows its own job; before, it could keep the last new PO's job and move the PO there on save.
+
 ### 2026-12-29 (3) — View only login; PO totals counted twice
 - **SQL**: `migrations/2026-12-29_view_only_login.sql` adds role `viewer` (shown as "View only" on the
   Users page). `tetra_is_viewer()` gives read on every table; RESTRICTIVE policies refuse every insert,

@@ -216,6 +216,14 @@ body.role-pm [onclick*="scanInvoiceInbox"] { display:none !important; }
 .bl-tbl .fc-name{display:flex;gap:4px;font-size:14px;font-weight:500;white-space:normal;max-width:360px}.bl-tbl .fc-name span{flex:0 0 14px}.bl-tbl em{font-style:normal}
 .fc-tbl small{display:block;font-size:12px;font-weight:400;color:#495057;margin-top:2px;white-space:normal}
 .fc-tbl .bl-group td{background:var(--gray50);font-weight:700;font-size:14px}.bl-none{color:#6C757D;font-size:13px}.bl-extra{color:#495057;padding-left:28px!important}
+.inbox{max-width:1000px}.inbox-top{display:flex;align-items:center;justify-content:space-between;gap:16px}#inbox-scan-btn{text-align:right;flex-shrink:0}
+.inbox-row{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}
+.inbox-open{background:none;border:none;text-align:left;font-family:inherit;padding:0;color:var(--gray800);min-width:0;overflow-wrap:anywhere}button.inbox-open{cursor:pointer}button.inbox-open:hover b{text-decoration:underline}
+.inbox-open b{display:block;font-size:15px}.inbox-open span{display:block;font-size:13px;color:#495057;margin-top:2px}.inbox-amt{font-size:15px;font-variant-numeric:tabular-nums}
+.inbox-act{display:flex;gap:8px;justify-content:flex-end;min-width:150px}.inbox-more summary{cursor:pointer;font-size:15px;font-weight:600}.inbox-more[open] summary{margin-bottom:8px}.inbox-more>.btn{margin-bottom:12px}
+body.inbox-split-mode #pu-upload-zone{display:none}
+.isp-msg{flex:1;display:flex;align-items:center;justify-content:center;color:#eee;font-size:15px;text-align:center;padding:24px;line-height:1.5}
+@media(max-width:820px){.inbox-top{flex-wrap:wrap}.inbox-row{grid-template-columns:1fr auto}.inbox-act{grid-column:1/-1;justify-content:flex-start}}
 .bl-act{min-width:92px}.bl-note{font-size:13px;color:#495057;padding:4px 0 8px}.bl-edit{padding-top:8px}
 .bl-pick{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--border);font-size:14px}.bl-pick span{display:block;font-size:13px;color:#495057;margin-top:2px}
 .bl-pick>div:last-child{display:flex;gap:8px;align-items:center}.bl-pick select{width:180px}.bl-pick .btn{white-space:nowrap}
@@ -612,24 +620,12 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #4C7
   </div>
 </div>
 
-<div class="modal-bg" id="modal-inbox-pdf">
-  <div class="modal" style="max-width:900px;width:95%">
-    <div class="modal-hd">
-      <div class="modal-title" id="inbox-pdf-title">Invoice PDF</div>
-      <button class="modal-close" onclick="closeInboxPdf()">×</button>
-    </div>
-    <div id="inbox-pdf-body" style="height:75vh;background:var(--gray50,#f9fafb);border-radius:8px;display:flex;align-items:center;justify-content:center">
-      <div id="inbox-pdf-status" style="color:var(--gray600);font-size:14px">Loading…</div>
-    </div>
-  </div>
-</div>
-
 <div id="inbox-split-pdf">
   <div class="isp-hd">
     <span id="inbox-split-title">Invoice PDF</span>
     <button onclick="closeSplitEdit()" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;line-height:1">×</button>
   </div>
-  <div id="inbox-split-body" style="flex:1;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:14px">Loading…</div>
+  <div id="inbox-split-body" class="isp-msg"></div>
 </div>
 
 <div class="modal-bg" id="modal-labor">
@@ -1645,9 +1641,8 @@ function closeModal(id) {
     if (panel) panel.classList.remove('open');
     if (typeof _splitPdfBlobUrl !== 'undefined' && _splitPdfBlobUrl) { URL.revokeObjectURL(_splitPdfBlobUrl); _splitPdfBlobUrl = null; }
     const sb = $('inbox-split-body');
-    if (sb && sb.tagName === 'IFRAME') {
-      sb.outerHTML = '<div id="inbox-split-body" style="flex:1;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:14px"></div>';
-    }
+    if (sb) sb.outerHTML = '<div id="inbox-split-body" class="isp-msg"></div>';
+    _splitId = null;
   }
 }
 
@@ -3417,11 +3412,11 @@ function step_POFuzzyMatch(text, result, knownPOs) {
   const current = result.po_number?.value;
   if (current && knownPOs.includes(String(current))) return;
 
-  // First try clean word-boundary matches
-  const candidates = [...text.matchAll(/\b(2\d{3})\b/g)].map(m => m[1]);
+  // Our PO numbers now look like years (2026), so a bare number only counts right after a PO label.
+  const candidates = [...text.matchAll(/\b(?:P\.?\s?\/?\s?O\b\.?|purchase\s*order|(?:customer|cust\.?|your)\s*(?:order|ref(?:erence)?|p\.?o\.?))\s*(?:no\b\.?|num(?:ber)?\b|#)?\s*[:#]?\s*(2\d{3})\b(?!\s*[\/])/gi)].map(m => m[1]);
   for (const c of candidates) {
     if (knownPOs.includes(c)) {
-      upd(result, 'po_number', c, CONF.MED, 'po-known-list');
+      upd(result, 'po_number', c, CONF.MED, 'po-labeled');
       return;
     }
   }
@@ -3430,6 +3425,7 @@ function step_POFuzzyMatch(text, result, knownPOs) {
   const longSequences = [...text.matchAll(/\b(\d{8,})\b/g)].map(m => m[1]);
   for (const seq of longSequences) {
     const prefix = seq.substring(0, 4);
+    if (/^20\d\d(0[1-9]|1[0-2])([0-2]\d|3[01])/.test(seq)) continue;      // 20261229 is a date
     if (knownPOs.includes(prefix)) {
       upd(result, 'po_number', prefix, CONF.LOW, 'po-prefix-match');
       return;
@@ -3701,6 +3697,7 @@ async function openNewPurchase(projectId) {
   delete $('modal-purchase')._pendingFileName;
   delete $('modal-purchase')._lastParserResult;
   delete $('modal-purchase')._inboxQueueId;  // clear stale inbox-confirm tag
+  delete $('modal-purchase')._inboxPdfWait;
   // Reset upload UI
   $('pu-ai-status').style.display = 'none';
   $('pu-ai-status').innerHTML = '';
@@ -3848,6 +3845,7 @@ async function savePurchase() {
 
   // If there's a pending file from the upload zone, upload it to storage first.
   // We do this BEFORE the DB insert so the pdf_url is part of the same row creation.
+  if ($('modal-purchase')._inboxPdfWait) await $('modal-purchase')._inboxPdfWait;
   const pendingFile = $('modal-purchase')._pendingFile;
   let pdfPath = null;
   if (pendingFile) {
@@ -3910,7 +3908,8 @@ async function savePurchase() {
     try {
       await db.from('invoice_inbox_queue')
         .update({ status: 'confirmed', confirmed_at: new Date().toISOString() })
-        .eq('id', inboxQueueId);
+        .in('id', inboxCopies(inboxQueueId));
+      deleteFile(inboxFile(inboxQueueId));      // the bill has its own copy now
     } catch (e) { console.error('Failed to mark inbox queue row confirmed:', e); }
   }
   delete $('modal-purchase')._inboxQueueId;
@@ -11065,7 +11064,7 @@ async function ensureMSAL() {
       authority: 'https://login.microsoftonline.com/' + GRAPH_CONFIG.tenantId,
       redirectUri: GRAPH_CONFIG.redirectUri,
     },
-    cache: { cacheLocation: 'sessionStorage', storeAuthStateInCookie: false },
+    cache: { cacheLocation: 'localStorage', storeAuthStateInCookie: false },
   });
   // v3 requires initialize(); v2 has no such method. Call it only if present.
   if (typeof _msalInstance.initialize === 'function') {
@@ -11223,48 +11222,6 @@ function graphMessagesBase() {
     : `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(GRAPH_CONFIG.sendFrom)}/messages`;
 }
 
-// Minimal read to prove Mail.Read consent + mailbox access work before we build
-// anything on top. Counts last-30-day messages that have attachments.
-async function testInboxConnection() {
-  const out = $('inbox-test-result');
-  out.style.display = 'block';
-  out.style.background = '#FFF8E1';
-  out.style.color = 'var(--gray800)';
-  out.innerHTML = '⏳ Signing in and checking ' + (GRAPH_CONFIG.sendFrom === 'me' ? 'your mailbox' : GRAPH_CONFIG.sendFrom) + '…';
-  try {
-    const token = await getGraphToken();
-    const since = new Date(Date.now() - 60*24*60*60*1000).toISOString();  // 60-day window, matches scan
-    // hasAttachments filter + date window; $top small since this is just a probe.
-    const url = graphMessagesBase()
-      + '?$filter=' + encodeURIComponent(`hasAttachments eq true and receivedDateTime ge ${since}`)
-      + '&$select=subject,receivedDateTime,from&$top=10&$count=true';
-    const resp = await fetch(url, {
-      headers: { Authorization: 'Bearer ' + token, 'ConsistencyLevel': 'eventual' },
-    });
-    if (!resp.ok) {
-      const err = await resp.text();
-      let hint = '';
-      if (resp.status === 403) hint = ' — this usually means Mail.Read consent was not granted. An admin may need to approve it for the app.';
-      if (resp.status === 401) hint = ' — token/sign-in issue; try signing in again.';
-      out.style.background = '#FDECEA'; out.style.color = '#611A15';
-      out.innerHTML = '❌ Graph error ' + resp.status + hint + '<br><small style="opacity:.7">' + esc(err.slice(0,200)) + '</small>';
-      return;
-    }
-    const data = await resp.json();
-    const total = (typeof data['@odata.count'] === 'number') ? data['@odata.count'] : (data.value||[]).length;
-    const sample = (data.value||[]).slice(0,3).map(m =>
-      `<li>${esc(m.subject||'(no subject)')} <small style="opacity:.6">— ${esc((m.from?.emailAddress?.address)||'')}</small></li>`
-    ).join('');
-    out.style.background = '#E8F5E9'; out.style.color = '#1B5E20';
-    out.innerHTML = '✅ Connected. Found <strong>' + total + '</strong> message(s) with attachments in the last 30 days.'
-      + (sample ? '<ul style="margin:8px 0 0 18px">' + sample + '</ul>' : '')
-      + '<br><small style="opacity:.7">Read access works. Next step will pull the PDF attachments and parse them into a review queue.</small>';
-  } catch (e) {
-    out.style.background = '#FDECEA'; out.style.color = '#611A15';
-    out.innerHTML = '❌ ' + esc(e.message || String(e));
-  }
-}
-
 // ── INBOX SCAN ─────────────────────────────────────────────────────────
 // Pull last-30-day messages with attachments, extract+parse PDF attachments
 // via the EXISTING pipeline, upsert into invoice_inbox_queue (deduped).
@@ -11354,17 +11311,14 @@ async function setInboxLastScan(iso) {
 async function scanInvoiceInbox(incremental) {
   if (_inboxScanRunning) return;
   _inboxScanRunning = true;
-  const status = $('inbox-scan-status');
   const setStatus = (html, kind) => {
-    if (!status) return;
-    status.style.display = 'block';
-    status.style.background = kind === 'err' ? '#FDECEA' : kind === 'ok' ? '#E8F5E9' : '#FFF8E1';
-    status.style.color = kind === 'err' ? '#611A15' : kind === 'ok' ? '#1B5E20' : 'var(--gray800)';
-    status.innerHTML = html;
+    const line = $('inbox-scan-status');
+    if (line) { line.innerHTML = html; line.style.color = kind === 'err' ? 'var(--danger)' : ''; }
   };
   try {
-    setStatus('⏳ Signing in…');
-    const token = await getGraphToken();
+    const token = await inboxToken();
+    if (!token) throw new Error('Sign in to Outlook first.');
+    if ($('inbox-scan-btn')) $('inbox-scan-btn').innerHTML = '';
 
     // Load ALL POs across ALL companies for matching. The shared inbox receives
     // invoices for every company, so routing must see every company's POs — we
@@ -11385,18 +11339,20 @@ async function scanInvoiceInbox(incremental) {
       if (last) sinceOverride = last;
     }
 
-    setStatus(incremental ? '📥 Checking for new messages…' : '📥 Listing recent messages with attachments…');
+    setStatus('Checking for new bills…');
     const msgs = await graphListInvoiceMessages(token, INBOX_SCAN_CAP, sinceOverride);
 
     // Pre-load existing queue dedupe keys so we don't re-pull/re-parse.
     const { data: existing } = await db.from('invoice_inbox_queue')
-      .select('graph_message_id, graph_attachment_id');
-    const seen = new Set((existing || []).map(r => r.graph_message_id + '|' + r.graph_attachment_id));
+      .select('graph_message_id, graph_attachment_id, attachment_name, email_received_at');
+    // An email moved to a folder gets a new ID, so also match on file name + the second it arrived.
+    const sameFile = (name, at) => (name || '') + '|' + (at ? new Date(at).getTime() : '');
+    const seen = new Set((existing || []).flatMap(r => [r.graph_message_id + '|' + r.graph_attachment_id, sameFile(r.attachment_name, r.email_received_at)]));
 
     let added = 0, skipped = 0, failed = 0, scanned = 0, firstError = null;
     for (const m of msgs) {
       scanned++;
-      setStatus(`🔍 Processing message ${scanned} of ${msgs.length}… (added ${added}, skipped ${skipped})`);
+      setStatus(`Reading email ${scanned} of ${msgs.length}…`);
       let attachments;
       try {
         attachments = await graphGetAttachments(token, m.id);
@@ -11404,7 +11360,7 @@ async function scanInvoiceInbox(incremental) {
 
       for (const a of attachments.filter(isPdfAttachment)) {
         const key = m.id + '|' + a.id;
-        if (seen.has(key)) { skipped++; continue; }
+        if (seen.has(key) || seen.has(sameFile(a.name, m.receivedDateTime))) { skipped++; continue; }
         seen.add(key);
 
         let row = {
@@ -11417,13 +11373,14 @@ async function scanInvoiceInbox(incremental) {
           status: 'pending',
         };
 
+        let bytes = null;
         try {
-          // Graph list gives metadata but not always inline bytes — fetch bytes.
-          const bytes = await graphGetAttachmentBytes(token, m.id, a.id);
-          setStatus(`🔍 Parsing "${esc(a.name||'')}" (msg ${scanned}/${msgs.length})…`);
-          const { text } = await extractTextFromPdfBytes(bytes, (msg) =>
-            setStatus(`🔍 ${esc(a.name||'')}: ${esc(msg)} (msg ${scanned}/${msgs.length})`));
+          // A big file that isn't named like a bill is a drawing set. Reading it takes minutes, so don't.
+          if ((a.size || 0) > 8e6 && !readsLikeBill('', a.name)) { row.parsed_full = { doc_kind: 'other' }; throw null; }
+          bytes = await graphGetAttachmentBytes(token, m.id, a.id);
+          const { text } = await extractTextFromPdfBytes(bytes.slice(), () => {});      // the PDF reader empties what it's given
           const inv = parseInvoiceText(text, a.name || 'invoice.pdf', knownPOs);
+          inv.doc_kind = readsLikeBill(text, a.name) ? 'bill' : 'other';
 
           row.parsed_vendor = inv.vendor || null;
           row.parsed_invoice_number = inv.invoice_number || null;
@@ -11462,22 +11419,21 @@ async function scanInvoiceInbox(incremental) {
               // Route to the correct company: the matched PO carries company_id.
               // This is how invoices in the shared inbox auto-sort to their company.
               row.company_id = matchedPO.company_id || null;
-              // Backfill vendor + cost code FROM the PO when the parser left them
-              // blank — persisted into the row so the queue shows them and a
-              // one-click confirm has complete data (the behavior you chose).
-              if (!row.parsed_vendor && matchedPO.vendor) row.parsed_vendor = matchedPO.vendor;
               if (matchedPO.cost_code) row.matched_cost_code = matchedPO.cost_code;
             }
           }
         } catch (e) {
+          if (e) {      // null = skipped on purpose
           row.error_note = (e.message || String(e)).slice(0, 300);
           console.error('[inbox scan] parse/fetch failed for', a.name, m.subject, e);
           if (!firstError) firstError = 'Parse: ' + (e.message || String(e));
           failed++;
+          }
         }
 
-        const { error } = await db.from('invoice_inbox_queue')
-          .upsert(row, { onConflict: 'graph_message_id,graph_attachment_id' });
+        const { data: savedRow, error } = await db.from('invoice_inbox_queue')
+          .upsert(row, { onConflict: 'graph_message_id,graph_attachment_id' }).select('id').single();
+        if (savedRow && bytes && row.parsed_full && row.parsed_full.doc_kind === 'bill') await keepInboxPdf(savedRow.id, bytes);
         if (error) {
           console.error('[inbox scan] SAVE failed for', a.name, '— row:', row, '— error:', error);
           if (!firstError) firstError = 'Save: ' + error.message;
@@ -11487,121 +11443,276 @@ async function scanInvoiceInbox(incremental) {
       }
     }
 
-    setStatus(`✅ Scan complete. Added <strong>${added}</strong>, skipped ${skipped} (already queued)`
-      + (failed ? `, ${failed} had errors` : '') + `. Showing the queue below.`
-      + (firstError ? `<br><small style="color:#b45309">First error: ${esc(firstError)}</small>` : ''),
-      failed && !added ? 'err' : 'ok');
-    // Advance the last-scan marker so the next incremental scan only sees newer mail.
-    await setInboxLastScan(scanStartedAt);
+    // Only accounting@ moves the marker. Checking another mailbox would make the next real check skip bills.
+    if (inboxAccount().toLowerCase() === INBOX_MAILBOX) await setInboxLastScan(scanStartedAt);
+    _inbox.checkedAt = Date.now();
     await renderInboxQueueList();
+    _inboxScanRunning = false;
+    await inboxStatus();
+    toast(failed ? `${failed} email${failed === 1 ? '' : 's'} couldn't be read: ${firstError || 'try again'}` : added ? `${added} new PDF${added === 1 ? '' : 's'} found` : 'No new bills', failed ? 'error' : undefined);
+    keepOlderInboxPdfs();
   } catch (e) {
-    setStatus('❌ ' + esc(e.message || String(e)), 'err');
+    _inboxScanRunning = false;
+    await inboxStatus();
+    toast('Couldn\'t check for new bills: ' + (e.message || e), 'error');
   } finally {
     _inboxScanRunning = false;
   }
 }
 
-// Render the current pending queue (Step 2: verification list; Step 3 adds confirm).
-// Heuristic: does this look like a vendor statement / non-invoice rather than a
-// single invoice? Filename hints + no PO found. We FLAG (not skip) these.
-function looksLikeStatement(row) {
-  const n = (row.attachment_name || '').toLowerCase();
-  const s = (row.email_subject || '').toLowerCase();
-  const hint = /statement|stmt|aging|past\s*due|account\s*summary/.test(n + ' ' + s);
-  return hint && !row.parsed_po_number;
-}
-
-// View a queued invoice's PDF in-app by re-fetching bytes from Graph on demand
-// (nothing is stored — same lazy-fetch principle as confirm). Degrades gracefully
-// if the message was deleted from the mailbox between scan and view.
-let _inboxPdfBlobUrl = null;
-async function viewInboxPdf(queueId) {
-  const body = $('inbox-pdf-body');
-  const status = $('inbox-pdf-status');
-  const title = $('inbox-pdf-title');
-  // Reset viewer to loading state and open.
-  if (_inboxPdfBlobUrl) { URL.revokeObjectURL(_inboxPdfBlobUrl); _inboxPdfBlobUrl = null; }
-  body.innerHTML = '<div id="inbox-pdf-status" style="color:var(--gray600);font-size:14px">Loading PDF from mailbox…</div>';
-  title.textContent = 'Invoice PDF';
-  openModal('modal-inbox-pdf');
+// Bills scanned before we kept our own copy: save them now, while somebody is signed in.
+let _keepingOlder = false;
+async function keepOlderInboxPdfs() {
+  if (_keepingOlder) return;
+  _keepingOlder = true;
   try {
-    const { data: row, error } = await db.from('invoice_inbox_queue')
-      .select('graph_message_id, graph_attachment_id, attachment_name').eq('id', queueId).single();
-    if (error || !row) throw new Error(error?.message || 'Queue row not found');
-    if (row.attachment_name) title.textContent = row.attachment_name;
+    const { data: have, error } = await db.storage.from(STORAGE_BUCKET).list('_inbox', { limit: 1000 });
+    if (error) return;
+    const kept = new Set((have || []).map(f => f.name));
+    for (const g of _inbox.groups.filter(g => g.kind === 'bill' && !kept.has(g.row.id + '.pdf'))) { try { await inboxPdf(g.row); } catch (e) { /* not in this mailbox */ } }
+  } finally { _keepingOlder = false; }
+}
 
-    const token = await getGraphToken();
-    const bytes = await graphGetAttachmentBytes(token, row.graph_message_id, row.graph_attachment_id);
-    const blob = new Blob([bytes], { type: 'application/pdf' });
-    _inboxPdfBlobUrl = URL.createObjectURL(blob);
-    body.innerHTML = `<iframe src="${_inboxPdfBlobUrl}" style="width:100%;height:100%;border:0;border-radius:8px" title="Invoice PDF"></iframe>`;
-  } catch (e) {
-    console.error('[inbox view] PDF load failed:', e);
-    body.innerHTML = `<div style="color:#611A15;font-size:14px;text-align:center;padding:0 24px">
-      ⚠ Couldn't load this PDF.<br>
-      <span style="font-size:12px;color:var(--gray600)">The message may have been moved or deleted from the mailbox since the scan. You can still confirm the invoice and attach the file manually.</span><br>
-      <span style="font-size:11px;color:var(--gray500,#9ca3af);margin-top:6px;display:inline-block">${esc(e.message||String(e))}</span>
-    </div>`;
+// ── INVOICE INBOX: what each row is ──────────────────────────────────
+const INBOX_MAILBOX = 'accounting@tetra-mechanical.com';
+const inboxFile = id => `_inbox/${id}.pdf`;          // our own copy, so opening a bill doesn't need Outlook
+
+// Does this read like a bill? Runs when a file is scanned. A miss isn't lost: it lands under "Probably not bills".
+function readsLikeBill(text, name) {
+  if (/\binv|invoice|receipt/i.test(String(name).replace(/_/g, ' '))) return true;
+  return text.length < 40000 && /\binvoice\b/i.test(text) && /(invoice|inv)\.?\s*(#|no\b|num|date)|(amount|balance|total)\s*due|remit\s*to/i.test(text);
+}
+
+// One place that decides what a row is: vendor, PO, and which list it goes in.
+function inboxInfo(r, vendors, pos) {
+  const file = (r.attachment_name || '').replace(/_/g, ' '), full = r.parsed_full || {};
+  const src = ((full._confidence || r.parsed_confidence || {}).po_number || {}).source || '';
+  const po = r.matched_po_id ? (pos || []).find(x => x.id === r.matched_po_id) : null;
+  const word = s => String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().split(' ')[0];
+  const from = file.match(/\bfrom (.+?) \d+/i);        // QuickBooks names files "Inv 14986 from JoLee Consultants LTD 1135856 2148.pdf"
+  let vendor = full.vendor || (from ? from[1].trim() : '');
+  if (!vendor) {
+    const hay = (file + ' ' + (r.email_subject || '')).toLowerCase();
+    vendor = ((vendors || []).find(v => (v.name || '').length > 3 && hay.includes(v.name.toLowerCase())) || {}).name || '';
   }
+  // Use the name already on the vendor list, so one vendor doesn't end up as two.
+  const known = vendor && (vendors || []).filter(v => word(v.name).length > 3 && word(v.name) === word(vendor));
+  if (known && known.length === 1) vendor = known[0].name;
+  // Older scans matched any 4 digits, so the year 2026 became PO 2026. Trust those only if the vendor agrees.
+  const loose = src === 'po-known-list' || src === 'po-prefix-match';
+  const trusted = !!po && (!loose || (!!vendor && word(vendor) === word(po.vendor)));
+  if (!vendor && trusted) vendor = po.vendor || '';
+  const yearRange = /^20\d\d-20\d\d$/.test(r.parsed_invoice_number || '');
+  const number = yearRange ? '' : (r.parsed_invoice_number || (file.match(/\binv(?:oice)?[ #-]*(\d[\w-]{2,})/i) || [])[1] || '');
+  const amount = r.parsed_amount_due == null ? null : parseFloat(r.parsed_amount_due);
+  const kind = /statement|\bstmt|aging|past due|account summary/i.test(file) && !/capability/i.test(file) ? 'statement'
+    : /\binv|invoice|receipt/i.test(file) || full.doc_kind === 'bill' || (!full.doc_kind && number && amount > 0) ? 'bill' : 'other';
+  return { vendor, number, amount, kind, po: trusted ? po : null, date: r.parsed_invoice_date || '' };
 }
 
-function closeInboxPdf() {
-  closeModal('modal-inbox-pdf');
-  // Revoke the blob URL so the bytes aren't retained in memory.
-  if (_inboxPdfBlobUrl) { URL.revokeObjectURL(_inboxPdfBlobUrl); _inboxPdfBlobUrl = null; }
-  const body = $('inbox-pdf-body');
-  if (body) body.innerHTML = '';
+// Same bill forwarded twice shows once. ids = every copy, so logging or clearing one handles them all.
+function groupInbox(rows, vendors, pos, bills) {
+  const seen = {}, out = [];
+  rows.forEach(r => {
+    const i = inboxInfo(r, vendors, pos);
+    const key = i.kind === 'bill' && i.number && i.amount ? i.number.toLowerCase() + '|' + i.amount.toFixed(2) : r.attachment_name + '|' + (r.email_received_at || r.id);
+    if (seen[key]) { seen[key].ids.push(r.id); return; }
+    const logged = i.kind === 'bill' && i.number ? (bills || []).find(b => String(b.invoice_number || '').trim().toLowerCase() === i.number.toLowerCase() && (i.amount == null || Math.abs(parseFloat(b.po_amount || 0) - i.amount) < 0.01)) : null;
+    out.push(seen[key] = { ...i, row: r, ids: [r.id], logged });
+  });
+  return out;
 }
 
-// Side-by-side edit: PDF panel on the left, the SAME purchase modal docked right.
-// Reuses confirmInboxRow to open the pre-filled, fully-functional modal (one save
-// path), then layers the split layout + PDF over it.
-let _splitPdfBlobUrl = null;
-async function editInboxRowSplit(queueId) {
-  // Open the pre-filled purchase modal (full form, real savePurchase).
-  await confirmInboxRow(queueId);
-  // If confirmInboxRow returned without opening (e.g. user cancelled a dup
-  // warning), don't enter split mode.
-  if (!$('modal-purchase').classList.contains('open')) return;
+// ── Getting the PDF: our copy, then the mailbox, then wherever the email was moved to ──
+class InboxError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
 
-  document.body.classList.add('inbox-split-mode');
-  const panel = $('inbox-split-pdf');
-  const body = $('inbox-split-body');
-  const title = $('inbox-split-title');
-  panel.classList.add('open');
-  body.innerHTML = 'Loading PDF from mailbox…';
-  if (_splitPdfBlobUrl) { URL.revokeObjectURL(_splitPdfBlobUrl); _splitPdfBlobUrl = null; }
+async function inboxToken() {        // never opens a window. null = nobody is signed in to Outlook here
+  const pca = await ensureMSAL(), account = pca.getActiveAccount() || pca.getAllAccounts()[0];
+  if (!account) return null;
+  try { return (await pca.acquireTokenSilent({ scopes: GRAPH_CONFIG.scopes, account })).accessToken; } catch (e) { return null; }
+}
+const inboxAccount = () => ((_msalInstance && (_msalInstance.getActiveAccount() || _msalInstance.getAllAccounts()[0])) || {}).username || '';
 
+// Only call this straight from a click, or the browser blocks the window.
+async function inboxSignIn(then) {
   try {
-    const { data: row } = await db.from('invoice_inbox_queue')
-      .select('graph_message_id, graph_attachment_id, attachment_name').eq('id', queueId).single();
-    if (row?.attachment_name) title.textContent = row.attachment_name;
-    const token = await getGraphToken();
-    const bytes = await graphGetAttachmentBytes(token, row.graph_message_id, row.graph_attachment_id);
-    const blob = new Blob([bytes], { type: 'application/pdf' });
-    _splitPdfBlobUrl = URL.createObjectURL(blob);
-    body.outerHTML = `<iframe id="inbox-split-body" src="${_splitPdfBlobUrl}" title="Invoice PDF"></iframe>`;
-  } catch (e) {
-    console.error('[inbox split] PDF load failed:', e);
-    body.innerHTML = `<div style="color:#f3b0a0;text-align:center;padding:0 20px">⚠ Couldn't load the PDF (the message may have moved or been deleted). You can still edit and save on the right.</div>`;
-  }
-}
-
-function closeSplitEdit() {
-  document.body.classList.remove('inbox-split-mode');
-  const panel = $('inbox-split-pdf');
-  if (panel) panel.classList.remove('open');
-  if (_splitPdfBlobUrl) { URL.revokeObjectURL(_splitPdfBlobUrl); _splitPdfBlobUrl = null; }
-  // Restore the panel body element (it may have been swapped to an iframe).
-  if (panel) {
-    const existing = $('inbox-split-body');
-    if (existing && existing.tagName === 'IFRAME') {
-      existing.outerHTML = '<div id="inbox-split-body" style="flex:1;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:14px"></div>';
+    const pca = await ensureMSAL();
+    const go = () => pca.loginPopup({ scopes: GRAPH_CONFIG.scopes, prompt: 'select_account', loginHint: INBOX_MAILBOX });
+    let r;
+    try { r = await go(); }
+    catch (e) {
+      if (e.errorCode !== 'interaction_in_progress') throw e;     // a sign-in window that was closed or refreshed leaves this behind
+      Object.keys(sessionStorage).filter(k => k.startsWith('msal') && k.endsWith('interaction.status')).forEach(k => sessionStorage.removeItem(k));
+      r = await go();
     }
+    if (r && r.account) pca.setActiveAccount(r.account);
+    if (then) then();
+  } catch (e) {
+    if (e.errorCode === 'user_cancelled') return;
+    toast(/popup/i.test(e.errorCode || '') ? 'Your browser blocked the sign-in window. Allow pop-ups for this site, then try again.' : 'Outlook sign-in failed: ' + (e.message || e), 'error');
   }
-  // Also close the purchase modal if it's still open.
-  closeModal('modal-purchase');
 }
+
+async function inboxPdf(row) {
+  const mine = await db.storage.from(STORAGE_BUCKET).download(inboxFile(row.id));
+  if (mine && mine.data && !mine.error) return new Uint8Array(await mine.data.arrayBuffer());
+  const token = await inboxToken();
+  if (!token) throw new InboxError('signin', 'Sign in to Outlook to open this one.');
+  let bytes;
+  try { bytes = await graphGetAttachmentBytes(token, row.graph_message_id, row.graph_attachment_id); }
+  catch (e) { bytes = await inboxFindMoved(token, row); }
+  if (!bytes) throw new InboxError('gone', `This email isn't in ${inboxAccount() || 'the mailbox you\'re signed in to'}. It was deleted, or it came to a different mailbox.`);
+  keepInboxPdf(row.id, bytes);
+  return bytes;
+}
+// Outlook gives an email a new ID when it's moved to a folder. Find it again by the second it arrived and the file name.
+async function inboxFindMoved(token, row) {
+  if (!row.email_received_at) return null;
+  const at = new Date(row.email_received_at).getTime(), iso = ms => new Date(ms).toISOString().slice(0, 19) + 'Z';
+  const resp = await fetch(graphMessagesBase() + '?$filter=' + encodeURIComponent(`receivedDateTime ge ${iso(at - 2000)} and receivedDateTime le ${iso(at + 2000)}`) + '&$select=id,hasAttachments&$top=25', { headers: { Authorization: 'Bearer ' + token } });
+  if (!resp.ok) return null;
+  for (const m of ((await resp.json()).value || []).filter(x => x.hasAttachments)) {
+    try {
+      const a = (await graphGetAttachments(token, m.id)).find(x => isPdfAttachment(x) && (x.name || '') === row.attachment_name);
+      if (a) return await graphGetAttachmentBytes(token, m.id, a.id);
+    } catch (e) { /* try the next email */ }
+  }
+  return null;
+}
+async function keepInboxPdf(id, bytes) {
+  try { await uploadFile(new Blob([bytes], { type: 'application/pdf' }), inboxFile(id)); } catch (e) { /* already kept, or offline: the mailbox still has it */ }
+}
+
+// ── The page ──
+let _inbox = { groups: [], checkedAt: 0 };
+
+async function renderInvoiceInbox() {
+  $('content').innerHTML = `<div class="fc inbox">
+    <div class="card inbox-top"><div><div class="fc-title" style="margin:0">Bills from email</div><div id="inbox-scan-status" class="fc-help" style="margin:4px 0 0">Checking…</div></div><div id="inbox-scan-btn"></div></div>
+    <div id="inbox-queue-list"></div></div>`;
+  $('topbar-actions').innerHTML = `<button class="btn btn-sm btn-red" onclick="openNewPurchase()">+ Add a bill</button>`;
+  await renderInboxQueueList();
+  await inboxStatus(true);
+}
+
+// The line at the top: who's signed in, and one button for the next step.
+async function inboxStatus(auto) {
+  const line = $('inbox-scan-status'), btn = $('inbox-scan-btn');
+  if (!line || _inboxScanRunning) return;
+  let token = null;
+  try { token = await inboxToken(); } catch (e) { line.textContent = e.message; return; }
+  if (!token) {
+    line.textContent = 'Sign in to Outlook to check for new bills. The list below still works.';
+    btn.innerHTML = `<button class="btn btn-red" onclick="inboxSignIn(()=>inboxStatus(true))">Sign in to Outlook</button>`;
+    return;
+  }
+  const who = inboxAccount(), right = who.toLowerCase() === INBOX_MAILBOX;
+  const last = await getInboxLastScan();
+  const when = last ? new Date(last).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) : 'never';
+  line.innerHTML = right ? `Last checked ${when} · ${esc(who)}` : `You're signed in as <b>${esc(who)}</b>. Bills come to ${INBOX_MAILBOX}.`;
+  btn.innerHTML = right
+    ? `<button class="btn" onclick="scanInvoiceInbox(true)">Check now</button><button class="fc-link small" title="Goes back ${INBOX_SCAN_WINDOW_DAYS} days, in case something was missed" onclick="scanInvoiceInbox()">Check the last ${INBOX_SCAN_WINDOW_DAYS} days</button>`
+    : `<button class="btn btn-red" onclick="inboxSignIn(()=>inboxStatus(true))">Switch to accounting@</button><button class="fc-link small" onclick="scanInvoiceInbox(true)">Check this mailbox anyway</button>`;
+  if (auto && right && last && Date.now() - _inbox.checkedAt > 5 * 60000) { _inbox.checkedAt = Date.now(); scanInvoiceInbox(true); }
+}
+
+async function renderInboxQueueList() {
+  const wrap = $('inbox-queue-list');
+  if (!wrap) return;
+  const [q, v, o, b] = await Promise.all([
+    db.from('invoice_inbox_queue').select('*').eq('status', 'pending').order('email_received_at', { ascending: false }),
+    db.from('vendors').select('*').eq('approved', true).order('name'),
+    db.from('purchase_orders').select('*').is('deleted_at', null).order('po_number'),
+    db.from('purchases').select('id,vendor,invoice_number,po_amount').is('deleted_at', null),
+  ]);
+  const bad = [q, v, o, b].find(x => x.error);
+  if (bad) { wrap.innerHTML = `<div class="card"><div class="tbl-empty">Couldn't load the list. ${esc(bad.error.message || '')}<br><br><button class="btn btn-red" onclick="renderInboxQueueList()">Try again</button></div></div>`; return; }
+  if (v.data && v.data.length) state.vendors = v.data;
+  state.allPOs = o.data || [];
+  const all = _inbox.groups = groupInbox(q.data || [], state.vendors, state.allPOs, b.data);
+  const pick = f => all.filter(f), bills = pick(g => g.kind === 'bill' && !g.logged), done = pick(g => g.logged), stm = pick(g => g.kind === 'statement'), other = pick(g => g.kind === 'other');
+  const section = (key, title, help, list, clear) => list.length ? `<details class="card inbox-more"><summary>${title} (${list.length})</summary><div class="fc-help">${help}</div>
+    <button class="btn btn-sm" onclick="clearInbox('${key}')">${clear}</button>${list.map(inboxRow).join('')}</details>` : '';
+  const total = bills.reduce((s, g) => s + (g.amount || 0), 0);
+  wrap.innerHTML = `<div class="card"><div class="fc-title">Bills to log (${bills.length})</div>
+      ${bills.length ? `<div class="fc-help">${fmtD(total)} waiting. Click one to see the PDF and log it. Nothing is logged until you save.</div>${bills.map(inboxRow).join('')}` : '<div class="fc-help">Nothing to log. You\'re caught up.</div>'}</div>
+    ${section('logged', 'Already in Vendor Bills', 'Same invoice number and amount as a bill you already logged.', done, 'Clear all of these')}
+    ${section('statement', 'Statements', 'A list of what you owe a vendor, not a bill.', stm, 'Clear all of these')}
+    ${section('other', 'Probably not bills', 'Drawings, bids and other PDFs that came by email. Have a quick look before you clear them.', other, 'Clear all of these')}
+    <button class="fc-link" onclick="showClearedInbox()">Cleared something by mistake?</button><div id="inbox-cleared"></div>`;
+}
+
+function inboxRow(g) {
+  const r = g.row, proj = g.po ? (state.projects || []).find(p => p.id === g.po.project_id) : null;
+  const day = s => { const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month:'short', day:'numeric' }); };
+  const bits = [g.number && `Invoice ${esc(g.number)}`, day(g.date || r.email_received_at), g.po && `PO ${esc(g.po.po_number)}${proj ? ' · ' + esc(proj.job_name) : ''}`, g.ids.length > 1 && `came in ${g.ids.length} times`].filter(Boolean);
+  const ready = g.kind === 'bill' && g.po && g.vendor && g.amount > 0 && !g.logged;
+  return `<div class="inbox-row"><button class="inbox-open" onclick="editInboxRowSplit('${r.id}')"><b>${esc(g.vendor || (g.kind === 'bill' ? 'Vendor not found' : r.attachment_name))}</b><span>${bits.join(' · ') || esc(r.attachment_name)}</span></button>
+    <b class="inbox-amt">${g.amount && g.kind !== 'other' ? fmtD(g.amount) : ''}</b>
+    <div class="inbox-act"><button class="btn btn-sm ${g.kind === 'bill' && !g.logged ? 'btn-red' : ''}" onclick="editInboxRowSplit('${r.id}')">Open</button>
+      ${ready ? `<button class="btn btn-sm" title="Log it now to PO ${esc(g.po.po_number)}" onclick="confirmInboxRow('${r.id}',true)">Log it</button>` : ''}
+      ${g.kind === 'other' && g.po ? `<button class="btn btn-sm" onclick="fileInboxRowAsPO('${r.id}')">Attach to PO ${esc(g.po.po_number)}</button>` : ''}
+      <button class="btn btn-sm" onclick="dismissInboxRow('${r.id}')">${g.kind === 'bill' && !g.logged ? 'Not a bill' : 'Clear'}</button></div></div>`;
+}
+
+const inboxCopies = id => (_inbox.groups.find(g => g.ids.includes(id)) || { ids: [id] }).ids;
+async function setInboxStatus(ids, status, msg) {
+  for (let i = 0; i < ids.length; i += 50) {      // long lists go in pieces: the ids travel in the web address
+    const { data, error } = await db.from('invoice_inbox_queue').update({ status }).in('id', ids.slice(i, i + 50)).select('id');
+    if (error || !data || !data.length) { toast('Not saved: ' + ((error && error.message) || 'try again'), 'error'); break; }
+    if (i + 50 >= ids.length) toast(msg);
+  }
+  renderInboxQueueList();
+}
+function dismissInboxRow(id) { return setInboxStatus(inboxCopies(id), 'dismissed', 'Cleared'); }
+function clearInbox(key) {
+  const list = _inbox.groups.filter(g => key === 'logged' ? g.logged : g.kind === key && !g.logged);
+  if (!confirm(`Clear ${list.length} item${list.length === 1 ? '' : 's'} from this list? The emails stay in Outlook.`)) return;
+  return setInboxStatus(list.flatMap(g => g.ids), 'dismissed', `${list.length} cleared`);
+}
+async function showClearedInbox() {
+  const { data } = await db.from('invoice_inbox_queue').select('*').eq('status', 'dismissed').order('email_received_at', { ascending: false }).limit(40);
+  $('inbox-cleared').innerHTML = `<div class="card"><div class="fc-title">Cleared (newest 40)</div>${(data || []).map(r => `<div class="inbox-row"><div class="inbox-open"><b>${esc(inboxInfo(r, state.vendors, state.allPOs).vendor || r.attachment_name)}</b><span>${esc(r.attachment_name)}</span></div>
+    <b class="inbox-amt">${r.parsed_amount_due ? fmtD(r.parsed_amount_due) : ''}</b><div class="inbox-act"><button class="btn btn-sm" onclick="setInboxStatus(['${r.id}'],'pending','Put back')">Put back</button></div></div>`).join('') || '<div class="fc-help">Nothing here.</div>'}</div>`;
+}
+
+// ── One bill: PDF on the left, form on the right ──
+let _splitPdfBlobUrl = null, _splitId = null;
+async function editInboxRowSplit(queueId) {
+  await confirmInboxRow(queueId);
+  if (!$('modal-purchase').classList.contains('open')) return;
+  editSplitOnly(queueId);
+}
+function editSplitOnly(queueId) {      // the form is already open and filled in
+  document.body.classList.add('inbox-split-mode');
+  $('inbox-split-pdf').classList.add('open');
+  _splitId = queueId;
+  return loadSplitPdf();
+}
+async function loadSplitPdf() {
+  const id = _splitId, modal = $('modal-purchase');
+  const show = html => { if (_splitId === id) $('inbox-split-body').outerHTML = html; };
+  const note = html => show(`<div id="inbox-split-body" class="isp-msg"><div>${html}</div></div>`);
+  if (_splitPdfBlobUrl) { URL.revokeObjectURL(_splitPdfBlobUrl); _splitPdfBlobUrl = null; }
+  note('Opening the PDF…');
+  const { data: row, error } = await db.from('invoice_inbox_queue').select('*').eq('id', id).single();
+  if (error || !row) return note('Couldn\'t load this one. Close it and try again.');
+  $('inbox-split-title').textContent = row.attachment_name || 'Bill';
+  const load = inboxPdf(row);
+  // Saving waits for this, so the PDF gets attached to the bill even if you're quick.
+  modal._inboxPdfWait = load.then(bytes => { if (modal._inboxQueueId === id) { modal._pendingFile = new File([bytes], row.attachment_name || 'bill.pdf', { type:'application/pdf' }); modal._pendingFileName = row.attachment_name || 'bill.pdf'; } }, () => {});
+  try {
+    const bytes = await load;
+    if (_splitId !== id) return;
+    _splitPdfBlobUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    show(`<iframe id="inbox-split-body" src="${_splitPdfBlobUrl}" title="Bill PDF"></iframe>`);
+  } catch (e) {
+    console.error('[inbox] PDF', e);
+    if (e.code === 'signin') note(`${esc(e.message)}<br><br><button class="btn btn-red" onclick="inboxSignIn(loadSplitPdf)">Sign in to Outlook</button>`);
+    else note(`${esc(e.message || 'Couldn\'t open the PDF.')}<br><br><button class="btn" onclick="inboxSignIn(loadSplitPdf)">Try another mailbox</button><br><br><small>You can still log the bill and attach the PDF by hand.</small>`);
+  }
+}
+function closeSplitEdit() { closeModal('modal-purchase'); }
 
 // Check whether an invoice already exists in purchases, to warn before logging a
 // duplicate (forwarded twice, or already entered manually/by file upload).
@@ -11638,6 +11749,10 @@ async function confirmInboxRow(queueId, quick) {
   const { data: row, error } = await db.from('invoice_inbox_queue')
     .select('*').eq('id', queueId).single();
   if (error || !row) { toast('Could not load queued invoice: ' + (error?.message||'not found'), 'error'); return; }
+
+  const info = inboxInfo(row, state.vendors, state.allPOs?.length ? state.allPOs : ((await db.from('purchase_orders').select('*').is('deleted_at', null)).data || []));
+  Object.assign(row, { parsed_vendor: info.vendor || null, parsed_invoice_number: info.number || null });
+  if (!info.po) Object.assign(row, { matched_po_id: null, matched_project_id: null, matched_cost_code: null, company_id: null, parsed_po_number: null });
 
   // Route to the invoice's company: if this row belongs to a different company
   // than the one currently active, switch first so the purchase modal's job/PO
@@ -11754,21 +11869,15 @@ async function confirmInboxRow(queueId, quick) {
   // (push direction) — same as the file-upload path does via _lastParserResult.
   if (row.parsed_full) $('modal-purchase')._lastParserResult = row.parsed_full;
 
-  // Step 3b: re-fetch the invoice PDF from the mailbox and stash it as the modal's
-  // pending file. savePurchase's EXISTING upload logic then uploads it and sets
-  // pdf_url — so an inbox-confirmed invoice gets its PDF exactly like a file-upload
-  // one, with no forked upload code. Non-fatal: if the message is gone, we log
-  // without the file (savePurchase already handles a failed/absent upload).
-  try {
-    const token = await getGraphToken();
-    const bytes = await graphGetAttachmentBytes(token, row.graph_message_id, row.graph_attachment_id);
-    const fname = row.attachment_name || 'invoice.pdf';
-    const file = new File([bytes], fname, { type: 'application/pdf' });
-    $('modal-purchase')._pendingFile = file;
-    $('modal-purchase')._pendingFileName = fname;
-  } catch (e) {
-    console.error('[inbox confirm] PDF re-fetch failed (logging without file):', e);
-    if (!quick) toast('Note: invoice PDF couldn\'t be fetched — it\'ll log without the file attached', 'info');
+  if (quick) {      // the side-by-side view loads the PDF itself
+    try {
+      const bytes = await inboxPdf(row), name = row.attachment_name || 'bill.pdf';
+      $('modal-purchase')._pendingFile = new File([bytes], name, { type: 'application/pdf' });
+      $('modal-purchase')._pendingFileName = name;
+    } catch (e) {
+      toast(e.code === 'signin' ? 'Sign in to Outlook first, so the PDF gets attached.' : 'The PDF couldn\'t be attached. Check the bill, then save.', 'error');
+      return editSplitOnly(queueId);
+    }
   }
 
   if (quick) {
@@ -11776,7 +11885,6 @@ async function confirmInboxRow(queueId, quick) {
     // through the SAME savePurchase (no forked logic) and refresh the queue.
     closeModal('modal-purchase');
     await savePurchase();
-    renderInboxQueueList();
     return;
   }
 
@@ -11809,8 +11917,7 @@ async function fileInboxRowAsPO(queueId) {
 
   try {
     toast('Fetching and attaching PDF…', 'info');
-    const token = await getGraphToken();
-    const bytes = await graphGetAttachmentBytes(token, row.graph_message_id, row.graph_attachment_id);
+    const bytes = await inboxPdf(row);
     const blob = new Blob([bytes], { type: 'application/pdf' });
 
     const project = (state.projects || []).find(p => p.id === po.project_id) || null;
@@ -11836,123 +11943,6 @@ async function fileInboxRowAsPO(queueId) {
     toast('Failed: ' + (e.message || String(e)), 'error');
   }
 }
-
-async function dismissInboxRow(queueId) {
-  if (!confirm('Dismiss this invoice from the queue? It will not be logged. (You can re-scan to pull it again.)')) return;
-  const { error } = await db.from('invoice_inbox_queue')
-    .update({ status: 'dismissed' }).eq('id', queueId);
-  if (error) { toast('Dismiss failed: ' + error.message, 'error'); return; }
-  toast('Dismissed');
-  renderInboxQueueList();
-}
-
-async function renderInboxQueueList() {
-  const wrap = $('inbox-queue-list');
-  if (!wrap) return;
-  const { data: rows, error } = await db.from('invoice_inbox_queue')
-    .select('*').eq('status', 'pending').order('email_received_at', { ascending: false });
-  if (error) { wrap.innerHTML = '<p style="color:#611A15">Queue load error: ' + esc(error.message) + '</p>'; return; }
-  if (!rows || !rows.length) { wrap.innerHTML = '<p style="color:var(--gray600)">No pending invoices in the queue. Run a scan above.</p>'; return; }
-
-  const fmt$ = v => (v == null || v === '') ? '—' : '$' + Number(v).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
-  const rowsHtml = rows.map(r => {
-    const proj = r.matched_project_id ? (state.projects||[]).find(p => p.id === r.matched_project_id) : null;
-    const matchedPO = r.matched_po_id ? (state.allPOs||[]).find(po => po.id === r.matched_po_id) : null;
-    // Backfill vendor display from the matched PO when the parser didn't find one.
-    const vendorDisplay = r.parsed_vendor || (matchedPO ? matchedPO.vendor : '') || '';
-    const isStmt = looksLikeStatement(r);
-    // Company badge — which company this invoice routed to (via its PO).
-    const rowCo = r.company_id ? (state.companies||[]).find(c => c.id === r.company_id) : null;
-    const coBadge = rowCo
-      ? `<span title="Routed to ${esc(rowCo.name)}" style="margin-right:6px;font-size:12px;font-weight:700;color:#fff;background:${esc(rowCo.color||'#1B2A5E')};padding:2px 7px;border-radius:8px">${esc(rowCo.short_name || rowCo.name)}</span>`
-      : `<span title="No company — no PO match. Pick one when confirming." style="margin-right:6px;font-size:12px;font-weight:600;color:#92400E;background:#FEF3C7;padding:2px 7px;border-radius:8px">? company</span>`;
-    const ccDisplay = r.matched_cost_code ? ` · cc ${esc(r.matched_cost_code)}` : '';
-    const matchLabelFull = r.parsed_po_number
-      ? (r.matched_po_id ? `PO ${esc(r.parsed_po_number)} → ${esc(proj ? (proj.job_number+' '+proj.job_name) : 'matched')}${ccDisplay}` : `PO ${esc(r.parsed_po_number)} <span style="color:#b45309">(no app match)</span>`)
-      : '<span style="color:#b45309">no PO found</span>';
-    // A row is "ready" for one-click confirm: matched PO + vendor + amount present.
-    const ready = r.matched_po_id && (r.parsed_vendor || (matchedPO && matchedPO.vendor)) && r.parsed_amount_due != null;
-    return `<tr style="border-top:1px solid var(--gray200,#e5e7eb)">
-      <td style="padding:8px 10px">
-        ${coBadge}${vendorDisplay ? esc(vendorDisplay) : '<span style="color:#b45309">— no vendor —</span>'}
-        ${isStmt ? '<span title="Looks like a statement, not an invoice" style="margin-left:6px;font-size:12px;background:#FEF3C7;color:#92400E;padding:1px 6px;border-radius:8px">possible statement</span>' : ''}
-      </td>
-      <td style="padding:8px 10px;font-size:12px;color:var(--gray500,#9ca3af);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.attachment_name||'')}">${esc(r.attachment_name||'')}</td>
-      <td style="padding:8px 10px">${esc(r.parsed_invoice_number || '—')}</td>
-      <td style="padding:8px 10px">${esc(r.parsed_invoice_date || '—')}</td>
-      <td style="padding:8px 10px;text-align:right">${fmt$(r.parsed_amount_due)}</td>
-      <td style="padding:8px 10px;font-size:12px">${matchLabelFull}</td>
-      <td style="padding:8px 10px;font-size:12px;color:var(--gray500,#9ca3af)">${esc((r.email_from||'').split('@')[0])}<br>${r.email_received_at ? new Date(r.email_received_at).toLocaleDateString() : ''}</td>
-      <td style="padding:8px 10px;white-space:nowrap">
-        <button class="btn" style="padding:4px 8px;font-size:12px" onclick="viewInboxPdf('${r.id}')">View</button>
-        <button class="btn" style="padding:4px 8px;font-size:12px" title="Open the PDF and the edit form side by side" onclick="editInboxRowSplit('${r.id}')">Edit + PDF</button>
-        ${ready ? `<button class="btn btn-primary" style="padding:4px 10px;font-size:12px" title="Log immediately using the matched PO data" onclick="confirmInboxRow('${r.id}', true)">Confirm as-is</button>` : ''}
-        <button class="btn" style="padding:4px 10px;font-size:12px" title="Open the form to fill in the details and log it" onclick="confirmInboxRow('${r.id}')">${ready ? 'Review…' : 'Edit & log…'}</button>
-        ${r.matched_po_id ? `<button class="btn" style="padding:4px 8px;font-size:12px" title="This is a PO document — attach it to PO ${esc(r.parsed_po_number||'')} instead of logging a cost" onclick="fileInboxRowAsPO('${r.id}')">It's a PO</button>` : ''}
-        <button class="btn" style="padding:4px 8px;font-size:12px" onclick="dismissInboxRow('${r.id}')">Dismiss</button>
-      </td>
-      ${r.error_note ? `<td style="padding:8px 10px;font-size:12px;color:#b45309" title="${esc(r.error_note)}">⚠</td>` : '<td></td>'}
-    </tr>`;
-  }).join('');
-
-  wrap.innerHTML = `
-    <div style="font-weight:600;margin:18px 0 8px">Pending queue (${rows.length})</div>
-    <div style="overflow:auto;border:1px solid var(--gray200,#e5e7eb);border-radius:8px">
-      <table style="width:100%;border-collapse:collapse;font-size:13px">
-        <thead><tr style="background:var(--gray50,#f9fafb);text-align:left">
-          <th style="padding:8px 10px">Vendor</th>
-          <th style="padding:8px 10px">File</th>
-          <th style="padding:8px 10px">Invoice #</th>
-          <th style="padding:8px 10px">Date</th>
-          <th style="padding:8px 10px;text-align:right">Amount</th>
-          <th style="padding:8px 10px">PO / Job match</th>
-          <th style="padding:8px 10px">From / Recv</th>
-          <th style="padding:8px 10px">Action</th>
-          <th style="padding:8px 10px"></th>
-        </tr></thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    </div>
-    <p style="font-size:12px;color:var(--gray500,#9ca3af);margin-top:8px">Click <strong>Confirm…</strong> to open the purchase form pre-filled — verify the job, cost code, and amount, then Save to log it. Nothing is logged until you save.</p>`;
-}
-
-async function renderInvoiceInbox() {
-  const c = $('content');
-  c.innerHTML = `
-    <div style="max-width:1000px">
-      <h2 style="margin:0 0 4px">Invoice Inbox</h2>
-      <p style="color:var(--gray600);margin:0 0 20px">
-        Reads vendor invoices from <strong>${esc(GRAPH_CONFIG.sendFrom === 'me' ? 'the signed-in mailbox (sign in as accounting@tetra-mechanical.com)' : GRAPH_CONFIG.sendFrom)}</strong>,
-        runs them through the existing parser, and queues them for your review before anything is logged.
-      </p>
-
-      <div style="background:var(--white,#fff);border:1px solid var(--gray200,#e5e7eb);border-radius:10px;padding:20px;margin-bottom:16px">
-        <div style="font-weight:600;margin-bottom:6px">Scan inbox for invoices</div>
-        <p style="color:var(--gray600);font-size:13px;margin:0 0 14px">
-          Opening this page automatically checks for invoices that arrived since your last scan — usually instant. Use the button below for a full sweep of the last <strong>${INBOX_SCAN_WINDOW_DAYS} days</strong> (e.g. to backfill). Either way, already-handled invoices are skipped and your mailbox is left untouched.
-        </p>
-        <button class="btn btn-primary" onclick="scanInvoiceInbox()">Full ${INBOX_SCAN_WINDOW_DAYS}-day scan</button>
-        <div id="inbox-scan-status" style="display:none;margin-top:14px;padding:12px 14px;border-radius:8px;font-size:14px"></div>
-      </div>
-
-      <div id="inbox-queue-list"></div>
-
-      <details style="margin-top:18px">
-        <summary style="cursor:pointer;color:var(--gray500,#9ca3af);font-size:13px">Connection test (troubleshooting)</summary>
-        <div style="padding:12px 0">
-          <button class="btn" onclick="testInboxConnection()">Test inbox connection</button>
-          <div id="inbox-test-result" style="display:none;margin-top:14px;padding:12px 14px;border-radius:8px;font-size:14px"></div>
-        </div>
-      </details>
-    </div>`;
-  renderInboxQueueList();  // show any rows queued from a previous scan
-  // Auto-run a quick incremental scan on open — but only if we've scanned before
-  // (a first-ever visit shouldn't kick off a full sweep; let the user click).
-  getInboxLastScan().then(last => {
-    if (last && !_inboxScanRunning) scanInvoiceInbox(true);
-  });
-}
-
 
 // ═══════════════════════════════════════════════════════════════════════
 // SUBCONTRACT PACKAGE — UPLOAD FINISHED PDF & EMAIL

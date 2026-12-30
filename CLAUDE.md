@@ -461,6 +461,16 @@ Parked pending a real first user/hire:
 
 <!-- newest first; one block per code-changing session -->
 
+### 2026-12-30 (2) — Invoice Inbox rebuilt; the year was read as a PO number
+- **PO matching**: PO numbers reached 2026, so any "2026" in a PDF matched PO 2026. `step_POFuzzyMatch` now needs a PO label
+  next to the number, and skips dates. `inboxInfo()` ignores the old loose matches unless the vendor agrees.
+- **PDFs**: `inboxPdf(row)` tries our copy (`tetra-files/_inbox/<id>.pdf`), then the mailbox, then finds an email that was
+  moved to a folder (Outlook changes its ID). New bills are kept when scanned.
+- **Outlook sign-in**: never opens by itself, only from a click (`inboxSignIn`). It's remembered between tabs (`localStorage`).
+- **Last-checked marker** moves only when signed in as accounting@. Checking another mailbox used to make the next check skip bills.
+- **Page**: Bills to log / Already in Vendor Bills / Statements / Probably not bills. Copies of one bill show once. Clearing can be undone.
+No SQL.
+
 ### 2026-12-30 — Budget line by line
 - **New SQL:** `migrations/2026-12-30_budget_lines.sql` (`budget_lines`, `budget_snapshots`, `budget_line_id` on POs and bills, `tetra_replace_budget`). Triggers keep `project_budgets` and `cost_line_items` equal to the lines. Never write those two for a job that has lines.
 - **Load the estimate** replaces the old importer (`readEstimate`). Reads both Tetra workbook layouts and refuses to save unless cost + markup = the bid price. No fallback numbers, ever.
